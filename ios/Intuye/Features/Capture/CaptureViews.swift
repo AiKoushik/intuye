@@ -77,6 +77,7 @@ struct CaptureSheet: View {
             .navigationTitle("Capture")
             .navigationBarTitleDisplayMode(.inline)
             .sensoryFeedback(.warning, trigger: forgetTrigger)
+            .onChange(of: model.capture.mode) { _, mode in if mode != .off { model.analytics.track("capture_on", mode.rawValue) } }
             .sheet(isPresented: $addingPlace) { AddNeverRecordPlace().presentationDetents([.medium]) }
         }
     }

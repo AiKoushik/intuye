@@ -85,6 +85,12 @@ const BASE = process.env.BASE_URL || 'http://localhost:8766';
   await p.evaluate(() => document.querySelector('.sheet .scroll').scrollTo(0, 600)); await shot('14b-coming-up');
   await p.click('.sheet .navbtn:has-text("Done")');
   await p.click('#theme-toggle'); await p.click('.tab:has-text("Say")'); await shot('15-say-dark');
+  // anonymous analytics reached the server (scripts/e2e.sh sets ANALYTICS_TOKEN=e2e)
+  await p.evaluate(() => dispatchEvent(new Event('pagehide'))); await p.waitForTimeout(800);
+  const sum = await p.evaluate(async (base) => (await fetch(base + '/v1/analytics/summary', { headers: { 'X-Analytics-Token': 'e2e' } })).json(), BASE);
+  for (const step of ['onboarding_done', 'say_used', 'scene_created', 'rehearsal_finished']) {
+    if (!(sum.funnel?.[step] >= 1)) throw new Error('analytics missing ' + step + ': ' + JSON.stringify(sum.funnel));
+  }
   const real = errs.filter((e) => e.startsWith('PAGEERROR'));
   console.log('console errors:', JSON.stringify(errs));
   if (real.length) throw new Error('page errors: ' + real.join(' | '));

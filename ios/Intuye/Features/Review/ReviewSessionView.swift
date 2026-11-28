@@ -88,7 +88,10 @@ struct ReviewSessionView: View {
         .sensoryFeedback(.success, trigger: ratingTrigger)
         .task { await model.load(api: app.api, queue: app.reviewQueue) }
         .sheet(item: $lesson) { ref in NavigationStack { LessonView(ref: ref, asSheet: true) } }
-        .onDisappear { Task { await app.syncOffline() } }
+        .onDisappear {
+            if model.reviewed > 0 { app.analytics.track("review_done") }
+            Task { await app.syncOffline() }
+        }
     }
 
     private func cardView(_ card: DueCard) -> some View {

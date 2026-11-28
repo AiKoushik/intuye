@@ -59,15 +59,17 @@ struct SettingsView: View {
                     LabeledContent("Audio", value: "Stays on this iPhone")
                     LabeledContent("Sentences", value: "Kept \(settings?.momentRetentionDays ?? 90) days")
                     NavigationLink("See your sentences") { MomentsView() }
+                    Toggle("Share anonymous usage", isOn: Bindable(app.analytics).enabled)
                     Button("Export my data") { Task { await export() } }
                     if let exportURL { ShareLink("Share export", item: exportURL) }
                     Button("Delete account", role: .destructive) { confirmDelete = true }
                 } header: { Text("Your data") } footer: {
-                    Text("Deleting removes your sentences, words, scenes and progress from our servers. It can't be undone.")
+                    Text("Anonymous usage counts which features get used, never what you say, and isn't tied to your account. Deleting removes your sentences, words, scenes and progress from our servers. It can't be undone.")
                 }
                 if let error { Section { Text(error).foregroundStyle(LC.Color.danger) } }
                 Section {
                     LabeledContent("Intuye", value: "Sense it. Say it.")
+                    Link("Privacy policy", destination: app.api.privacyURL)
                     Link("Source code", destination: URL(string: "https://github.com/AiKoushik/intuye")!)
                     LabeledContent("Licence", value: "GNU AGPL v3 or later")
                 } header: { Text("About") } footer: { Text("Intuye is free software. You can read, change and share its code.") }

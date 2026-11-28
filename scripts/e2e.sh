@@ -7,7 +7,7 @@ PORT="${PORT:-8766}"
 DB="$(mktemp -d)/e2e.db"
 cd "$ROOT/backend"
 ENV=development DATABASE_URL="sqlite+aiosqlite:///$DB" APP_ATTEST_MODE=off DEV_LOGIN_ENABLED=true LLM_PROVIDER=fake \
-  EMBED_PROVIDER=hash RATE_LIMIT_PER_MINUTE=600 COACH_RATE_LIMIT_PER_MINUTE=120 \
+  EMBED_PROVIDER=hash RATE_LIMIT_PER_MINUTE=600 COACH_RATE_LIMIT_PER_MINUTE=120 ANALYTICS_TOKEN=e2e \
   python -m uvicorn app.main:app --port "$PORT" > "$(dirname "$DB")/server.log" 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT

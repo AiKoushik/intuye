@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -26,7 +28,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         if settings.env != "production":
             await db.create_all()  # production uses migrations
+        sweep = None
+        if settings.env != "test":
+            from app.services.retention import run_daily
+
+            sweep = asyncio.create_task(run_daily(db.sessionmaker))  # deletes sentences past each learner's retention
         yield
+        if sweep:
+            sweep.cancel()
         await db.dispose()
 
     app = FastAPI(title="Intuye API", version="0.1.0", lifespan=lifespan,
@@ -52,7 +61,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def about() -> dict:
         """Name, licence and where to get the source (AGPL-3.0-or-later, section 13)."""
         return {"name": "Intuye", "slogan": "Sense it. Say it.", "version": app.version,
-                "license": "AGPL-3.0-or-later", "source": settings.source_url}
+                "license": "AGPL-3.0-or-later", "source": settings.source_url, "privacy": settings.privacy_url}
+
+    @app.get("/privacy", include_in_schema=False)
+    async def privacy():
+        """A stable link for the apps; the configured policy URL can move to the website later."""
+        from fastapi.responses import RedirectResponse
+
+        return RedirectResponse(settings.privacy_url)
 
     from app.routers import register
 

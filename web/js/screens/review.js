@@ -40,7 +40,10 @@ export class ReviewCover {
     this.loading = false; this.render();
   }
 
-  close() { this.el.remove(); this.app.syncReviews(); this.onClose?.(); }
+  close() {
+    if (this.reviewed) this.app.track("review_done");
+    this.el.remove(); this.app.syncReviews(); this.onClose?.();
+  }
 
   render() {
     const total = this.cards.length;

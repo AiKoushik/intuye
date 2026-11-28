@@ -58,6 +58,7 @@ export class Scenes extends Screen {
     if (!q) { this.results = null; this.update(); return; }
     try {
       const res = await this.api.library(q);
+      this.app.track("library_searched");
       if (q !== this.q.trim()) return;
       const typing = document.activeElement === this.input;
       this.results = res; this.update();
@@ -193,6 +194,7 @@ export class LibraryScene extends Screen {
   async use() {
     try {
       const scene = await this.api.useLibraryScene(this.id);
+      this.app.track("scene_created", "library");
       this.app.pop();
       this.onUsed?.(scene);
       this.app.toast("Added to your scenes");
@@ -262,6 +264,7 @@ class NewSceneSheet extends Screen {
       const startsAt = this.hasDate ? new Date(this.dateInput.value).toISOString() : null;
       const scene = await this.api.createScenario(this.name.trim(), startsAt, "manual",
         { details: this.details.trim() || null, share: this.share, credit: this.share && this.showName ? "name" : "anonymous" });
+      this.app.track("scene_created", "manual");
       this.app.dismiss(this);
       this.onCreated?.(scene);
       const lib = scene.library;
@@ -287,6 +290,7 @@ class CalendarSheet extends Screen {
       .map(([title, ...rest]) => ({ title: title.trim(), starts_at: new Date(rest.join(",").trim().replace(" ", "T")).toISOString() }));
     try {
       const created = await this.api.importCalendar(events);
+      created.forEach(() => this.app.track("scene_created", "upcoming"));
       this.app.dismiss(this); this.onDone?.();
       this.app.toast(created.length === 1 ? "1 scene prepared" : `${created.length} scenes prepared`);
     } catch (e) { this.error = e.message; this.update(); }

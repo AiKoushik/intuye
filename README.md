@@ -131,6 +131,10 @@ cd ios && xcodegen generate && open Intuye.xcodeproj
 
 Design tokens are rebuilt with `python design/tokens/generate.py --check`, which fails if any colour pair misses its contrast target.
 
+## Privacy
+
+Audio and location stay on the phone, sentences are deleted after the period you choose, and usage analytics are first-party and anonymous. The full policy is in [PRIVACY.md](PRIVACY.md), and what the apps send is listed in [`docs/13-analytics-and-privacy.md`](docs/13-analytics-and-privacy.md).
+
 ## Contributing
 
 Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.

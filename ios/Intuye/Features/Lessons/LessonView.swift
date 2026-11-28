@@ -103,6 +103,6 @@ struct LessonView: View {
     }
 
     private func load() async {
-        do { lesson = try await app.api.lesson(ref.id); error = nil } catch { self.error = error.localizedDescription }
+        do { lesson = try await app.api.lesson(ref.id); error = nil; app.analytics.track("lesson_opened") } catch { self.error = error.localizedDescription }
     }
 }

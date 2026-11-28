@@ -36,6 +36,12 @@ class Settings(BaseSettings):
     # LLM
     # AGPL section 13: people using the service over a network can get its source here.
     source_url: str = "https://github.com/AiKoushik/intuye"
+    # Where /privacy sends people. Points at the policy in the repository until the website exists.
+    privacy_url: str = "https://github.com/AiKoushik/intuye/blob/develop/PRIVACY.md"
+
+    # First-party anonymous analytics. Events older than this are deleted. The summary endpoint is off without a token.
+    analytics_retention_days: int = 365
+    analytics_token: str = ""
 
     llm_provider: Literal["fake", "openai_compatible", "anthropic"] = "fake"
     llm_base_url: str = "http://localhost:8000/v1"
@@ -59,6 +65,7 @@ class Settings(BaseSettings):
     max_body_bytes: int = 64 * 1024
     max_batch_body_bytes: int = 256 * 1024
     rate_limit_per_minute: int = 60
+    events_rate_limit_per_minute: int = 30
     coach_rate_limit_per_minute: int = 20
     auth_rate_limit_per_minute: int = 10
 

@@ -98,6 +98,7 @@ export class Say extends Screen {
       const r = await this.api.coach(t);
       r.id = r.utterance_id || `${Date.now()}`;
       this.items.push(r);
+      this.app.track("say_used", r.intent);
     } catch (e) {
       this.err = e.code === "offline" ? "Couldn't reach your coach. Your sentence is still here; retry when the backend is up." : e.message;
       this.field.value = t;

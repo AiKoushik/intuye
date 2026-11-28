@@ -156,6 +156,7 @@ struct LibrarySceneView: View {
         busy = true; defer { busy = false }
         do {
             let s = try await app.api.useLibraryScene(templateId)
+            app.analytics.track("scene_created", "library")
             app.refreshToken += 1
             dismiss()
             onUsed(s)

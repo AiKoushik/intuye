@@ -56,7 +56,7 @@ struct SayView: View {
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
                     if model.busy { PendingCard(source: app.transcriber.isRunning ? app.transcriber.text : model.draft) }
-                    if let e = model.error { ErrorBanner(message: e) { Task { await model.send(model.draft, api: app.api) } } }
+                    if let e = model.error { ErrorBanner(message: e) { Task { await send(model.draft) } } }
                 }
                 .padding(.horizontal, Space.margin)
                 .padding(.bottom, Space.xl)
@@ -95,7 +95,7 @@ struct SayView: View {
                 .lineLimit(1...4)
                 .focused($focused)
                 .submitLabel(.send)
-                .onSubmit { Task { await model.send(model.draft, api: app.api) } }
+                .onSubmit { Task { await send(model.draft) } }
                 .padding(.horizontal, Space.l).padding(.vertical, 13)
                 .background(LC.Color.surface, in: RoundedRectangle(cornerRadius: 25, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 25, style: .continuous).strokeBorder(LC.Color.borderStrong, lineWidth: 1))
@@ -113,6 +113,13 @@ struct SayView: View {
         .background(LC.Color.canvas)
     }
 
+    /// Sends to the coach and counts it (only the direction is recorded, never the text).
+    private func send(_ text: String) async {
+        let before = model.results.count
+        await model.send(text, api: app.api)
+        if model.results.count > before, let last = model.results.last { app.analytics.track("say_used", last.result.intent.rawValue) }
+    }
+
     private func beginTalking() async {
         focused = false
         await app.holdToTalkBegan()
@@ -127,7 +134,7 @@ struct SayView: View {
     private func endTalking() async {
         let text = await app.transcriber.stop()
         await app.holdToTalkEnded()
-        await model.send(text, api: app.api)
+        await send(text)
     }
 }
 

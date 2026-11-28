@@ -131,6 +131,19 @@ public struct ReviewResult: Codable, Sendable {
     public let replayed: Bool?
 }
 
+// MARK: Analytics (anonymous; the server keeps only listed events and never the account)
+
+public struct AnalyticsEventIn: Codable, Sendable, Hashable {
+    public let name: String; public let detail: String?; public let at: String
+    public init(name: String, detail: String?, at: String) { self.name = name; self.detail = detail; self.at = at }
+}
+public struct AnalyticsBatch: Codable, Sendable {
+    public let installId: String; public let platform: String; public let appVersion: String?; public let events: [AnalyticsEventIn]
+    public init(installId: String, platform: String, appVersion: String?, events: [AnalyticsEventIn]) {
+        self.installId = installId; self.platform = platform; self.appVersion = appVersion; self.events = events
+    }
+}
+
 // MARK: Notifications
 
 public struct PlannedNotification: Codable, Sendable, Hashable, Identifiable {

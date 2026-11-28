@@ -42,7 +42,10 @@ struct PracticeView: View {
                     if result != nil {
                         HStack {
                             Button("Try again") { result = nil }.buttonStyle(.lcSubtle)
-                            Button(index == items.count - 1 ? "Finish" : "Next") { index += 1; result = nil; heard = "" }.buttonStyle(.lcPrimary)
+                            Button(index == items.count - 1 ? "Finish" : "Next") {
+                                index += 1; result = nil; heard = ""
+                                if index == items.count { app.analytics.track("practice_done", mode == .drill ? "drill" : "shadow") }
+                            }.buttonStyle(.lcPrimary)
                         }
                     }
                 }

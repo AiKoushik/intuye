@@ -93,6 +93,8 @@ and Progress (G4 to G6). Scenes is the one to show first. No paywall in v1.
 | P8 | **Accessibility** — Dynamic Type to AX5, VoiceOver labels, Reduce Motion, no colour-only states | P1 | Must | Every screen usable at AX3 with VoiceOver | 🟡 built in, not audited |
 | P9 | **Model routing** — every agent runs on LangChain Deep Agents (LangGraph underneath) over a provider-agnostic chat model: self-hosted (OpenAI-compatible, e.g. Hearth) or cloud; on-device Apple model for short offline translations | P1 | Should | Switching `LLM_PROVIDER` changes the backend model with no code change | ✅ backend; on-device ⬜ |
 | P10 | **Settings and privacy centre** — what's stored, where, and delete controls | P1 | Must | Settings lists data categories with delete actions | ✅ |
+| P11 | **First-party analytics** — anonymous listed events on our own server, retention and funnel summary, switch in Settings | P1 | Must | An unlisted event is dropped and no account id is stored | ✅ web and iPhone; see 13-analytics-and-privacy.md |
+| P12 | **Privacy policy** — PRIVACY.md, linked from sign-in and Settings through the server's `/privacy` | P1 | Must | `/privacy` redirects to the configured policy URL | ✅ contact address still to add |
 
 ## What we deliberately left out
 

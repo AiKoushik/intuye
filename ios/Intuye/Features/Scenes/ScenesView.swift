@@ -99,6 +99,7 @@ struct ScenesView: View {
         guard !q.isEmpty else { results = nil; return }
         do {
             let found = try await app.api.library(q)
+            app.analytics.track("library_searched")
             if q == query.trimmingCharacters(in: .whitespacesAndNewlines) { results = found }
         } catch { self.error = error.localizedDescription }
     }
@@ -141,6 +142,7 @@ struct ScenesView: View {
         do {
             let events = try await app.calendar.upcomingEvents()
             let created = try await app.api.importCalendar(events)
+            for _ in created { app.analytics.track("scene_created", "upcoming") }
             if !created.isEmpty {
                 _ = await app.notifications.requestPermission()
                 await app.syncNotifications()
@@ -230,6 +232,7 @@ struct NewSceneSheet: View {
             let s = try await app.api.createScenario(NewScenario(title: title, details: trimmed.isEmpty ? nil : trimmed,
                                                                  startsAt: hasDate ? date : nil, kind: "manual",
                                                                  share: share, showName: showName))
+            app.analytics.track("scene_created", "manual")
             if hasDate {
                 _ = await app.notifications.requestPermission()
                 await app.syncNotifications()
