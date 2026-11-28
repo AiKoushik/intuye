@@ -19,17 +19,24 @@ Spanish is the first language. Everything specific to a language lives in a lang
 
 ## What it does
 
+Five things are at the heart of Intuye.
+
 | | |
 |---|---|
 | **Say it your way** | Type or speak English, the target language, or a mix of both. You get one short line back, aligned word by word, with new words marked. Questions about the language get an answer of three sentences at most. |
 | **Scenes** | Tell it what's coming up (the dentist on Thursday, a parent teacher meeting) or let it find events in your calendar. It prepares the phrases you'll want to say, the ones you'll hear, and rescue phrases for when you get stuck. |
-| **Shared scene library** | Scenes you create are shared with other learners, anonymously unless you choose otherwise, when nothing similar exists yet. The library is searchable by meaning, by text or by voice. |
 | **Rehearse** | Role play the scene with a partner who answers in the target language. Answer in English when you're stuck and get it back in the target language. |
 | **Words that matter to you** | Every day, 5 to 10 words picked from what you said and what's coming up, each with the reason it was picked, scheduled with FSRS. |
+| **Progress** | A calm weekly reflection, how much English is left in your target language week by week, confidence by scene, and a rough level you can adopt. No streaks. |
+
+And around them
+
+| | |
+|---|---|
+| **Shared scene library** | Scenes you create are shared with other learners, anonymously unless you choose otherwise, when nothing similar exists yet. The library is searchable by meaning, by text or by voice. |
 | **Pronunciation** | Drills and shadowing scored sound by sound, with one tip for the sound you missed. |
 | **Grammar on demand** | When your own sentences need a pattern, a 60 second lesson with three examples and one check. |
 | **Capture** | Optional listening during windows you choose. Audio stays on the phone and only text is sent. Pause any time, mark places where it never listens, forget the last 10 minutes, or delete any sentence. |
-| **Progress** | A calm weekly reflection, how much English is left in your target language week by week, confidence by scene, and a rough level you can adopt. No streaks. |
 | **Reminders** | At most a few a day, never in quiet hours or within an hour of each other, and each one says why it's there. |
 | **Siri and Shortcuts** | Ask "How do I say something in Intuye" and hear the answer without opening the app. |
 
