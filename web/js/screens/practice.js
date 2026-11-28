@@ -72,5 +72,9 @@ export class Practice extends Screen {
     this.busy = false; this.update();
   }
 
-  next() { this.i += 1; this.result = null; this.heard = ""; this.update(); }
+  next() {
+    this.i += 1; this.result = null; this.heard = "";
+    if (this.i === this.items.length) this.app.track("practice_done", this.mode);
+    this.update();
+  }
 }

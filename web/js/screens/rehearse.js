@@ -67,6 +67,7 @@ export class Rehearse extends Screen {
     try {
       const r = await this.api.startRehearsal(this.scene.id, this.difficulty);
       this.id = r.rehearsal_id;
+      this.app.track("rehearsal_started");
       this.bubbles.push({ kind: "coach", text: r.coach.target, en: r.coach.en });
       this.speak(r.coach.target);
     } catch (e) { this.error = e.message; }
@@ -100,6 +101,7 @@ export class Rehearse extends Screen {
     this.ending = true;
     try {
       const r = await this.api.endRehearsal(this.id);
+      this.app.track("rehearsal_finished");
       this.app.present(new RehearsalSummary(this.app, this.scene, r));
     } catch (e) { this.error = e.message; this.update(); }
     this.ending = false;

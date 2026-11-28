@@ -274,3 +274,18 @@ class PronunciationAttempt(Base):
     heard: Mapped[str] = mapped_column(String(300))
     score: Mapped[float] = mapped_column(Float)
     at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+
+
+class AnalyticsEvent(Base):
+    """Anonymous product events. Deliberately not linked to an account: no user id is stored, only a random id
+    the app makes on first launch and keeps on the device. See docs/13-analytics-and-privacy.md."""
+
+    __tablename__ = "analytics_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    install_id: Mapped[str] = mapped_column(String(36), index=True)
+    name: Mapped[str] = mapped_column(String(40), index=True)
+    detail: Mapped[str | None] = mapped_column(String(40))
+    platform: Mapped[str] = mapped_column(String(8))  # ios | web
+    app_version: Mapped[str | None] = mapped_column(String(16))
+    lang: Mapped[str | None] = mapped_column(String(8))  # target language code
+    at: Mapped[datetime] = mapped_column(TZDateTime(), index=True)  # truncated to the hour

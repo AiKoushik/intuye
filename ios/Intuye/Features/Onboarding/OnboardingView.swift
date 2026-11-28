@@ -88,6 +88,7 @@ struct OnboardingView: View {
             .padding(.top, Space.l)
             Text("We never see your Apple ID password. Audio stays on your iPhone.")
                 .font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
+            Link("Privacy policy", destination: model.api.privacyURL).font(.lcCaption)
         }
     }
 

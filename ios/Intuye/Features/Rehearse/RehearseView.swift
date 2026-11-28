@@ -54,6 +54,16 @@ struct RehearseView: View {
     @State private var englishMode = false
     @State private var shown: Set<UUID> = []
 
+    private func start() async {
+        await model.start(scene: scene, api: app.api, speak: speak)
+        if model.rehearsalId != nil { app.analytics.track("rehearsal_started") }
+    }
+
+    private func end() async {
+        await model.end(api: app.api)
+        if model.ending != nil { app.analytics.track("rehearsal_finished") }
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -78,14 +88,14 @@ struct RehearseView: View {
                     Picker("Difficulty", selection: $model.difficulty) {
                         Text("Gentle").tag("gentle"); Text("Real").tag("real"); Text("Fast").tag("fast")
                     }
-                    Button("Restart") { Task { await model.start(scene: scene, api: app.api, speak: speak) } }
-                    Button("End rehearsal") { Task { await model.end(api: app.api) } }
+                    Button("Restart") { Task { await start() } }
+                    Button("End rehearsal") { Task { await end() } }
                 } label: { Image(systemName: "slider.horizontal.3").accessibilityLabel("Rehearsal options") }
             }
         }
         .safeAreaInset(edge: .bottom) { controls }
-        .task { if model.rehearsalId == nil { await model.start(scene: scene, api: app.api, speak: speak) } }
-        .onChange(of: model.done) { _, done in if done { Task { await model.end(api: app.api) } } }
+        .task { if model.rehearsalId == nil { await start() } }
+        .onChange(of: model.done) { _, done in if done { Task { await end() } } }
         .sheet(item: $model.ending) { ending in
             RehearsalSummary(scene: scene, end: ending.end)
         }

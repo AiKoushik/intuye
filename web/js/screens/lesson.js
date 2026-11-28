@@ -13,7 +13,7 @@ export class LessonScreen extends Screen {
   }
   ambient() { return ["plum", "sand"]; }
   navRight() { return this.asSheet ? [navButton("Done", () => this.app.dismiss(this), { strong: true })] : []; }
-  async load() { this.data = await this.api.lesson(this.lessonId); }
+  async load() { this.data = await this.api.lesson(this.lessonId); this.app.track("lesson_opened"); }
 
   content() {
     const d = this.data;

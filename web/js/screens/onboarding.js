@@ -68,6 +68,7 @@ export class Onboarding {
         this.error ? errorBanner(this.error) : null,
         h("div", { style: "flex:1" }),
         btn,
+        h("a", { class: "link", href: "/privacy", target: "_blank", rel: "noopener", style: "align-self:center;margin-top:10px" }, "Privacy policy"),
       );
     }
     this.el.replaceChildren(body);

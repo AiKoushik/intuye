@@ -16,6 +16,7 @@ from app.models import (Card, Lexeme, LexemeEvent, PronunciationAttempt, Rehears
                         utcnow)
 from app.security.deps import current_user
 from app.services.lexicon import learner_language
+from app.services.retention import purge_user
 from app.services.scenarios import serialise
 from app.languages import default_variety
 
@@ -106,6 +107,8 @@ async def _reflection(db: AsyncSession, user_id: str, now, pack) -> dict:
 
 @router.get("/today")
 async def today(user: User = Depends(current_user), db: AsyncSession = Depends(get_session)) -> dict:
+    if await purge_user(db, user.id):  # opening the app clears sentences past the learner's retention period
+        await db.commit()
     now = utcnow()
     pack, _ = await learner_language(db, user.id)
     upcoming = (await db.execute(select(Scenario).where(Scenario.user_id == user.id, Scenario.lang == pack.code,

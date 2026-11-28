@@ -27,6 +27,7 @@ final class AppModel {
     let calendar = CalendarService()
     var notifications = NotificationScheduler()
     let reviewQueue: ReviewQueue
+    let analytics: Analytics
 
     /// The server's languages (cached for offline). Screens read the learner's language and variety from here.
     var languages: LanguageCatalog? = LanguageCatalog.cached()
@@ -49,6 +50,7 @@ final class AppModel {
         attest = AttestService(baseURL: baseURL)
         api = APIClient(baseURL: baseURL, tokens: KeychainStore(), signer: attest)
         capture = AmbientCapture(transcriber: transcriber, api: api)
+        analytics = Analytics(api: api)
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         reviewQueue = ReviewQueue(fileURL: support.appendingPathComponent("review-queue.json"))
@@ -62,6 +64,7 @@ final class AppModel {
     func syncOffline() async {
         guard phase == .signedIn else { return }
         let sent = await reviewQueue.flush { r in _ = try await self.api.replay(r) }
+        await analytics.flush()
         if sent > 0 { refreshToken += 1 }
         await syncNotifications()
     }
@@ -90,6 +93,7 @@ final class AppModel {
     }
 
     func didSignIn() async {
+        analytics.track("onboarding_done")
         phase = .signedIn
         await loadMe()
         await neverRecord.start()

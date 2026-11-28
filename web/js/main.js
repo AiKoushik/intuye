@@ -1,6 +1,7 @@
 // Intuye web test build: the iPhone app's screens running against the local backend.
 import { API } from "./api.js";
 import { h, icon } from "./dom.js";
+import { Analytics } from "./analytics.js";
 import { Languages } from "./language.js";
 import { NATIVE_LOCALE, Recognizer } from "./speech.js";
 import { Onboarding } from "./screens/onboarding.js";
@@ -36,6 +37,7 @@ class Capture {
 
   setMode(mode) {
     this.mode = mode;
+    if (mode !== "off") this.app.track("capture_on", mode);
     localStorage.setItem("lc.captureMode", mode);
     this.reconcile();
   }
@@ -105,6 +107,7 @@ class App {
     this.recognizer = new Recognizer();
     this.capture = new Capture(this);
     this.languages = new Languages();
+    this.analytics = new Analytics(this.api);
     this.me = null;
     this.tab = "today";
     this.stacks = {};
@@ -129,7 +132,11 @@ class App {
     this.showTabs();
     this.capture.reconcile();
     this.syncReviews();
+    this.track("app_open");
   }
+
+  /** Anonymous usage event (only listed names reach the database; see docs/13-analytics-and-privacy.md). */
+  track(name, detail = null) { this.analytics.track(name, detail); }
 
   /** Sends reviews done offline, then tells the learner once they're in. */
   async syncReviews() {
@@ -149,6 +156,7 @@ class App {
   }
 
   async didSignIn() {
+    this.track("onboarding_done");
     await this.loadMe();
     this.tab = "say";
     this.showTabs();

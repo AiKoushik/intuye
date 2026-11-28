@@ -240,6 +240,9 @@ public actor APIClient {
     public func endRehearsal(_ id: String) async throws -> RehearsalEnd { try await send("POST", "/v1/rehearsals/\(id)/end") }
     public func progress() async throws -> ProgressDTO { try await send("GET", "/v1/progress") }
     public func languages() async throws -> LanguageCatalog { try await send("GET", "/v1/languages", authorized: false) }
+    public func sendEvents(_ batch: AnalyticsBatch) async throws { _ = try await send("POST", "/v1/events", body: batch, as: Empty.self) }
+    /// Stable link to the privacy policy; the server decides where it points.
+    public nonisolated var privacyURL: URL { baseURL.appendingPathComponent("privacy") }
     public func lessons() async throws -> [LessonSummary] { (try await send("GET", "/v1/lessons") as LessonsDTO).lessons }
     public func lesson(_ id: String) async throws -> Lesson { try await send("GET", "/v1/lessons/\(id)") }
     public func today() async throws -> TodayDTO { try await send("GET", "/v1/today") }
