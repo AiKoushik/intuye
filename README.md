@@ -125,7 +125,7 @@ cd ios && xcodegen generate && open Intuye.xcodeproj
 | [`web/`](web/) | The web test build |
 | [`ios/`](ios/) | XcodeGen project, `IntuyeKit` package and the SwiftUI app |
 | [`design/`](design/) | Colour source, token generator and the clickable prototype |
-| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages |
+| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, demand check |
 | [`scripts/`](scripts/) | Run scripts for Windows, macOS and Linux, the end to end test runner and the GitHub setup script |
 | [`.github/`](.github/) | CI, Dependabot, branch rulesets, code owners, and pull request and issue templates |
 
