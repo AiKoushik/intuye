@@ -28,7 +28,7 @@ Nobody pushes to `main` or `develop` directly, including the maintainer. Both ar
 | Force pushes and deleting the branch | Blocked | Blocked |
 | Approvals | None for now, one when a second maintainer joins | Same |
 
-Release tags (`v*`) can't be moved or deleted. The rules live in [`.github/rulesets/`](.github/rulesets/) and the checks in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+Release tags (`v*`) can't be moved or deleted. The rules live in [`.github/rulesets/`](.github/rulesets/) and the checks in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Changes under `ios/` also get an `iPhone build` check from [`.github/workflows/ios.yml`](.github/workflows/ios.yml), which builds the app on a Mac runner. It isn't required, but don't merge iPhone changes while it fails.
 
 ## Making a change
 
