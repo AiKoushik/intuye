@@ -1,6 +1,7 @@
 # Intuye
 
 [![CI](https://github.com/AiKoushik/intuye/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/AiKoushik/intuye/actions/workflows/ci.yml)
+[![iPhone](https://github.com/AiKoushik/intuye/actions/workflows/ios.yml/badge.svg?branch=develop)](https://github.com/AiKoushik/intuye/actions/workflows/ios.yml)
 [![Licence AGPL-3.0-or-later](https://img.shields.io/badge/licence-AGPL--3.0--or--later-3A55B1)](LICENSE)
 
 **Sense it. Say it.**
@@ -57,7 +58,7 @@ The agents are a translator, an explainer, an ingest analyst for captured senten
 |---|---|
 | Backend | Built. The tests pass (`pytest`) and run in CI on every pull request. |
 | Web test build | Complete for testing. An end to end browser test (`scripts/e2e.sh`) covers every screen and runs in CI. |
-| iPhone app | All screens written. Not compiled yet, so expect a round of build fixes on the first build in Xcode. |
+| iPhone app | All screens written. Builds in CI on a Mac runner for every pull request that touches `ios/`. Not yet run on a device. |
 
 The feature by feature status is in [`docs/02-feature-list.md`](docs/02-feature-list.md).
 
@@ -102,14 +103,14 @@ The model needs tool calling, since the agents use tools for structured output a
 
 ## Build the iPhone app
 
-You need a Mac with Xcode 26 or later.
+You need a Mac with Xcode 26 or later to run it. Without a Mac, the `iPhone` workflow builds it on GitHub and can upload it to TestFlight, as described in [`docs/15-testflight.md`](docs/15-testflight.md).
 
 ```bash
 brew install xcodegen
 cd ios && xcodegen generate && open Intuye.xcodeproj
 ```
 
-1. Set your Team ID in `ios/project.yml` (`DEVELOPMENT_TEAM`) and a real bundle id, and set `APPLE_TEAM_ID` and `APPLE_BUNDLE_ID` in `backend/.env` to match.
+1. Set your Team ID (`DEVELOPMENT_TEAM`) and a real bundle id (`INTUYE_BUNDLE_ID`) in `ios/project.yml`, and set `APPLE_TEAM_ID` and `APPLE_BUNDLE_ID` in `backend/.env` to match.
 2. Turn on Sign in with Apple and App Attest for the App ID in the Apple Developer portal.
 3. The Simulator can't attest, so run the backend with `APP_ATTEST_MODE=report` or `off`. On a device, point `LC_API_BASE_URL` in `project.yml` at your computer's address on the network, for example `http://192.168.1.20:8000`, and switch to `enforce` once the first registration succeeds.
 
@@ -125,7 +126,7 @@ cd ios && xcodegen generate && open Intuye.xcodeproj
 | [`web/`](web/) | The web test build |
 | [`ios/`](ios/) | XcodeGen project, `IntuyeKit` package and the SwiftUI app |
 | [`design/`](design/) | Colour source, token generator and the clickable prototype |
-| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, demand check |
+| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, demand check, TestFlight |
 | [`scripts/`](scripts/) | Run scripts for Windows, macOS and Linux, the end to end test runner and the GitHub setup script |
 | [`.github/`](.github/) | CI, Dependabot, branch rulesets, code owners, and pull request and issue templates |
 

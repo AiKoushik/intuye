@@ -107,7 +107,7 @@ struct ProgressScreen: View {
                         .foregroundStyle(LC.Color.plum)
                 }
                 .chartYScale(domain: 0...1)
-                .chartYAxis { AxisMarks(values: [0, 0.5, 1]) { v in AxisGridLine(); AxisValueLabel(format: .percent) } }
+                .chartYAxis { AxisMarks(values: [0, 0.5, 1]) { v in AxisGridLine(); AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent()) } }
                 .frame(height: 120)
                 .accessibilityLabel("Weekly share of English in your \(app.lang.name) sentences")
             } else {

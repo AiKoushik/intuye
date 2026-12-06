@@ -11,7 +11,7 @@ P3 = polish + App Store (8–12 weeks). See [10-roadmap.md](10-roadmap.md).
 Say it your way (H1 to H3), Scenes (A1 to A4), Rehearse (R1, R2), Words that matter to you (T1 to T3)
 and Progress (G4 to G6). Scenes is the one to show first. No paywall in v1.
 
-**Status key:** ✅ built (happy path) · 🟡 partial · ⬜ planned. Backend items are tested; iOS items are written but not yet compiled (needs a Mac with Xcode).
+**Status key:** ✅ built (happy path) · 🟡 partial · ⬜ planned. Backend items are tested; iOS items build in CI on a Mac runner but haven't been run on a device yet.
 
 ## Hear — capture what you want to say
 
