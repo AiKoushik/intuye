@@ -128,7 +128,7 @@ struct RehearseView: View {
         HStack(spacing: Space.m) {
             Button("Hint") { hint() }.buttonStyle(.lcSubtle).frame(width: 96)
             HoldToTalkButton(isRecording: app.transcriber.isRunning, level: app.transcriber.level,
-                             onBegin: { Task { await begin() } }, onEnd: { Task { await end() } })
+                             onBegin: { Task { await talkBegan() } }, onEnd: { Task { await talkEnded() } })
             Button(englishMode ? app.lang.name : "In English") { englishMode.toggle() }
                 .buttonStyle(.lcSubtle).frame(width: 96)
                 .accessibilityHint("Switches what language the mic listens for")
@@ -147,7 +147,7 @@ struct RehearseView: View {
 
     private func speak(_ text: String) { app.speaker.say(text, voice: app.tts, slow: model.difficulty == "gentle") }
 
-    private func begin() async {
+    private func talkBegan() async {
         await app.holdToTalkBegan()
         let locale = app.sttLocale(target: !englishMode)
         do { try await app.transcriber.start(locale: locale) } catch {
@@ -155,7 +155,7 @@ struct RehearseView: View {
         }
     }
 
-    private func end() async {
+    private func talkEnded() async {
         let text = await app.transcriber.stop()
         await app.holdToTalkEnded()
         await model.say(text, api: app.api, speak: speak)
