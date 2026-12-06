@@ -9,6 +9,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""            # set your Apple Developer Team ID
+    INTUYE_BUNDLE_ID: com.example.intuye   # your real bundle id (CI passes it in for TestFlight)
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1"
@@ -47,11 +48,12 @@ targets:
         NSLocationWhenInUseUsageDescription: "Intuye uses your location only to pause capture at places you've marked as never record. Places stay on your iPhone."
         NSLocationAlwaysAndWhenInUseUsageDescription: "So capture can pause at places you've marked as never record, even when Intuye isn't open. Your location and places stay on your iPhone."
         NSCalendarsFullAccessUsageDescription: "Intuye reads upcoming event titles so it can prepare phrases for them. Only titles and times are sent."
+        ITSAppUsesNonExemptEncryption: false
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.intuye
+        PRODUCT_BUNDLE_IDENTIFIER: $(INTUYE_BUNDLE_ID)
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: accent
         GENERATE_INFOPLIST_FILE: NO
