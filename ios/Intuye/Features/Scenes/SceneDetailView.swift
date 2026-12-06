@@ -83,8 +83,8 @@ struct SceneDetailView: View {
     }
 
     private func targetButton(_ text: String) -> some View {
-        Button { app.speaker.say(es, voice: app.tts, slow: true) } label: {
-            Text(es).font(.lcTarget).foregroundStyle(LC.Color.textPrimary).frame(maxWidth: .infinity, alignment: .leading)
+        Button { app.speaker.say(text, voice: app.tts, slow: true) } label: {
+            Text(text).font(.lcTarget).foregroundStyle(LC.Color.textPrimary).frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(.plain)
         .accessibilityHint("Plays it slowly")

@@ -52,7 +52,7 @@ jobs:
           set -o pipefail
           xcodebuild build -project Intuye.xcodeproj -scheme Intuye \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/build.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
+            SWIFT_COMPILATION_MODE=wholemodule CODE_SIGNING_ALLOWED=NO 2>&1 | tee ci/build.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" ci/build.log
       - name: List build errors
         if: failure()
