@@ -268,13 +268,9 @@ textarea.input { min-height: 90px; resize: vertical; line-height: 22px; }
 .t-sand { --t-fg: var(--lc-sand); --t-bg: var(--lc-sand-subtle); --t-wash: var(--lc-sand-wash); }
 .t-rose { --t-fg: var(--lc-rose); --t-bg: var(--lc-rose-subtle); --t-wash: var(--lc-rose-wash); }
 .t-plum { --t-fg: var(--lc-plum); --t-bg: var(--lc-plum-subtle); --t-wash: var(--lc-plum-wash); }
-/* Layers: page (canvas) < card (surface or a tint wash) < sheet. Each screen glows faintly at the top in two tints. */
-.card.wash { background: var(--t-wash); border-color: color-mix(in oklab, var(--t-fg) 14%, transparent); }
+/* Layers: page (canvas) < card (surface) < sheet. Plain pages, no glows (docs/research/ux). A card's tint shows only in
+   its chip or tile, so .wash cards stay on the neutral surface. */
 .card.wash .section-label, .card.wash .meta { color: var(--lc-text-secondary); }
-.ambient { background:
-    radial-gradient(150% 46% at 0% 0%, var(--a1) 0%, transparent 72%),
-    radial-gradient(120% 40% at 100% 0%, var(--a2) 0%, transparent 66%),
-    var(--lc-canvas); }
 .tile { width: 32px; height: 32px; border-radius: 9px; flex: none; display: grid; place-items: center; background: var(--t-bg); color: var(--t-fg); }
 .tile svg { width: 17px; height: 17px; }
 .tile.lg { width: 36px; height: 36px; border-radius: 10px; }

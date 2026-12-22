@@ -26,15 +26,17 @@ struct SayView: View {
     @State private var model = SayModel()
     @FocusState private var focused: Bool
     @State private var typing = false
-    @State private var handsFree = VoiceSettings.handsFree
-    @State private var rate = VoiceSettings.rate
+    @AppStorage("voice.handsFree") private var handsFree = false
+    @AppStorage("voice.rate") private var rate = 1.0
+    @AppStorage("voice.autoSpeak") private var autoSpeak = true
+    @State private var visible = false
     @State private var speaking = false
-    @State private var holding = false
     @State private var stopRequested = false
 
     private var emptyMessage: String {
         let tries = (app.lang.ui?.trySaying ?? []).map { "“\($0)”" }.joined(separator: " or ")
-        return "Tap the mic and say anything in English, \(app.lang.name) or a mix" + (tries.isEmpty ? "." : ", like \(tries).")
+        let first = tries.components(separatedBy: " or ").first ?? ""
+        return "Speak English, \(app.lang.name) or a mix" + (first.isEmpty ? "" : ". Try \(first)")
     }
 
     private var micMode: MicMode {
@@ -75,18 +77,17 @@ struct SayView: View {
             }
             .onChange(of: model.pendingText) { _, _ in proxy.scrollTo("pending", anchor: .bottom) }
         }
-        .background(AmbientBackground(.sea, .plum))
+        .background(LC.Color.canvas)
         .navigationTitle("Say")
         .onChange(of: app.talkRequest) { Task { await listen() } }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) { XPBadge() }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker("I'll speak", selection: $model.listenTarget) {
                         Text("English, or a mix").tag(false)
                         Text(app.lang.name).tag(true)
                     }
-                    Toggle("Speak replies", isOn: Binding(get: { VoiceSettings.autoSpeak }, set: { UserDefaults.standard.set($0, forKey: "voice.autoSpeak") }))
+                    Toggle("Speak replies", isOn: $autoSpeak)
                 } label: { Image(systemName: "globe").accessibilityLabel("Voice options") }
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -94,7 +95,8 @@ struct SayView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { voiceBar }
-        .onDisappear { app.speaker.stop(); app.listening = false; handsFreeOff() }
+        .onAppear { visible = true }
+        .onDisappear { visible = false; app.speaker.stop(); app.listening = false }  // hands-free stays on as a setting, but never listens off screen
     }
 
     // MARK: The voice bar: a big mic first, typing second
@@ -103,15 +105,15 @@ struct SayView: View {
         VStack(spacing: Space.m) {
             if typing {
                 HStack(spacing: Space.s) {
-                    TextField("Type anything", text: $model.draft, axis: .vertical)
+                    TextField("Type", text: $model.draft, axis: .vertical)
                         .lineLimit(1...4)
                         .focused($focused)
                         .submitLabel(.send)
                         .onSubmit { Task { await send(model.draft) } }
                         .padding(.horizontal, Space.l).padding(.vertical, 12)
                         .background(LC.Color.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(LC.Color.borderStrong, lineWidth: 2))
-                    Button { Task { await send(model.draft) } } label: { Image(systemName: "arrow.up").font(.headline.weight(.black)) }
+                        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(LC.Color.borderStrong, lineWidth: 1))
+                    Button { Task { await send(model.draft) } } label: { Image(systemName: "arrow.up").font(.headline) }
                         .buttonStyle(.lcPrimary).frame(width: 52)
                         .disabled(model.draft.trimmingCharacters(in: .whitespaces).isEmpty)
                         .accessibilityLabel("Send")
@@ -120,12 +122,11 @@ struct SayView: View {
             HStack(alignment: .center) {
                 VoiceChip(symbol: handsFree ? "infinity" : "hand.raised", text: "Hands-free", on: handsFree) {
                     handsFree.toggle()
-                    UserDefaults.standard.set(handsFree, forKey: "voice.handsFree")
                     if handsFree && micMode == .idle { Task { await listen() } }
                 }
-                .accessibilityHint("Keeps listening after each reply, so you can talk back and forth")
+                .accessibilityHint("Listens again after each reply")
                 Spacer()
-                BigMicButton(mode: micMode, level: app.transcriber.level, tint: .sea,
+                BigMicButton(mode: micMode, level: app.transcriber.level,
                              onTap: { Task { await micTapped() } },
                              onHoldBegin: { Task { await holdBegan() } },
                              onHoldEnd: { Task { await holdEnded() } })
@@ -134,27 +135,16 @@ struct SayView: View {
                     VoiceChip(symbol: "gauge.with.dots.needle.33percent", text: "\(rate.formatted(.number.precision(.fractionLength(0...2))))×", on: rate != 1) {
                         let rates = VoiceSettings.rates
                         rate = rates[((rates.firstIndex(of: rate) ?? 1) + 1) % rates.count]
-                        UserDefaults.standard.set(rate, forKey: "voice.rate")
                     }
                     .accessibilityLabel("Speaking speed \(rate.formatted())")
                     VoiceChip(symbol: "keyboard", text: "Type", on: typing) { typing.toggle(); focused = typing }
                 }
             }
-            Text(hint).font(.caption.weight(.bold)).foregroundStyle(LC.Color.textSecondary).frame(height: 16)
         }
         .padding(.horizontal, Space.margin)
-        .padding(.top, Space.m).padding(.bottom, Space.s)
+        .padding(.vertical, Space.m)
         .background(LC.Color.canvas.opacity(0.96))
-        .overlay(alignment: .top) { Rectangle().fill(LC.Color.hairline).frame(height: 2) }
-    }
-
-    private var hint: String {
-        switch micMode {
-        case .idle: handsFree ? "Hands-free is on. Tap to start" : "Tap to talk, or hold while you talk"
-        case .listening: holding ? "Let go to send" : "Listening. Pause when you're done"
-        case .thinking: "One moment"
-        case .speaking: "Tap to cut in"
-        }
+        .overlay(alignment: .top) { Rectangle().fill(LC.Color.hairline).frame(height: 1) }
     }
 
     // MARK: Talking
@@ -180,21 +170,19 @@ struct SayView: View {
     }
 
     private func holdBegan() async {
-        focused = false; holding = true
+        focused = false
         app.speaker.stop()
         await app.holdToTalkBegan()
         do { try await app.transcriber.start(locale: app.sttLocale(target: model.listenTarget)) }
-        catch { model.error = error.localizedDescription; holding = false; await app.holdToTalkEnded() }
+        catch { model.error = error.localizedDescription; await app.holdToTalkEnded() }
     }
 
     private func holdEnded() async {
-        holding = false
         let text = await app.transcriber.stop()
         await app.holdToTalkEnded()
         await send(text)
     }
 
-    private func handsFreeOff() { if handsFree { handsFree = false; UserDefaults.standard.set(false, forKey: "voice.handsFree") } }
 
     /// Streams the reply and speaks it a sentence at a time as it arrives.
     private func send(_ text: String) async {
@@ -238,11 +226,11 @@ struct SayView: View {
             model.draft = ""; model.pendingText = ""; model.pendingSource = ""
             app.analytics.track("say_used", r.intent.rawValue)
             if speaking { await app.speaker.waitUntilIdle(limit: .seconds(30)); speaking = false }
-            if handsFree && !stopRequested && micMode == .idle { await listen() }
+            if handsFree && visible && !stopRequested && micMode == .idle { await listen() }
         } catch {
             model.busy = false; speaking = false
             model.error = (error as? APIError) == .offline
-                ? "Couldn't reach your coach. Your sentence is still here; retry when you're back online."
+                ? "Couldn't reach your coach. Your sentence is kept, so retry when you're back online."
                 : error.localizedDescription
             model.draft = t; typing = true
         }
@@ -280,7 +268,7 @@ struct ResultCard: View {
                 VStack(alignment: .leading, spacing: Space.s) {
                     Text(result.source).font(.lcSource).foregroundStyle(LC.Color.textSecondary)
                     HStack(spacing: Space.s) {
-                        Button { Task { await tryFirst() } } label: { Label("Say it first", systemImage: "mic.fill") }.buttonStyle(.lcSkill(.sea))
+                        Button { Task { await tryFirst() } } label: { Label("Say it first", systemImage: "mic.fill") }.buttonStyle(.lcPrimary)
                         Button("Reveal") { reveal() }.buttonStyle(.lcSubtle)
                     }
                     if let e = item.echo { score(e) }
@@ -290,7 +278,7 @@ struct ResultCard: View {
             }
             if app.skills.mode("less_english"), let share = result.targetShare {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(share.formatted(.percent.precision(.fractionLength(0)))) in \(app.lang.name)").font(.caption.weight(.heavy))
+                    Text("\(share.formatted(.percent.precision(.fractionLength(0)))) in \(app.lang.name)").font(.caption)
                     XPBar(into: Int(share * 100), needed: 100, tint: .sea)
                 }
             }
@@ -298,7 +286,7 @@ struct ResultCard: View {
                 FlowLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(lessons) { l in
                         NavigationLink { LessonView(ref: LessonRef(id: l.id, youSaid: result.source)) } label: {
-                            Label(l.pattern, systemImage: "sparkles").font(.caption.weight(.heavy))
+                            Label(l.pattern, systemImage: "sparkles").font(.caption)
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .foregroundStyle(Tint.sage.fg).background(Tint.sage.bg, in: Capsule())
                         }
@@ -307,7 +295,7 @@ struct ResultCard: View {
             }
             if app.skills.mode("echo") && result.intent == .toTarget && !veiled {
                 HStack(spacing: Space.s) {
-                    VoiceChip(symbol: "repeat", text: "Say it back", tint: .sea) { Task { await echo() } }
+                    VoiceChip(symbol: "repeat", text: "Say it back") { Task { await echo() } }
                     if let e = item.echo { score(e) }
                 }
             }
@@ -325,8 +313,8 @@ struct ResultCard: View {
 
     private func score(_ r: PracticeResult) -> some View {
         HStack(spacing: 6) {
-            Text("\(Int(r.score * 100))%").font(.caption.weight(.black)).foregroundStyle(LC.Color.onVivid)
-                .padding(.horizontal, 8).padding(.vertical, 3).background(r.ok ? Tint.sage.vivid : Tint.sand.vivid, in: Capsule())
+            Text("\(Int(r.score * 100))%").font(.caption.weight(.semibold)).monospacedDigit()
+                .padding(.horizontal, 8).padding(.vertical, 3).background(LC.Color.sunken, in: Capsule())
             Text(r.ok ? "Sounded right" : "Close").font(.caption.weight(.bold)).foregroundStyle(LC.Color.textSecondary)
         }
     }
@@ -360,7 +348,7 @@ struct AnswerCard: View {
             }
             Text(result.answer ?? "").font(.lcBody)
         }
-        .lcCard(wash: .sand)
+        .lcCard()
     }
 }
 

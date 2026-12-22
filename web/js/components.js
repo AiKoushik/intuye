@@ -100,6 +100,22 @@ export function holdToTalk({ onBegin, onEnd, label = "Hold to talk" }) {
   return btn;
 }
 
+/** Tap: listen until you pause. Hold: listen until you let go. Tap while it's talking: it stops and listens. */
+export function micButton({ onTap, onHoldStart, onHoldEnd }) {
+  const btn = h("button", { class: "mic big", type: "button", "aria-label": "Talk" }, icon("mic"));
+  let timer = null, held = false;
+  btn.addEventListener("pointerdown", (e) => {
+    btn.setPointerCapture?.(e.pointerId);
+    held = false;
+    timer = setTimeout(() => { held = true; onHoldStart(); }, 280);
+  });
+  const up = () => { clearTimeout(timer); if (held) { held = false; onHoldEnd(); } else if (timer) onTap(); timer = null; };
+  btn.addEventListener("pointerup", up);
+  btn.addEventListener("pointercancel", () => { clearTimeout(timer); timer = null; if (held) { held = false; onHoldEnd(); } });
+  btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } });
+  return btn;
+}
+
 export function chipDir(intent, language) {
   const tint = intent === "to_native" ? "plum" : intent === "to_target" ? "sea" : "sand";
   return h("span", { class: `chip-dir t-${tint}` }, intent === "to_native" ? `${language} → English` : intent === "to_target" ? `English → ${language}` : "You asked");

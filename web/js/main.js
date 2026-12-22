@@ -11,13 +11,13 @@ import { Scenes } from "./screens/scenes.js";
 import { ProgressScreen } from "./screens/progress.js";
 import { CaptureSheet } from "./screens/settings.js";
 import { ReviewCover } from "./screens/review.js";
-import { SkillStore, SkillTree, SoundGym, celebrate } from "./skills.js";
+import { SkillStore, SkillTree, SoundGym, noteXp } from "./skills.js";
 
-const TABS = [  // each tab wears a skill colour (play.css)
-  { id: "today", label: "Today", icon: "today", tint: "words", make: (app) => new Today(app) },
-  { id: "say", label: "Say", icon: "say", tint: "say", make: (app) => new Say(app) },
-  { id: "scenes", label: "Scenes", icon: "scenes", tint: "scenes", make: (app) => new Scenes(app) },
-  { id: "progress", label: "Progress", icon: "progress", tint: "grammar", make: (app) => new ProgressScreen(app) },
+const TABS = [
+  { id: "today", label: "Today", icon: "today", make: (app) => new Today(app) },
+  { id: "say", label: "Say", icon: "say", make: (app) => new Say(app) },
+  { id: "scenes", label: "Scenes", icon: "scenes", make: (app) => new Scenes(app) },
+  { id: "progress", label: "Progress", icon: "progress", make: (app) => new ProgressScreen(app) },
 ];
 
 /** Ambient capture: continuous recognition while on, queued and uploaded like the iPhone's OfflineQueue. */
@@ -111,7 +111,7 @@ class App {
     this.languages = new Languages();
     this.analytics = new Analytics(this.api);
     this.skills = new SkillStore(this);
-    this.api.onXp = (xp) => celebrate(this, xp);
+    this.api.onXp = (xp) => noteXp(this, xp);
     this.me = null;
     this.tab = "today";
     this.stacks = {};
@@ -196,7 +196,7 @@ class App {
 
   renderTabbar() {
     this.tabbar?.replaceChildren(...TABS.map((t) => h("button", {
-      class: `tab k-${t.tint}${this.tab === t.id ? " on" : ""}`, type: "button", "aria-current": this.tab === t.id ? "page" : null,
+      class: `tab${this.tab === t.id ? " on" : ""}`, type: "button", "aria-current": this.tab === t.id ? "page" : null,
       onclick: () => this.selectTab(t.id),
     }, icon(t.icon), t.label)));
   }

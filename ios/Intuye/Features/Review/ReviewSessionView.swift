@@ -66,7 +66,7 @@ struct ReviewSessionView: View {
         VStack(spacing: Space.l) {
             HStack {
                 if speed {
-                    Text("0:\(String(format: "%02d", max(0, secondsLeft)))").font(.headline.weight(.black)).monospacedDigit().foregroundStyle(Tint.rose.fg)
+                    Text("0:\(String(format: "%02d", max(0, secondsLeft)))").font(.headline).monospacedDigit()
                         .accessibilityLabel("\(secondsLeft) seconds left")
                 } else {
                     Text(model.cards.isEmpty ? "" : "\(min(model.index + 1, model.cards.count)) of \(model.cards.count)")
@@ -92,7 +92,7 @@ struct ReviewSessionView: View {
             }
         }
         .padding(Space.margin)
-        .background(AmbientBackground(.sea, .sage))
+        .background(LC.Color.canvas)
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : Motion.spring, value: model.index)
         .animation(Motion.spring, value: model.revealed)
         .sensoryFeedback(.success, trigger: ratingTrigger)
@@ -140,7 +140,7 @@ struct ReviewSessionView: View {
                     }
                     if let p = model.pronunciation {
                         HStack(spacing: Space.s) {
-                            Label(p.ok ? "Sounded right" : "Close — listen and try again", systemImage: p.ok ? "checkmark" : "ear")
+                            Label(p.ok ? "Sounded right" : "Close", systemImage: p.ok ? "checkmark" : "ear")
                                 .font(.lcCaption).foregroundStyle(p.ok ? LC.Color.success : LC.Color.warning)
                             if (p.threshold ?? 0) > 0.8 { TintChip(tint: .rose, text: "Strict ear") }
                         }
@@ -148,7 +148,7 @@ struct ReviewSessionView: View {
                 }
                 .transition(.opacity)
             } else {
-                Text("Tap to show, or hold the mic and say it").font(.lcCaption).foregroundStyle(LC.Color.accent)
+                Text("Tap to show").font(.lcCaption).foregroundStyle(LC.Color.accent)
             }
             Spacer()
             if !model.revealed {
@@ -188,7 +188,7 @@ struct ReviewSessionView: View {
                 Text("Next review \(next.formatted(.relative(presentation: .named)))").font(.lcBody).foregroundStyle(LC.Color.textSecondary)
             }
             if model.savedOffline {
-                Text("You're offline. These are saved on your iPhone and sync when you're back.")
+                Text("Saved offline. They sync when you're back.")
                     .font(.lcBody).foregroundStyle(LC.Color.textSecondary)
             }
             Spacer()

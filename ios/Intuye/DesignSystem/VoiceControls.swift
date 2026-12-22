@@ -4,11 +4,11 @@ import SwiftUI
 enum MicMode: Equatable { case idle, listening, thinking, speaking }
 
 /// Voice first: tap to talk until you pause, hold to talk for as long as you press,
-/// and tap while the coach is speaking to cut in.
+/// and tap while the coach is speaking to cut in. The state shows in the button itself, so there's no hint line
+/// under it (docs/research/ux); VoiceOver reads the hint instead.
 struct BigMicButton: View {
     let mode: MicMode
     let level: Float
-    var tint: Tint = .sea
     let onTap: () -> Void
     let onHoldBegin: () -> Void
     let onHoldEnd: () -> Void
@@ -19,30 +19,27 @@ struct BigMicButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let live = mode == .listening
+        let speaking = mode == .speaking
         ZStack {
-            if live || mode == .speaking {
-                Circle().fill(tint.vivid.opacity(0.22))
-                    .scaleEffect(reduceMotion ? 1.18 : 1.18 + CGFloat(live ? level : 0.15) * 0.5)
+            if mode == .listening {
+                Circle().fill(LC.Color.accentSubtle)
+                    .scaleEffect(reduceMotion ? 1.16 : 1.12 + CGFloat(level) * 0.3)
                     .animation(.easeOut(duration: 0.12), value: level)
             }
-            Circle().fill(mode == .speaking ? tint.deep : live ? Tint.rose.vivid : tint.vivid)
-                .offset(y: pressing ? 0 : 0)
-            Circle().strokeBorder(mode == .speaking ? tint.vivid : live ? Tint.rose.deep : tint.deep, lineWidth: 4)
+            Circle().fill(speaking ? LC.Color.accentSubtle : LC.Color.accentFill)
             Group {
                 switch mode {
                 case .idle: Image(systemName: "mic.fill")
                 case .listening: Image(systemName: "waveform").symbolEffect(.variableColor.iterative, isActive: !reduceMotion)
-                case .thinking: ProgressView().tint(LC.Color.onVivid).controlSize(.large)
+                case .thinking: ProgressView().tint(LC.Color.onAccent)
                 case .speaking: Image(systemName: "stop.fill")
                 }
             }
-            .font(.system(size: 30, weight: .bold))
-            .foregroundStyle(LC.Color.onVivid)
+            .font(.system(size: 26, weight: .semibold))
+            .foregroundStyle(speaking ? LC.Color.accent : LC.Color.onAccent)
         }
-        .frame(width: 84, height: 84)
-        .background(Circle().fill(mode == .listening ? Tint.rose.deep : tint.deep).offset(y: pressing ? 1 : 6))
-        .offset(y: pressing ? 5 : 0)
+        .frame(width: 72, height: 72)
+        .scaleEffect(pressing ? 0.96 : 1)
         .contentShape(Circle())
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -62,12 +59,12 @@ struct BigMicButton: View {
                     if holding { holding = false; onHoldEnd() } else { onTap() }
                 }
         )
-        .animation(.spring(response: 0.25, dampingFraction: 0.7), value: pressing)
+        .animation(.easeOut(duration: 0.12), value: pressing)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: pressing)
         .sensoryFeedback(.start, trigger: holding)
         .accessibilityElement()
         .accessibilityLabel(label)
-        .accessibilityHint(mode == .idle ? "Tap to talk until you pause, or hold while you talk" : "")
+        .accessibilityHint(mode == .idle ? "Tap and pause when you're done, or hold while you talk" : "")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onTap() }
     }
@@ -82,22 +79,21 @@ struct BigMicButton: View {
     }
 }
 
-/// A small round voice option under the mic, like hands-free or speed.
+/// A small voice option beside the mic, like Hands-free or speed. Icon plus a short label.
 struct VoiceChip: View {
     let symbol: String
     let text: String
     var on = false
-    var tint: Tint = .sea
     let action: () -> Void
     var body: some View {
         Button(action: action) {
             Label(text, systemImage: symbol)
-                .font(.footnote.weight(.heavy))
+                .font(.footnote)
                 .lineLimit(1)
-                .padding(.horizontal, 12).frame(height: 34)
-                .foregroundStyle(on ? tint.fg : LC.Color.textSecondary)
-                .background(on ? tint.bg : LC.Color.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(on ? tint.vivid : LC.Color.hairline, lineWidth: 2))
+                .padding(.horizontal, 12).frame(height: 36)
+                .foregroundStyle(on ? LC.Color.accent : LC.Color.textPrimary)
+                .background(LC.Color.surface, in: Capsule())
+                .overlay(Capsule().strokeBorder(on ? LC.Color.accent : LC.Color.hairline, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

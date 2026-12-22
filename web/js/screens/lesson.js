@@ -11,7 +11,6 @@ export class LessonScreen extends Screen {
     this.lessonId = lessonId; this.youSaid = youSaid; this.asSheet = sheet;
     this.large = false; this.title = "Lesson"; this.data = null; this.picked = null;
   }
-  ambient() { return ["plum", "sand"]; }
   navRight() { return this.asSheet ? [navButton("Done", () => this.app.dismiss(this), { strong: true })] : []; }
   async load() { this.data = await this.api.lesson(this.lessonId); this.app.track("lesson_opened"); }
 
@@ -42,7 +41,7 @@ export class LessonScreen extends Screen {
             o, this.picked != null && i === c.answer ? icon("check") : null);
         })),
         this.picked == null ? null : h("p", { class: "meta", style: "margin-top:10px", role: "status" },
-          this.picked === c.answer ? "That's the one." : "Not quite. The green one follows the pattern above.")));
+          this.picked === c.answer ? "Right." : "Not quite.")));
     return out;
   }
 
@@ -57,7 +56,7 @@ export class LessonScreen extends Screen {
       this.free ? h("div", { class: "split", style: "justify-content:flex-start;gap:10px;margin-bottom:10px" },
         h("span", { class: "score" }, `${Math.round(this.free.score * 100)}%`),
         h("span", { class: "body" }, this.free.score >= 0.8 ? "That's the one." : `Close. It's “${right}”.`)) : null,
-      h("div", { class: "practice-mic" }, holdToTalk({ label: `Hold and say it in ${this.app.lang.name}`,
+      h("div", { class: "practice-mic" }, holdToTalk({ label: "Hold to say it",
         onBegin: () => this.app.holdBegin(this.app.stt(true)).catch(() => {}),
         onEnd: async () => { const t = await this.app.holdEnd(); if (t) this.judge(right, t); } }), typed));
   }

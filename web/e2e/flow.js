@@ -13,9 +13,11 @@ let page = null;
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
   const shot = async (n) => { await p.waitForTimeout(500); if (S) await p.screenshot({ path: `${S}/w-${n}.png` }); };
-  // Level-up celebrations can appear after any action that earns XP. Keep going whenever one is in the way.
-  let levelUps = 0;
-  await p.addLocatorHandler(p.locator('.levelup'), async () => { levelUps += 1; if (S && levelUps === 1) { await p.waitForTimeout(700); await p.screenshot({ path: `${S}/w-00-levelup.png` }); } await p.click('.levelup .btn.subtle'); });
+  // XP shows as a small note that never blocks anything (docs/research/ux). Count the notes the flow sees.
+  const notes = [];
+  await p.exposeFunction('lcSawNote', (t) => notes.push(t));
+  await p.addInitScript(() => new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('xp-note')) window.lcSawNote(n.textContent); })
+    .observe(document, { childList: true, subtree: true }));
   await p.goto(BASE + '/');
   await shot('01-welcome');
   await p.click('text=Continue'); await p.click('text=Mexico'); await p.click('text=Continue');
@@ -59,7 +61,7 @@ let page = null;
   await p.click('.navbtn:has-text("End")'); await p.waitForSelector('text=Keep these'); await p.click('.sheet .ready-dots button >> nth=3'); await shot('08-summary');
   await p.click('.sheet .navbtn:has-text("Done")');
   // today + review
-  await p.click('.tab:has-text("Today")'); await p.waitForSelector('text=/words ready|Your words/'); await shot('09-today');
+  await p.click('.tab:has-text("Today")'); await p.waitForSelector('text=/words ready|Today.s words/'); await shot('09-today');
   await p.click('button.btn.subtle'); await p.waitForSelector('.rcard'); await shot('10-review-front');
   await p.click('.rcard'); await p.waitForSelector('.ratings:not(.hidden)'); await shot('11-review-back');
   // offline: rate one card with the network off, then come back online and check it synced
@@ -72,18 +74,18 @@ let page = null;
   await p.click('.tab:has-text("Progress")'); await p.waitForSelector('text=Confidence by scene'); await p.waitForSelector('text=Your week');
   await p.waitForSelector('text=Your level, roughly'); await shot('13-progress');
   await p.click('.row:has-text("Wanting someone else")'); await p.waitForSelector('.lesson-opt');
-  await p.click('.lesson-opt:has-text("Quiero que me llames.")'); await p.waitForSelector('text=That\'s the one.'); await shot('13a-lesson');
+  await p.click('.lesson-opt:has-text("Quiero que me llames.")'); await p.waitForSelector('.lesson-opt.right'); await p.waitForSelector('text=Right.'); await shot('13a-lesson');
   await p.click('.navbtn.back');
   // skills: the character sheet, the skill tree, and spending the perk point the flow has earned
   await p.waitForSelector('.skill-rows'); await shot('13c-character');
-  await p.click('button.btn:has-text("Open the skill tree")'); await p.waitForSelector('.sky svg');
+  await p.click('button.btn:has-text("Skill tree")'); await p.waitForSelector('.tree svg');
   const tree = await p.evaluate(async () => (await window.lcApp.api.skills()));
   if (tree.character.level < 2 || tree.character.perk_points < 1) throw new Error('expected a perk point by now: ' + JSON.stringify(tree.character));
   const ready = tree.perks.find((x) => x.state === 'available');
   if (!ready) throw new Error('expected a perk ready to unlock: ' + JSON.stringify(tree.skills.map((k) => [k.id, k.level])));
   const skillName = tree.skills.find((k) => k.id === ready.skill).name;
-  await p.click(`.skill-pick button:has-text("${skillName}")`); await shot('13d-skill-tree');
-  await p.click(`.card.tap:has-text("${ready.name}")`); await p.click('.sheet button.btn:has-text("Unlock")');
+  await p.click(`.segmented.skills button:has-text("${skillName}")`); await shot('13d-skill-tree');
+  await p.click(`.perk-row:has-text("${ready.name}")`); await p.click('.sheet button.btn:has-text("Unlock")');
   await p.waitForSelector('.sheet .switch'); await shot('13e-perk');
   await p.click('.sheet .navbtn:has-text("Done")');
   const unlocked = await p.evaluate(async () => (await window.lcApp.api.skills()));
@@ -111,7 +113,8 @@ let page = null;
   for (const step of ['onboarding_done', 'say_used', 'scene_created', 'rehearsal_finished']) {
     if (!(sum.funnel?.[step] >= 1)) throw new Error('analytics missing ' + step + ': ' + JSON.stringify(sum.funnel));
   }
-  if (!levelUps) throw new Error('no level-up moment was shown');
+  if (!notes.length) throw new Error('no XP note was shown');
+  if (!notes.some((t) => /level/i.test(t))) throw new Error('no level-up note: ' + JSON.stringify(notes));
   const real = errs.filter((e) => e.startsWith('PAGEERROR'));
   console.log('console errors:', JSON.stringify(errs));
   if (real.length) throw new Error('page errors: ' + real.join(' | '));

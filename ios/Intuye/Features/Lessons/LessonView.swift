@@ -26,7 +26,7 @@ struct LessonView: View {
             .padding(.horizontal, Space.margin)
             .padding(.bottom, Space.xxl)
         }
-        .background(AmbientBackground(.plum, .sand))
+        .background(LC.Color.canvas)
         .navigationTitle("Lesson")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { if asSheet { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } } }
@@ -45,7 +45,7 @@ struct LessonView: View {
                 Text(said).font(.lcSource).foregroundStyle(LC.Color.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .lcCard(wash: .sand)
+            .lcCard()
         }
         VStack(spacing: 0) {
             ForEach(Array(l.examples.enumerated()), id: \.offset) { i, x in
@@ -67,7 +67,7 @@ struct LessonView: View {
         }
         .lcCard()
         Text("Your turn").font(.lcCaption).foregroundStyle(LC.Color.textSecondary).padding(.top, Space.s)
-        if app.skills.mode("no_choices") { freeCheck(l.check).lcCard(wash: .plum) } else { check(l.check).lcCard(wash: .plum) }
+        if app.skills.mode("no_choices") { freeCheck(l.check).lcCard() } else { check(l.check).lcCard() }
     }
 
     /// No choices perk: say or type the answer; it counts when it sounds like the right one.
@@ -78,13 +78,13 @@ struct LessonView: View {
             Text(c.prompt).font(.lcHeadline)
             if let f = free {
                 HStack(spacing: Space.s) {
-                    Text("\(Int(f.score * 100))%").font(.subheadline.weight(.black)).foregroundStyle(LC.Color.onVivid)
-                        .padding(.horizontal, 10).padding(.vertical, 4).background(Tint.sage.vivid, in: Capsule())
-                    Text(f.score >= 0.8 ? "That's the one." : "Close. It's “\(right)”.").font(.lcBody)
+                    Text("\(Int(f.score * 100))%").font(.subheadline.weight(.semibold)).monospacedDigit()
+                        .padding(.horizontal, 10).padding(.vertical, 4).background(LC.Color.sunken, in: Capsule())
+                    Text(f.score >= 0.8 ? "Right." : "Close. It's “\(right)”.").font(.lcBody)
                 }
             }
             HStack(spacing: Space.m) {
-                TextField("Type it in \(app.lang.name)", text: $typed).submitLabel(.done)
+                TextField("Type it", text: $typed).submitLabel(.done)
                     .onSubmit { Task { await judge(right, typed) } }
                     .padding(.horizontal, Space.m).padding(.vertical, 11)
                     .background(LC.Color.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -131,7 +131,7 @@ struct LessonView: View {
             }
             .sensoryFeedback(trigger: picked) { _, new in new == c.answer ? .success : .error }
             if let p = picked {
-                Text(p == c.answer ? "That's the one." : "Not quite. The green one follows the pattern above.")
+                Text(p == c.answer ? "Right." : "Not quite.")
                     .font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
             }
         }

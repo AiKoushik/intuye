@@ -145,13 +145,6 @@
       "darkHC": "oklch(0.840 0.090 268)",
       "role": "background"
     },
-    "accentDeep": {
-      "light": "oklch(0.400 0.170 268)",
-      "dark": "oklch(0.580 0.140 268)",
-      "lightHC": "oklch(0.300 0.150 268)",
-      "darkHC": "oklch(0.680 0.110 268)",
-      "role": "decorative"
-    },
     "onAccent": {
       "light": "oklch(0.990 0.004 268)",
       "dark": "oklch(0.200 0.030 268)",
@@ -203,21 +196,14 @@
       "darkHC": "oklch(0.860 0.080 25)",
       "role": "text"
     },
-    "xp": {
-      "light": "oklch(0.640 0.150 70)",
-      "dark": "oklch(0.830 0.150 85)",
-      "lightHC": "oklch(0.500 0.130 70)",
-      "darkHC": "oklch(0.900 0.120 85)",
-      "role": "ui"
-    },
-    "onVivid": {
+    "onTint": {
       "light": "#FFFFFF",
       "dark": "oklch(0.200 0.030 258)",
       "lightHC": "#FFFFFF",
       "darkHC": "oklch(0.120 0.020 258)",
       "role": "largeText",
-      "on": "seaVivid",
-      "$comment": "Bold labels and numbers on a vivid skill fill or the XP gold: white in light mode, near black in dark mode. Checked against every Vivid tint and xp."
+      "on": "sea",
+      "$comment": "Labels, numbers and icons on a filled tint (a skill's level, an unlocked perk): white in light mode, near black in dark mode. Checked as large text against every tint."
     },
     "focusRing": {
       "light": "oklch(0.560 0.150 268)",
@@ -228,7 +214,7 @@
     }
   },
   "tints": {
-    "$comment": "Each hue gets six tokens from the same recipe, so the five tints stay in balance: {name}, {name}Subtle, {name}Wash, {name}Ambient, {name}Vivid (bright fills for skills, bars and icons) and {name}Deep (the darker edge under a chunky button or node). Each skill has a hue: Say sea, Scenes plum, Words sand, Sounds rose, Grammar sage.",
+    "$comment": "Each hue gets three tokens from the same recipe, so the five tints stay in balance: {name} (text and small markers such as dots, rings, thin bars and filled nodes), {name}Subtle (chips and tiles) and {name}Wash (the background of a right or wrong answer). Pages and cards stay neutral (docs/research/ux). Each skill has a hue: Say sea, Scenes plum, Words sand, Sounds rose, Grammar sage.",
     "hues": {
       "sage": 150,
       "sea": 215,
@@ -293,63 +279,6 @@
           0.03
         ],
         "role": "background"
-      },
-      "Ambient": {
-        "light": [
-          0.9,
-          0.09
-        ],
-        "dark": [
-          0.3,
-          0.07
-        ],
-        "lightHC": [
-          0.95,
-          0.045
-        ],
-        "darkHC": [
-          0.23,
-          0.05
-        ],
-        "role": "background"
-      },
-      "Vivid": {
-        "light": [
-          0.6,
-          0.17
-        ],
-        "dark": [
-          0.74,
-          0.15
-        ],
-        "lightHC": [
-          0.5,
-          0.16
-        ],
-        "darkHC": [
-          0.82,
-          0.12
-        ],
-        "role": "ui"
-      },
-      "Deep": {
-        "light": [
-          0.52,
-          0.15
-        ],
-        "dark": [
-          0.55,
-          0.13
-        ],
-        "lightHC": [
-          0.42,
-          0.14
-        ],
-        "darkHC": [
-          0.62,
-          0.11
-        ],
-        "role": "decorative"
       }
     }
   }

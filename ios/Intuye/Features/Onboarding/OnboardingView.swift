@@ -27,7 +27,7 @@ struct OnboardingView: View {
         }
         .padding(.horizontal, Space.margin)
         .padding(.bottom, Space.xl)
-        .background(AmbientBackground(.sea, .plum))
+        .background(LC.Color.canvas)
         .animation(Motion.spring, value: step)
     }
 
@@ -121,6 +121,7 @@ struct OnboardingView: View {
                 try await model.api.signInWithApple(identityToken: token, rawNonce: nonce, displayName: name.isEmpty ? nil : name)
                 _ = try? await model.api.updateSettings(["dialect": dialect.isEmpty ? model.lang.defaultVariety : dialect])
                 _ = try? await model.api.updateLevel(level)
+                if level == 0 { UserDefaults.standard.set(0.75, forKey: "voice.rate") }  // beginners start slower (docs/research/ux)
                 await model.didSignIn()
                 model.selectedTab = .say
             } catch {

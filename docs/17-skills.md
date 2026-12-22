@@ -6,7 +6,7 @@ like the perk trees in Cyberpunk 2077. Nothing you earn is ever taken away.
 
 The code lives in `backend/app/skills` (rules, levels, perks), `backend/app/routers/skills.py`
 (API), `web/js/skills.js` and `ios/Intuye/Features/Skills/Skills.swift` (character sheet,
-celebrations and the tree).
+the quiet XP note and the tree).
 
 ## What it is not
 
@@ -45,8 +45,8 @@ Rules that keep it fair:
 - Your character level is worked out from all XP together and needs `100 + 50 × (L − 1)` per level.
 - Every character level after the first gives one **perk point**.
 
-Every response that earns XP carries an `xp` object, so clients can show a toast and celebrate a
-level without asking again:
+Every response that earns XP carries an `xp` object, so clients can show the one line note (and
+mention a new level in it) without asking again:
 
 ```json
 "xp": { "skill": "say", "gained": 10, "level": 3, "into": 25, "needed": 80, "level_up": false,
@@ -98,7 +98,9 @@ Two tables, both deleted with the account and included in the export:
 
 ## Look and feel
 
-Each skill has its own tint (vivid for fills, deep for the edge underneath), used on its tab, its
-buttons, its bar and its part of the tree. The tree is drawn as a constellation: a night sky in dark
-mode and a dawn sky in light mode. An available perk pulses gently; Reduce Motion turns the pulse
-and the confetti off. See [04-design-system.md](04-design-system.md#play).
+Progress is information, not a reward ([UI and UX study](research/ux/README.md)). XP shows as a one
+line note at the top for about two seconds, with no sound and nothing to dismiss. Levels, the five
+skill bars and the skill tree live on Progress, and nowhere else. Each skill's tint appears only as
+its dot, its thin bar and its filled nodes in the tree. The tree is a plain diagram on a card:
+filled for unlocked perks, outlined in the skill's tint when one is ready, grey with a lock when it
+isn't. See [04-design-system.md](04-design-system.md#progress-and-voice).

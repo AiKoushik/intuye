@@ -1,5 +1,5 @@
 import { h, icon, pct } from "../dom.js";
-import { chipDir, emptyCard, errorBanner, interlinear } from "../components.js";
+import { chipDir, emptyCard, errorBanner, interlinear, micButton } from "../components.js";
 import { NATIVE_LOCALE, speak, speechSupported } from "../speech.js";
 import { RATES, Voice, sentences } from "../voice.js";
 import { Screen, navButton } from "./base.js";
@@ -21,24 +21,7 @@ export const Phrasebook = {
   },
 };
 
-/** Tap: listen until you pause. Hold: listen until you let go. Tap while it's talking: it stops and listens. */
-function micButton({ onTap, onHoldStart, onHoldEnd }) {
-  const btn = h("button", { class: "mic big", type: "button", "aria-label": "Talk" }, icon("mic"));
-  let timer = null, held = false;
-  btn.addEventListener("pointerdown", (e) => {
-    btn.setPointerCapture?.(e.pointerId);
-    held = false;
-    timer = setTimeout(() => { held = true; onHoldStart(); }, 280);
-  });
-  const up = () => { clearTimeout(timer); if (held) { held = false; onHoldEnd(); } else if (timer) onTap(); timer = null; };
-  btn.addEventListener("pointerup", up);
-  btn.addEventListener("pointercancel", () => { clearTimeout(timer); timer = null; if (held) { held = false; onHoldEnd(); } });
-  btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } });
-  return btn;
-}
-
 export class Say extends Screen {
-  ambient() { return ["sea", "plum"]; }
   constructor(app) {
     super(app);
     this.title = "Say";
@@ -54,7 +37,7 @@ export class Say extends Screen {
     return [
       navButton("", () => {
         this.listenTarget = !this.listenTarget;
-        this.app.toast(this.listenTarget ? `Mic listens for ${this.app.lang.name}` : `Mic listens for English, or English mixed with ${this.app.lang.name}`);
+        this.app.toast(this.listenTarget ? `Listening for ${this.app.lang.name}` : "Listening for English or a mix");
         this.renderNav();
       }, { iconName: "globe", aria: this.listenTarget ? `Speech language: ${this.app.lang.name}` : "Speech language: English" }),
       navButton("", () => this.app.push(new PhrasebookScreen(this.app)), { iconName: "star", aria: "Phrasebook" }),
@@ -64,11 +47,11 @@ export class Say extends Screen {
   // ---------- the voice bar
 
   bottomBar() {
-    this.field = h("textarea", { class: "field", rows: "1", placeholder: "Or type anything", "aria-label": "Say or type anything", style: "min-height:46px;padding:11px 16px" });
+    this.field = h("textarea", { class: "field", rows: "1", placeholder: "Type", "aria-label": "Type instead of speaking", style: "min-height:46px;padding:11px 16px" });
     this.field.addEventListener("input", () => { this.field.style.height = "auto"; this.field.style.height = `${Math.min(this.field.scrollHeight, 110)}px`; });
     this.field.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this.send(this.field.value); } });
     this.app.recognizer.on((r) => { if (this.state === "listening") this.field.value = r.text; });
-    this.status = h("p", { class: "voice-status", role: "status" });
+    this.status = h("p", { class: "sr-only", role: "status" });  // the mic's state for screen readers; sighted users see it in the button
     this.mic = micButton({ onTap: () => this.tap(), onHoldStart: () => this.holdStart(), onHoldEnd: () => this.holdEnd() });
     this.handsBtn = h("button", { class: "vbtn", type: "button", onclick: () => this.toggleHands() }, icon("headset"), "Hands-free");
     this.speedBtn = h("button", { class: "vbtn", type: "button", onclick: () => this.cycleSpeed() });
@@ -78,14 +61,11 @@ export class Say extends Screen {
 
   paintBar() {
     const v = Voice.settings;
-    const label = { idle: speechSupported ? "Tap to talk, or hold" : "Type below. Speech needs Chrome or Edge.", listening: "Listening…",
-      thinking: "Thinking…", speaking: "Speaking. Tap to cut in." }[this.state];
-    this.status.textContent = label;
-    this.status.classList.toggle("live", this.state === "listening");
+    this.status.textContent = { idle: speechSupported ? "" : "Speech needs Chrome or Edge", listening: "Listening", thinking: "Working on it", speaking: "Speaking" }[this.state];
     this.mic.classList.toggle("rec", this.state === "listening");
     this.mic.classList.toggle("speaking", this.state === "speaking");
     this.mic.replaceChildren(icon(this.state === "listening" ? "wave" : this.state === "speaking" ? "stop" : "mic"));
-    this.mic.setAttribute("aria-label", this.state === "listening" ? "Stop and send" : this.state === "speaking" ? "Stop talking and listen" : "Talk");
+    this.mic.setAttribute("aria-label", this.state === "listening" ? "Stop and send" : this.state === "speaking" ? "Stop talking and listen" : "Talk. Tap and pause when done, or hold");
     this.handsBtn.classList.toggle("on", v.handsFree);
     this.handsBtn.setAttribute("aria-pressed", String(v.handsFree));
     this.speedBtn.replaceChildren(icon("speaker"), `${v.rate}×`);
@@ -97,7 +77,7 @@ export class Say extends Screen {
   toggleHands() {
     const on = !Voice.settings.handsFree;
     Voice.set({ handsFree: on });
-    this.app.toast(on ? "Hands-free: it listens again after every reply" : "Hands-free off");
+    this.app.toast(on ? "Hands-free on" : "Hands-free off");
     this.paintBar();
   }
 
@@ -143,7 +123,7 @@ export class Say extends Screen {
     const out = [];
     if (!this.items.length && !this.busy) {
       const tries = (this.app.lang.ui?.try_saying || []).map((t) => `“${t}”`).join(" or ");
-      out.push(emptyCard(`Say anything in English, ${this.app.lang.name} or a mix${tries ? `, like ${tries}` : ""}. Replies are read out loud.`));
+      out.push(emptyCard(`Speak English, ${this.app.lang.name} or a mix${tries ? `. Try ${tries.split(" or ")[0]}` : ""}`));
     }
     for (const r of this.items) out.push(r.intent === "ask" ? this.answerCard(r) : this.resultCard(r));
     if (this.busy && this.pending) {
@@ -165,7 +145,7 @@ export class Say extends Screen {
     const target = r.intent === "to_target" ? r.close : r.source;
     const veiled = r.intent === "to_target" && this.skills.mode("try_first") && !r.revealed;
     const line = interlinear(r.alignment, { toNative: r.intent === "to_native", language: this.app.lang.name });
-    const card = h("div", { class: "card k-say" },
+    const card = h("div", { class: "card" },
       h("div", { class: "split", style: "margin-bottom:10px" }, chipDir(r.intent, this.app.lang.name),
         h("span", {},
           h("button", { class: "iconbtn", type: "button", "aria-label": `Play the ${this.app.lang.name}`, onclick: () => Voice.say(target, this.app.tts) }, icon("speaker")),
@@ -174,10 +154,10 @@ export class Say extends Screen {
             onclick: () => { Phrasebook.toggle(r); this.update(); } }, icon(saved ? "star-fill" : "star")))),
       veiled
         ? h("div", { class: "veil hidden" }, line, h("div", { class: "reveal" },
-          h("button", { class: "btn inline k", type: "button", onclick: () => this.tryFirst(r) }, icon("mic"), " Say it first"),
+          h("button", { class: "btn inline", type: "button", onclick: () => this.tryFirst(r) }, icon("mic"), " Say it first"),
           h("button", { class: "btn inline subtle", type: "button", onclick: () => this.reveal(r) }, icon("eye"), " Reveal")))
         : line,
-      r.attempt ? this.scoreLine(r.attempt, "Your try") : null,
+      r.attempt ? this.scoreLine(r.attempt) : null,
       r.natural && !veiled ? h("details", { class: "natural" }, h("summary", {}, "More natural"), h("p", {}, r.natural)) : null,
       this.skills.mode("less_english") && r.target_share != null ? h("div", { class: "share-meter k-say" },
         h("span", {}, `${pct(r.target_share)} in ${this.app.lang.name}`), h("div", { class: "xpbar" }, h("i", { style: `width:${r.target_share * 100}%` }))) : null,
@@ -186,18 +166,18 @@ export class Say extends Screen {
           icon("sparkles"), l.pattern))) : null,
       this.skills.mode("echo") && r.intent === "to_target" && !veiled ? h("div", { style: "margin-top:12px;display:flex;align-items:center;gap:10px" },
         h("button", { class: "vbtn", type: "button", onclick: () => this.echo(r) }, icon("repeat"), "Say it back"),
-        r.echo ? this.scoreLine(r.echo, null) : null) : null);
+        r.echo ? this.scoreLine(r.echo) : null) : null);
     return card;
   }
 
-  scoreLine(res, label) {
-    return h("div", { class: "split k-sounds", style: "margin-top:10px;justify-content:flex-start;gap:10px" },
+  scoreLine(res) {
+    return h("div", { class: "split", style: "margin-top:10px;justify-content:flex-start;gap:10px" },
       h("span", { class: "score" }, `${Math.round(res.score * 100)}%`),
-      h("span", { class: "meta" }, `${label ? `${label}: ` : ""}${res.score >= 0.8 ? "sounded right" : "close, listen and go again"}`));
+      h("span", { class: "meta" }, res.score >= 0.8 ? "Sounded right" : "Close"));
   }
 
   answerCard(r) {
-    return h("div", { class: "card wash t-sand" }, h("div", { class: "answer-q split" }, h("span", { style: "display:flex;align-items:center;gap:8px" }, chipDir("ask", this.app.lang.name), r.source),
+    return h("div", { class: "card" }, h("div", { class: "answer-q split" }, h("span", { style: "display:flex;align-items:center;gap:8px" }, chipDir("ask", this.app.lang.name), r.source),
       h("button", { class: "iconbtn", type: "button", "aria-label": "Read the answer aloud", onclick: () => Voice.say(r.answer, NATIVE_LOCALE) }, icon("speaker"))),
       h("p", { class: "body" }, r.answer));
   }
@@ -256,7 +236,7 @@ export class Say extends Screen {
         if (rest) { Voice.queue(rest, voiceFor(field)); this.setState("speaking"); }
       }
     } catch (e) {
-      this.err = e.code === "offline" ? "Couldn't reach your coach. Your sentence is still here; retry when the backend is up." : e.message;
+      this.err = e.code === "offline" ? "Couldn't reach your coach. Your sentence is kept, so retry when you're back online." : e.message;
       this.field.value = t;
     }
     this.busy = false; this.pending = null;

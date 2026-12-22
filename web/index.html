@@ -6,10 +6,10 @@
 <title>Intuye</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Nunito:wght@500..1000&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="play.css">
+<link rel="stylesheet" href="voice-progress.css">
 </head>
 <body>
 <div class="stage">
@@ -23,21 +23,17 @@
   <aside class="side">
     <h1>Intuye <span class="tagline">Sense it. Say it.</span></h1>
     <p class="sub">Web test build</p>
-    <p>Mirrors the iPhone app against your local backend. Tap the mic to talk (it stops when you pause), or hold it. Replies are read out loud, and Hands-free listens again after each one. Speech needs Chrome or Edge.</p>
-    <p class="warn">In this web build, speech recognition is done by the browser's speech service, not on device. The iPhone app transcribes on the phone.</p>
-    <details class="try" open>
-      <summary>Try this</summary>
+    <p>The iPhone app in your browser, against your local backend. Tap the mic and talk, or hold it. Speech uses the browser's speech service and needs Chrome or Edge.</p>
+    <details class="try">
+      <summary>Things to try</summary>
       <ol>
-        <li><b>Say:</b> type “me gusta escuchar este en mi mind”, then “como te va”, then “when do I use usted?”. Tap a word to see its pair.</li>
-        <li><b>Capture:</b> tap the capture pill, then <i>Send as heard sentences</i>. Today → <i>See all</i> shows them by hour.</li>
-        <li><b>Scenes:</b> search “dentist”, build a scene with details, open it, rate how ready you feel, then <i>Rehearse</i>. Answer once in the language you're learning and once in English.</li>
-        <li><b>Library:</b> search what you just built in other words, open a result, <i>Use this scene</i>.</li>
-        <li><b>Review:</b> Today → <i>Start review</i>. Reveal, rate, or hold the mic and say it.</li>
-        <li><b>Skills:</b> every action earns XP (watch the toast). Progress shows your level, and <i>Open the skill tree</i> lets you spend perk points on new ways to practise.</li>
-        <li><b>Progress:</b> your week, a rough level you can adopt, and grammar lessons picked from your own sentences (say “I want you to call me” first). Add <code>?reflect</code> to the URL to see the Monday card on Today.</li>
-        <li><b>Settings</b> (person icon on Today): change your variety, quiet hours, export or delete.</li>
+        <li>Say “me gusta escuchar este en mi mind”</li>
+        <li>Ask “when do I use usted?”</li>
+        <li>Build a scene, then rehearse it</li>
+        <li>Review today's words</li>
+        <li>Open Progress, then the skill tree</li>
       </ol>
-      <p>Two people? Open a private window and sign in with another name to see shared scenes from the other side.</p>
+      <p>Add <code>?reflect</code> to the URL for the Monday card. A private window signs in as someone else.</p>
     </details>
     <div class="side-actions">
       <button id="theme-toggle" class="side-btn" aria-pressed="false">Dark mode</button>
@@ -74,6 +70,7 @@
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
   <symbol id="i-wave" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/></g></symbol>
   <symbol id="i-tilde" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 14c3-4 5-4 8 0s5 4 8 0"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m5 12 4.5 4.5L19 7"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol>

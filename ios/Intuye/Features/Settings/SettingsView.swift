@@ -10,6 +10,9 @@ struct SettingsView: View {
     @State private var confirmDelete = false
     @State private var error: String?
     @State private var plan: NotificationPlan?
+    @AppStorage("voice.autoSpeak") private var autoSpeak = true
+    @AppStorage("voice.handsFree") private var handsFree = false
+    @AppStorage("voice.rate") private var rate = 1.0
 
     var body: some View {
         NavigationStack {
@@ -25,6 +28,13 @@ struct SettingsView: View {
                         }
                         Picker("Level", selection: levelBinding(s.level)) {
                             ForEach(Levels.names.indices, id: \.self) { Text(Levels.names[$0]).tag($0) }
+                        }
+                    }
+                    Section("Voice") {
+                        Toggle("Speak replies", isOn: $autoSpeak)
+                        Toggle("Hands-free", isOn: $handsFree)
+                        Picker("Speed", selection: $rate) {
+                            ForEach(VoiceSettings.rates, id: \.self) { Text("\($0.formatted(.number.precision(.fractionLength(0...2))))×").tag($0) }
                         }
                     }
                     Section {

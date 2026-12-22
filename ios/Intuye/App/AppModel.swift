@@ -17,6 +17,8 @@ final class AppModel {
     var talkRequest = 0
     /// Bumped by Siri or a control: the review session opens.
     var reviewRequest = 0
+    /// Opens a 60 second review (the Speed round perk's "Try it").
+    var speedReviewRequest = 0
 
     let api: APIClient
     let attest: AttestService
