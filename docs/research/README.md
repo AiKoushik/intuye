@@ -1,0 +1,8 @@
+# Research
+
+Each study has its own folder, with what we asked, how we checked it, what we found and what we changed because of it. Run a study again when the question comes back, and keep the old findings in its history.
+
+| Study | Question | Checked |
+|---|---|---|
+| [Demand](demand/README.md) | Do learners actually complain about the problems Intuye is built around? | 30 November 2026 |
+| [UI and UX](ux/README.md) | What should a calm, professional, voice first language app look like, how much text should it show, and how should progress feel? | 22 December 2026 |
