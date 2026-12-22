@@ -86,7 +86,7 @@ struct TodayView: View {
             }
             Text((s.readiness.after ?? 0) > 0 ? "Rehearse again" : "Prep").buttonLike()
         }
-        .lcCard())
+        .lcCard()
     }
 
     private var words: some View {
