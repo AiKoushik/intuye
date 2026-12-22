@@ -57,7 +57,10 @@ export class Today extends Screen {
         ? h("div", { class: "chips" }, d.words_ready.preview_items.map((w) => h("span", { class: `chip t-${reasonTint(w.origin)}` }, w.target)))
         : null,
       h("button", { class: "btn subtle", type: "button", onclick: () => this.app.presentCover(new ReviewCover(this.app, () => this.refresh())) },
-        n > 0 ? "Start review" : "Get today's words")));
+        n > 0 ? "Start review" : "Get today's words"),
+      this.app.skills.mode("speed_round") && n > 0
+        ? h("button", { class: "btn subtle", type: "button", style: "margin-top:8px", onclick: () => this.app.presentCover(new ReviewCover(this.app, () => this.refresh(), { speed: true })) }, icon("timer"), " Speed round")
+        : null));
     if (d.recent.length) {
       out.push(h("div", { class: "section-head" }, h("p", { class: "section-label" }, "Recent sentences"),
         h("button", { class: "link", type: "button", onclick: () => this.app.push(new Moments(this.app)) }, "See all")));

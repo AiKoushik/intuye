@@ -34,7 +34,7 @@ Every tool is marked read only and makes no changes. Phrases on the card play wi
 
 ## The card
 
-One MCP App, `ui://intuye/card-v1.html` ([`card.html`](../backend/app/connector/card.html)), renders translations, lessons and scenes. It uses the web build's design tokens (inlined from `web/tokens.css` when the server starts), follows the host's light or dark theme, and needs no outside requests. It has the app's look: the device's rounded system font where there is one (the host's font otherwise), chunky option buttons and a tag in the colour of the skill the card belongs to (Say, Grammar or Scenes). Skills, XP and perks stay in the app. Hosts without MCP Apps get the same content as text.
+One MCP App, `ui://intuye/card-v1.html` ([`card.html`](../backend/app/connector/card.html)), renders translations, lessons and scenes. It uses the web build's design tokens (inlined from `web/tokens.css` when the server starts), follows the host's light or dark theme, and needs no outside requests. It has the app's calm look: the host's font, plain rows and a small dot in the colour of the skill the card belongs to (Say, Grammar or Scenes). Skills, XP and perks stay in the app. Hosts without MCP Apps get the same content as text.
 
 Change the URI to `card-v2.html` when the card changes in a way that would break a cached copy.
 

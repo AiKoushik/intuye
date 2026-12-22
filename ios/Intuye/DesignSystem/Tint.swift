@@ -37,28 +37,6 @@ enum Tint: CaseIterable {
         }
     }
 
-    /// Bright fills for skills, bars and icons.
-    var vivid: Color {
-        switch self {
-        case .sage: LC.Color.sageVivid
-        case .sea: LC.Color.seaVivid
-        case .sand: LC.Color.sandVivid
-        case .rose: LC.Color.roseVivid
-        case .plum: LC.Color.plumVivid
-        }
-    }
-
-    /// The darker edge under a chunky button or a skill gem.
-    var deep: Color {
-        switch self {
-        case .sage: LC.Color.sageDeep
-        case .sea: LC.Color.seaDeep
-        case .sand: LC.Color.sandDeep
-        case .rose: LC.Color.roseDeep
-        case .plum: LC.Color.plumDeep
-        }
-    }
-
     /// Each skill wears a tint: Say sea, Scenes plum, Words sand, Sounds rose, Grammar sage (backend/app/skills).
     static func skill(_ id: String) -> Tint {
         switch id {
@@ -67,17 +45,6 @@ enum Tint: CaseIterable {
         case "words": .sand
         case "sounds": .rose
         default: .sage
-        }
-    }
-
-    /// The soft glow at the top of a screen.
-    var ambient: Color {
-        switch self {
-        case .sage: LC.Color.sageAmbient
-        case .sea: LC.Color.seaAmbient
-        case .sand: LC.Color.sandAmbient
-        case .rose: LC.Color.roseAmbient
-        case .plum: LC.Color.plumAmbient
         }
     }
 
@@ -155,32 +122,5 @@ struct TintChip: View {
             .foregroundStyle(tint.fg)
             .padding(.horizontal, 10).padding(.vertical, 3)
             .background(tint.bg, in: Capsule())
-    }
-}
-
-/// The page: the canvas with a faint glow from two tints at the top corners.
-struct AmbientBackground: View {
-    let leading: Tint
-    let trailing: Tint
-    init(_ leading: Tint, _ trailing: Tint) { self.leading = leading; self.trailing = trailing }
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .top) {
-                LC.Color.canvas
-                EllipticalGradient(colors: [leading.ambient, leading.ambient.opacity(0)], center: .topLeading,
-                                   startRadiusFraction: 0, endRadiusFraction: 0.72)
-                    .frame(width: geo.size.width * 1.5, height: geo.size.height * 0.46)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                EllipticalGradient(colors: [trailing.ambient, trailing.ambient.opacity(0)], center: .topTrailing,
-                                   startRadiusFraction: 0, endRadiusFraction: 0.66)
-                    .frame(width: geo.size.width * 1.2, height: geo.size.height * 0.40)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
-            .clipped()
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
     }
 }

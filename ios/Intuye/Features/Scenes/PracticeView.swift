@@ -26,7 +26,7 @@ struct PracticeView: View {
                         Text("Done").font(.lcHeadline)
                         Text("\(correct) of \(items.count) sounded right.").font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
                     }
-                    .frame(maxWidth: .infinity).lcCard(wash: .sage)
+                    .frame(maxWidth: .infinity).lcCard()
                     Button("Go again") { index = 0; correct = 0; result = nil }.buttonStyle(.lcPrimary)
                     Button("Back to the scene") { dismiss() }.buttonStyle(.lcSubtle)
                 } else {
@@ -52,7 +52,7 @@ struct PracticeView: View {
             }
             .padding(.horizontal, Space.margin).padding(.bottom, Space.xxl)
         }
-        .background(AmbientBackground(mode == .drill ? .rose : .sea, mode == .drill ? .sand : .plum))
+        .background(LC.Color.canvas)
         .navigationTitle(mode == .drill ? "Rescue drill" : "Shadowing")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -74,7 +74,7 @@ struct PracticeView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .lcCard(wash: mode == .drill ? .rose : .sea)
+        .lcCard()
     }
 
     private func feedback(_ r: PracticeResult, _ p: PhraseDTO) -> some View {

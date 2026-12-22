@@ -1,6 +1,7 @@
 import { h, icon } from "../dom.js";
 import { Screen, navButton } from "./base.js";
 import { Moments } from "./moments.js";
+import { RATES, Voice } from "../voice.js";
 
 /** Settings and privacy centre. */
 export class SettingsSheet extends Screen {
@@ -33,6 +34,17 @@ export class SettingsSheet extends Screen {
         h("div", { class: "row" }, h("span", { class: "grow" }, "Level"),
           select(s.level, [[0, "Just starting"], [1, "Beginner"], [2, "I get by"], [3, "Intermediate"], [4, "Conversational"], [5, "Fluent"]],
             (e) => this.save({ level: Number(e.target.value) })))),
+      h("p", { class: "group-title" }, "Voice"),
+      h("div", { class: "group" },
+        h("label", { class: "row" }, h("span", { class: "grow" }, "Speak replies"),
+          h("input", { type: "checkbox", class: "switch", checked: Voice.settings.autoSpeak, "aria-label": "Speak replies",
+            onchange: (e) => Voice.set({ autoSpeak: e.target.checked }) })),
+        h("label", { class: "row" }, h("span", { class: "grow" }, "Hands-free"),
+          h("input", { type: "checkbox", class: "switch", checked: Voice.settings.handsFree, "aria-label": "Hands-free",
+            onchange: (e) => Voice.set({ handsFree: e.target.checked }) })),
+        h("div", { class: "row" }, h("span", { class: "grow" }, "Speed"),
+          h("div", { class: "segmented", style: "width:168px" }, RATES.map((r) => h("button", { type: "button", class: Voice.settings.rate === r ? "on" : "",
+            "aria-pressed": String(Voice.settings.rate === r), onclick: () => { Voice.set({ rate: r }); this.update(); } }, `${r}×`))))),
       h("p", { class: "group-title" }, "Notifications"),
       h("div", { class: "group" },
         h("div", { class: "row" }, h("span", { class: "grow" }, `At most ${s.daily_notification_budget} a day`),

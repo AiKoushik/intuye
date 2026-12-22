@@ -22,6 +22,7 @@ No third-party dependencies. Run: python design/tokens/generate.py [--check]
 from __future__ import annotations
 
 import json
+import shutil
 import math
 import re
 import sys
@@ -184,7 +185,7 @@ def rgb_srgb_to_p3(rgb: tuple[float, float, float]) -> tuple[float, float, float
 
 
 def expand_tints(src: dict) -> dict:
-    """Turn the tint recipes into semantic tokens: {name}, {name}Subtle, {name}Wash, {name}Ambient."""
+    """Turn the tint recipes into semantic tokens: {name}, {name}Subtle and {name}Wash."""
     out = {}
     tints = src.get("tints", {})
     for name, hue in tints.get("hues", {}).items():
@@ -221,7 +222,6 @@ EXTRA_PAIRS = [  # (foreground, background, required role)
     ("success", "surface", "text"),
     ("danger", "surface", "text"),
     ("warning", "surface", "text"),
-    ("onVivid", "xp", "largeText"),
 ]
 
 
@@ -229,10 +229,10 @@ def tint_pairs() -> list[tuple[str, str, str]]:
     pairs = []
     for t in TINT_NAMES:
         pairs += [(t, f"{t}Subtle", "text"), (t, f"{t}Wash", "text"), (t, "surface", "text"), (t, "canvas", "text"),
-                  ("textPrimary", f"{t}Subtle", "text"), ("textPrimary", f"{t}Wash", "text"), ("textPrimary", f"{t}Ambient", "text"),
-                  ("textSecondary", f"{t}Wash", "text"), ("textSecondary", f"{t}Ambient", "text"),
+                  ("textPrimary", f"{t}Subtle", "text"), ("textPrimary", f"{t}Wash", "text"),
+                  ("textSecondary", f"{t}Wash", "text"),
                   ("accent", f"{t}Wash", "text"), ("borderStrong", f"{t}Wash", "ui"),
-                  ("onVivid", f"{t}Vivid", "largeText")]
+                  ("onTint", t, "largeText"), (t, "sunken", "ui")]
     return pairs
 
 
@@ -337,6 +337,9 @@ def write_xcassets(tokens: dict) -> None:
         cs = colors / f"{name}.colorset"
         cs.mkdir(exist_ok=True)
         (cs / "Contents.json").write_text(json.dumps({"colors": entries, **info}, indent=2) + "\n")
+    for stale in colors.glob("*.colorset"):  # a token removed from source.json leaves no colour set behind
+        if stale.stem not in tokens:
+            shutil.rmtree(stale)
 
 
 def write_swift(tokens: dict) -> None:

@@ -53,9 +53,9 @@ struct RehearseView: View {
     @State private var model = RehearseModel()
     @State private var englishMode = false
     @State private var shown: Set<UUID> = []
-    @State private var handsFree = VoiceSettings.handsFree
+    @AppStorage("voice.handsFree") private var handsFree = false
+    @State private var visible = false
     @State private var speaking = false
-    @State private var holding = false
 
     private var micMode: MicMode {
         if app.transcriber.isRunning { return .listening }
@@ -84,8 +84,8 @@ struct RehearseView: View {
                         FlowLayout(spacing: 8, lineSpacing: 8) {
                             ForEach(perks, id: \.self) { id in
                                 Label(app.skills.state?.perks.first { $0.id == id }?.name ?? id, systemImage: perkSymbol[id] ?? "star")
-                                    .font(.caption.weight(.heavy)).padding(.horizontal, 10).padding(.vertical, 5)
-                                    .foregroundStyle(Tint.plum.fg).background(Tint.plum.bg, in: Capsule())
+                                    .font(.caption).padding(.horizontal, 10).padding(.vertical, 4)
+                                    .foregroundStyle(LC.Color.textSecondary).background(LC.Color.sunken, in: Capsule())
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -101,7 +101,7 @@ struct RehearseView: View {
                 if let last = model.bubbles.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
             }
         }
-        .background(AmbientBackground(.sage, .sand))
+        .background(LC.Color.canvas)
         .navigationTitle(scene.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -116,7 +116,8 @@ struct RehearseView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { controls }
-        .onDisappear { app.speaker.stop(); app.listening = false }
+        .onAppear { visible = true }
+        .onDisappear { visible = false; app.speaker.stop(); app.listening = false }
         .task { if model.rehearsalId == nil { await start() } }
         .onChange(of: model.done) { _, done in if done { Task { await end() } } }
         .sheet(item: $model.ending) { ending in
@@ -153,29 +154,26 @@ struct RehearseView: View {
     }
 
     private var controls: some View {
-        VStack(spacing: Space.s) {
-            HStack {
-                VStack(spacing: 6) {
-                    VoiceChip(symbol: "lightbulb", text: "Hint", tint: .plum) { hint() }
-                    VoiceChip(symbol: handsFree ? "infinity" : "hand.raised", text: "Hands-free", on: handsFree, tint: .plum) {
-                        handsFree.toggle(); UserDefaults.standard.set(handsFree, forKey: "voice.handsFree")
-                    }
+        HStack {
+            VStack(alignment: .leading, spacing: 6) {
+                VoiceChip(symbol: "lightbulb", text: "Hint") { hint() }
+                VoiceChip(symbol: handsFree ? "infinity" : "hand.raised", text: "Hands-free", on: handsFree) {
+                    handsFree.toggle()
                 }
-                Spacer()
-                BigMicButton(mode: micMode, level: app.transcriber.level, tint: .plum,
-                             onTap: { Task { await micTapped() } },
-                             onHoldBegin: { Task { await talkBegan() } },
-                             onHoldEnd: { Task { await talkEnded() } })
-                Spacer()
-                VoiceChip(symbol: "globe", text: englishMode ? "English" : app.lang.name, on: englishMode, tint: .plum) { englishMode.toggle() }
-                    .accessibilityHint("Switches what language the mic listens for")
+                .accessibilityHint("Listens again after each line")
             }
-            Text(micMode == .speaking ? "Tap to cut in" : micMode == .listening ? (holding ? "Let go to send" : "Listening. Pause when you're done") : "Tap to talk, or hold while you talk")
-                .font(.caption.weight(.bold)).foregroundStyle(LC.Color.textSecondary)
+            Spacer()
+            BigMicButton(mode: micMode, level: app.transcriber.level,
+                         onTap: { Task { await micTapped() } },
+                         onHoldBegin: { Task { await talkBegan() } },
+                         onHoldEnd: { Task { await talkEnded() } })
+            Spacer()
+            VoiceChip(symbol: "globe", text: englishMode ? "English" : app.lang.name, on: englishMode) { englishMode.toggle() }
+                .accessibilityHint("Switches what language the mic listens for")
         }
-        .padding(.horizontal, Space.margin).padding(.vertical, Space.s)
+        .padding(.horizontal, Space.margin).padding(.vertical, Space.m)
         .background(LC.Color.canvas.opacity(0.96))
-        .overlay(alignment: .top) { Rectangle().fill(LC.Color.hairline).frame(height: 2) }
+        .overlay(alignment: .top) { Rectangle().fill(LC.Color.hairline).frame(height: 1) }
         .disabled(model.done)
     }
 
@@ -201,7 +199,7 @@ struct RehearseView: View {
         guard speaking else { return }
         await app.speaker.waitUntilIdle(limit: .seconds(30))
         speaking = false
-        if handsFree && !model.done && micMode == .idle { await micTapped() }
+        if handsFree && visible && !model.done && micMode == .idle { await micTapped() }
     }
 
     private func hint() {
@@ -218,7 +216,6 @@ struct RehearseView: View {
     }
 
     private func talkBegan() async {
-        holding = true
         app.speaker.stop(); speaking = false
         await app.holdToTalkBegan()
         let locale = app.sttLocale(target: !englishMode)
@@ -228,7 +225,6 @@ struct RehearseView: View {
     }
 
     private func talkEnded() async {
-        holding = false
         let text = await app.transcriber.stop()
         await app.holdToTalkEnded()
         await send(text)

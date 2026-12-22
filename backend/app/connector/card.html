@@ -7,13 +7,14 @@
 <style>
 /*TOKENS*/
 :root {
-  --ui: ui-rounded, "SF Pro Rounded", "Nunito", var(--font-sans, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif);
+  --ui: var(--font-sans, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif);
   --tgt: "New York", ui-serif, "Newsreader", Georgia, serif;
 }
-/* Each kind of card wears its skill's colour: Say sea, Grammar sage, Scenes plum. */
-.k-say { --k: var(--lc-sea-vivid, #0090A8); --k-deep: var(--lc-sea-deep, #00768A); --k-fg: var(--lc-sea, #006071); --k-bg: var(--lc-sea-subtle, #B5F0FF); --k-wash: var(--lc-sea-wash, #E6FAFF); }
-.k-grammar { --k: var(--lc-sage-vivid, #009A46); --k-deep: var(--lc-sage-deep, #007F38); --k-fg: var(--lc-sage, #09672E); --k-bg: var(--lc-sage-subtle, #C4F2CC); --k-wash: var(--lc-sage-wash, #E8FCEB); }
-.k-scenes { --k: var(--lc-plum-vivid, #AB58BE); --k-deep: var(--lc-plum-deep, #8E479D); --k-fg: var(--lc-plum, #723C7E); --k-bg: var(--lc-plum-subtle, #F8D8FF); --k-wash: var(--lc-plum-wash, #FDF1FF); }
+/* Calm and neutral (docs/research/ux): the host's font, plain surfaces, and the skill's colour only as a small dot.
+   Say sea, Grammar sage, Scenes plum. */
+.k-say { --k: var(--lc-sea, #006071); }
+.k-grammar { --k: var(--lc-sage, #09672E); }
+.k-scenes { --k: var(--lc-plum, #723C7E); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: var(--color-background-primary, transparent); }
 body { font-family: var(--ui); color: var(--lc-text-primary, #1C232E); -webkit-font-smoothing: antialiased; }
@@ -22,12 +23,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lc-focus-ring, 
 #root { padding: 14px 16px 12px; }
 .muted { color: var(--lc-text-secondary, #4F5763); }
 .small { font-size: 13px; line-height: 18px; }
-.tag { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; line-height: 18px; font-weight: 800; color: var(--k-fg); }
-.gem { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: var(--k); color: var(--lc-on-vivid, #fff); box-shadow: 0 3px 0 var(--k-deep); }
-.gem svg { width: 15px; height: 15px; }
+.tag { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; line-height: 18px; color: var(--lc-text-secondary, #4F5763); }
+.tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--k); }
 .said { font-size: 15px; line-height: 21px; margin-bottom: 12px; }
-.il { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--lc-surface, #FAFCFE);
-  border: 2px solid var(--lc-hairline, #D2D8E1); box-shadow: 0 3px 0 var(--lc-hairline, #D2D8E1); }
+.il { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 12px; }
 .g { display: flex; flex-direction: column; }
 .g .s { font-size: 14px; line-height: 19px; color: var(--lc-text-secondary, #4F5763); }
 .g .t { font-family: var(--tgt); font-size: 21px; line-height: 27px; }
@@ -37,36 +36,33 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lc-focus-ring, 
 .to_native .g.new .s { background: linear-gradient(transparent 64%, var(--lc-highlight, #F4D397) 64%); }
 .note { margin-top: 12px; font-size: 14px; line-height: 20px; }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.pill { font-size: 13px; line-height: 18px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: var(--lc-sage-subtle, #C4F2CC); color: var(--lc-sage, #09672E); }
+.pill { font-size: 13px; line-height: 18px; padding: 5px 12px; border-radius: 999px; background: var(--lc-sunken, #E2E8EF); color: var(--lc-text-primary, #1C232E); }
 .pill b { font-family: var(--tgt); font-weight: 400; font-size: 14px; }
-h1 { font-size: 19px; line-height: 25px; font-weight: 900; }
-.pattern { font-family: var(--tgt); font-size: 20px; line-height: 26px; color: var(--k-fg); margin-top: 2px; }
+h1 { font-size: 17px; line-height: 23px; font-weight: 600; }
+.pattern { font-family: var(--tgt); font-size: 19px; line-height: 25px; color: var(--k); margin-top: 2px; }
 .rule { font-size: 15px; line-height: 22px; margin-top: 10px; }
-h2 { font-size: 13px; line-height: 18px; font-weight: 800; color: var(--lc-text-secondary, #4F5763); margin: 16px 0 6px; }
-.rows { border-radius: 16px; background: var(--lc-surface, #FAFCFE); border: 2px solid var(--lc-hairline, #D2D8E1); box-shadow: 0 3px 0 var(--lc-hairline, #D2D8E1); padding: 2px 12px; }
-.row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 0; border-top: 2px solid var(--lc-hairline, #D2D8E1); }
-.row:first-child { border-top: 0; }
+h2 { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--lc-text-secondary, #4F5763); margin: 16px 0 4px; }
+.rows { border-top: 1px solid var(--lc-hairline, #D2D8E1); }
+.row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 0; border-bottom: 1px solid var(--lc-hairline, #D2D8E1); }
 .row .txt { flex: 1; min-width: 0; }
 .row .t { font-family: var(--tgt); font-size: 18px; line-height: 24px; display: block; }
 .row .e { font-size: 13px; line-height: 18px; color: var(--lc-text-secondary, #4F5763); display: block; }
-.say { flex: none; width: 36px; height: 36px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--k-fg); background: var(--k-bg); box-shadow: 0 3px 0 color-mix(in oklab, var(--k) 45%, transparent); }
-.say:active { transform: translateY(3px); box-shadow: none; }
+.say { flex: none; width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--lc-accent, #3655CD); }
 .say svg { width: 18px; height: 18px; }
-.check { margin-top: 16px; padding: 14px; border-radius: 18px; background: var(--k-wash); border: 2px solid color-mix(in oklab, var(--k) 25%, transparent); }
-.check .q { font-size: 15px; line-height: 21px; font-weight: 800; margin-bottom: 8px; }
-.opt { display: block; width: 100%; font-family: var(--tgt); font-size: 17px; line-height: 23px; padding: 10px 14px; margin-top: 8px; border-radius: 14px; background: var(--lc-surface, #FAFCFE);
-  border: 2px solid var(--lc-hairline, #D2D8E1); box-shadow: 0 3px 0 var(--lc-hairline, #D2D8E1); }
-.opt:active { transform: translateY(3px); box-shadow: none; }
-.opt.right { border-color: var(--lc-sage-vivid, #009A46); background: var(--lc-sage-wash, #E8FCEB); box-shadow: 0 3px 0 var(--lc-sage-deep, #007F38); }
-.opt.wrong { border-color: var(--lc-rose-vivid, #D14A65); background: var(--lc-rose-wash, #FFF2F3); box-shadow: 0 3px 0 var(--lc-rose-deep, #AD3A52); }
-.verdict { font-size: 13px; line-height: 18px; font-weight: 800; margin-top: 10px; }
+.check { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: var(--lc-sunken, #E2E8EF); }
+.check .q { font-size: 15px; line-height: 21px; margin-bottom: 8px; }
+.opt { display: block; width: 100%; font-family: var(--tgt); font-size: 17px; line-height: 23px; padding: 8px 12px; margin-top: 6px; border-radius: 10px;
+  background: var(--lc-surface, #FAFCFE); border: 1px solid var(--lc-hairline, #D2D8E1); }
+.opt.right { border-color: var(--lc-sage, #09672E); background: var(--lc-sage-wash, #E8FCEB); }
+.opt.wrong { border-color: var(--lc-rose, #8B3343); background: var(--lc-rose-wash, #FFF2F3); }
+.verdict { font-size: 13px; line-height: 18px; margin-top: 8px; }
 .verdict.ok { color: var(--lc-success, #345F2A); } .verdict.no { color: var(--lc-danger, #A53332); }
-.foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .foot .grow { flex: 1; }
-.brand { font-size: 12px; line-height: 16px; font-weight: 700; color: var(--lc-text-tertiary, #69717C); text-decoration: none; }
-.brand b { color: var(--k-fg); font-weight: 900; }
-.back { font-size: 13px; font-weight: 800; color: var(--lc-accent, #3A55B1); margin-bottom: 10px; }
-@media (prefers-reduced-motion: no-preference) { .opt, .say { transition: transform .08s, box-shadow .08s, border-color .15s ease-out; } }
+.brand { font-size: 12px; line-height: 16px; color: var(--lc-text-tertiary, #69717C); text-decoration: none; }
+.brand b { color: var(--lc-text-secondary, #4F5763); font-weight: 600; }
+.back { font-size: 13px; color: var(--lc-accent, #3655CD); margin-bottom: 10px; }
+@media (prefers-reduced-motion: no-preference) { .opt { transition: border-color .15s ease-out; } }
 </style>
 </head>
 <body>
@@ -136,19 +132,13 @@ h2 { font-size: 13px; line-height: 18px; font-weight: 800; color: var(--lc-text-
     return b;
   }
 
-  const ICONS = {
-    say: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
-    grammar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
-    scenes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v10a8 8 0 0 1-16 0z"/><path d="M9 10h.01M15 10h.01"/><path d="M9.5 14.5a3.5 3.5 0 0 0 5 0"/></svg>',
-  };
   const KINDS = { translation: ["say", "Say it my way"], lesson: ["grammar", "Grammar"], scene: ["scenes", "Scene"] };
 
   function tag(d) {
-    const [skill, label] = KINDS[d.kind] || KINDS.translation;
+    const [, label] = KINDS[d.kind] || KINDS.translation;
     const t = el("div", "tag");
-    const gem = el("span", "gem");
-    gem.innerHTML = ICONS[skill];
-    t.append(gem, el("span", null, d.kind === "translation" && d.direction === "to_native" ? "What it means" : label));
+    t.append(el("i"), el("span", null, d.kind === "translation" && d.direction === "to_native" ? "What it means" : label));
+    t.firstChild.setAttribute("aria-hidden", "true");
     return t;
   }
 

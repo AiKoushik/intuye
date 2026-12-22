@@ -45,7 +45,7 @@
 .tree .node.off circle { fill: var(--k-bg); stroke: var(--k); }
 .tree .node text { font-family: var(--ui); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .tree .node .label { font-size: 12px; fill: var(--lc-text-secondary); }
-.tree .node.root text.glyph { fill: var(--lc-on-vivid); font-size: 16px; font-weight: 600; }
+.tree .node.root text.glyph { fill: var(--lc-on-tint); font-size: 16px; font-weight: 600; }
 .tree .node:focus-visible { outline: none; }
 .tree .node:focus-visible circle { stroke: var(--lc-focus-ring); stroke-width: 3; }
 .perk-row { display: flex; align-items: center; gap: 12px; }

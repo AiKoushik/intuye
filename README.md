@@ -29,7 +29,7 @@ Six things are at the heart of Intuye.
 | **Rehearse** | Role play the scene with a partner who answers in the target language. Answer in English when you're stuck and get it back in the target language. |
 | **Words that matter to you** | Every day, 5 to 10 words picked from what you said and what's coming up, each with the reason it was picked, scheduled with FSRS. |
 | **Progress** | A calm weekly reflection, how much English is left in your target language week by week, confidence by scene, and a rough level you can adopt. No streaks. |
-| **Skills and perks** | Five skills (Say, Scenes, Words, Sounds, Grammar) level up as you use them. Every level gives a perk point to spend in a skill tree on a new way to practise, like Try it first, Curveball, Speed round or Minimal pairs. Nothing basic is locked and nothing is ever lost. See [`docs/17-skills.md`](docs/17-skills.md). |
+| **Skills and perks** | Five skills (Say, Scenes, Words, Sounds, Grammar) level up as you use them, shown quietly on Progress. Every level gives a perk point to spend in a skill tree on a new way to practise, like Try it first, Curveball, Speed round or Minimal pairs. Nothing basic is locked and nothing is ever lost. See [`docs/17-skills.md`](docs/17-skills.md). |
 
 And around them
 

@@ -115,9 +115,10 @@ Accessory pill ─► capture sheet: Off / Windows (e.g. 9–12, 18–21) / Alwa
 - **Empty state (day one):** "Say anything in English to get started" + *Open Say*.
 
 ### Say
-- Top: XP badge and direction chip. Middle: conversation-style list of results (newest at bottom).
-  Bottom: the voice bar, an 84 pt mic in the middle with Hands-free on the left and speed and Type on
-  the right, and one line under it saying what the mic will do next.
+- Top: direction chip. Middle: conversation-style list of results (newest at bottom).
+  Bottom: the voice bar, a 72 pt mic in the middle with Hands-free on the left and speed and Type on
+  the right. The mic shows its state in itself (listening ring, stop symbol while speaking); there's
+  no hint line, and VoiceOver reads the hint instead.
 - **Result card:** interlinear line; tap any token pairs it; ☆ saves; "More natural" disclosure only
   when the server returns one.
 - **Answer card** (for questions): plain text, three sentences maximum, no headings.
@@ -159,8 +160,9 @@ Accessory pill ─► capture sheet: Off / Windows (e.g. 9–12, 18–21) / Alwa
 - **Confidence map:** each scene as a row with before → after readiness.
 - **Spanglish ratio:** weekly line, this week vs last.
 - **Words:** introduced, retained (R ≥ 0.9), due today.
-- **Character card** at the top: overall level ring, a bar per skill, usage counts and *Open the skill
-  tree*. A Sound gym row appears with the Minimal pairs or Tongue twisters perk.
+- **Character card** at the top: overall level ring, a thin bar per skill, usage counts and *Skill
+  tree*. This is the only place levels appear. A Sound gym row appears with the Minimal pairs or
+  Tongue twisters perk.
 
 ### Settings and privacy centre
 - Your Spanish (dialect), level.

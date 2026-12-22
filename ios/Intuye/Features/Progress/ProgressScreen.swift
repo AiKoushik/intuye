@@ -17,7 +17,7 @@ struct ProgressScreen: View {
                     NavigationLink { SoundGymView() } label: {
                         HStack(spacing: Space.m) {
                             Image(systemName: "ear").foregroundStyle(Tint.rose.fg).frame(width: 32, height: 32).background(Tint.rose.bg, in: RoundedRectangle(cornerRadius: 9))
-                            VStack(alignment: .leading) { Text("Sound gym").font(.headline); Text("Minimal pairs and tongue twisters").font(.lcCaption).foregroundStyle(LC.Color.textSecondary) }
+                            Text("Sound gym").font(.headline)
                             Spacer(); Image(systemName: "chevron.right").foregroundStyle(LC.Color.textTertiary)
                         }
                         .lcCard()
@@ -38,7 +38,7 @@ struct ProgressScreen: View {
             .padding(.horizontal, Space.margin)
             .padding(.bottom, Space.xxl)
         }
-        .background(AmbientBackground(.plum, .sea))
+        .background(LC.Color.canvas)
         .navigationTitle("Progress")
         .refreshable { await load() }
         .task(id: app.refreshToken) { await load(); await app.skills.load(app.api) }
@@ -61,12 +61,12 @@ struct ProgressScreen: View {
             if est.level == est.currentSetting {
                 Text("Matches your setting.").font(.lcCaption).foregroundStyle(LC.Color.textSecondary).padding(.top, Space.xs)
             } else {
-                Button("Use this level (you're set to \(Levels.name(est.currentSetting)))") { Task { await useLevel(est.level) } }
+                Button("Use this level") { Task { await useLevel(est.level) } }
                     .buttonStyle(.lcSubtle).padding(.top, Space.s)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .lcCard(wash: .sand)
+        .lcCard()
     }
 
     @ViewBuilder private var lessonList: some View {
@@ -123,18 +123,18 @@ struct ProgressScreen: View {
                 .frame(height: 120)
                 .accessibilityLabel("Weekly share of English in your \(app.lang.name) sentences")
             } else {
-                Text("Try saying things in \(app.lang.name), even mixed with English. This shows how much English is left in them, week by week.")
+                Text("Speak \(app.lang.name), even mixed, to see this.")
                     .font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
             }
         }
-        .lcCard(wash: .plum)
+        .lcCard()
     }
 
     private func confidence(_ rows: [ConfidenceRow]) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
             Text("Confidence by scene").font(.lcHeadline)
             if rows.isEmpty {
-                Text("Rate how ready you feel before and after rehearsing a scene.").font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
+                Text("Rate a scene before and after rehearsing.").font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
             }
             ForEach(rows, id: \.scenarioId) { r in
                 HStack {
@@ -221,7 +221,7 @@ struct ReflectionCard: View {
             .padding(.top, Space.xs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .lcCard(wash: .sage)
+        .lcCard()
     }
 
     private func fact(_ n: String, _ label: String) -> some View {

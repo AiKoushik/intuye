@@ -124,7 +124,7 @@ export class SkillTree extends Screen {
     n.append(svg("circle", { cx: x, cy: y, r }));
     if (text) { const t = svg("text", { x, y, class: "glyph" }); t.textContent = text; n.append(t); }
     else {
-      const color = p.state === "unlocked" && p.enabled ? "var(--lc-on-vivid)" : p.state === "locked" ? "var(--lc-text-tertiary)" : "var(--k)";
+      const color = p.state === "unlocked" && p.enabled ? "var(--lc-on-tint)" : p.state === "locked" ? "var(--lc-text-tertiary)" : "var(--k)";
       n.append(svg("use", { href: `#i-${p.state === "locked" ? "lock" : PERK_ICON[p.id]}`, x: x - 9, y: y - 9, width: 18, height: 18, style: `color:${color}` }));
       const label = svg("text", { x, y: y + r + 14, class: "label" }); label.textContent = p.name; n.append(label);
       const open = () => this.app.present(new PerkSheet(this.app, p.id, () => this.update()), "medium");
