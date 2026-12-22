@@ -43,7 +43,7 @@ Change the URI to `card-v2.html` when the card changes in a way that would break
 | Setting | Default | What it does |
 |---|---|---|
 | `MCP_ENABLED` | `true` | Serve `/mcp` |
-| `MCP_RATE_LIMIT_PER_MINUTE` | `60` | Requests per minute per address. There's no sign-in, so this is the only gate |
+| `MCP_RATE_LIMIT_PER_MINUTE` | `600` | Requests per minute per address, a guard against floods. Claude and ChatGPT call from their own servers, so many people share one address, and each call is cheap |
 | `MCP_ALLOWED_HOSTS` | empty | Host names to accept, such as `api.intuye.app`. Empty accepts any |
 | `APP_INFO_URL` | the repository README | Where the card's link goes. Point it at the website once it exists |
 | `PUBLIC_URL` | empty | This server's public address. When set, the card's link is counted through `/go/app` |

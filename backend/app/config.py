@@ -50,7 +50,7 @@ class Settings(BaseSettings):
 
     # Connector: the read-only MCP server at /mcp for Claude, ChatGPT and other hosts. It makes no model calls.
     mcp_enabled: bool = True
-    mcp_rate_limit_per_minute: int = 60
+    mcp_rate_limit_per_minute: int = 600  # per address; assistants call from their own servers, so many people share one
     mcp_allowed_hosts: str = ""  # comma-separated Host values to accept, e.g. api.intuye.app; empty accepts any
     mcp_ui_domain: str = ""      # optional sandbox domain for the card, in the host's own format (docs/16-connector.md)
     openai_apps_challenge: str = ""  # token OpenAI asks for at /.well-known/openai-apps-challenge when you submit

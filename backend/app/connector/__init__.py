@@ -286,7 +286,8 @@ def card_html(settings: Settings) -> str:
 
 
 class _RateLimited:
-    """Per-address limit in front of the MCP endpoint. The connector needs no sign-in, so this is its only gate."""
+    """Per-address limit in front of the MCP endpoint, a guard against floods. Hosts call from their own servers, so one
+    address carries many people and the limit is generous."""
 
     def __init__(self, app: ASGIApp, limiter: RateLimiter, per_minute: int) -> None:
         self.app, self.limiter, self.per_minute = app, limiter, per_minute
