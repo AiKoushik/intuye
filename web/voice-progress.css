@@ -1,0 +1,92 @@
+/* Intuye, voice bar, progress and the skill tree, in the calm system (docs/research/ux).
+   Loads after app.css. Neutral surfaces, one accent, skill colours only as small dots, rings and bars.
+   Mirrors ios/Intuye/DesignSystem/VoiceControls.swift and Features/Skills. */
+
+/* Skill colours, used for markers only: a dot, a ring, a thin bar, a filled node */
+.k-say { --k: var(--lc-sea); --k-bg: var(--lc-sea-subtle); }
+.k-scenes { --k: var(--lc-plum); --k-bg: var(--lc-plum-subtle); }
+.k-words { --k: var(--lc-sand); --k-bg: var(--lc-sand-subtle); }
+.k-sounds { --k: var(--lc-rose); --k-bg: var(--lc-rose-subtle); }
+.k-grammar { --k: var(--lc-sage); --k-bg: var(--lc-sage-subtle); }
+.kdot { width: 8px; height: 8px; border-radius: 50%; background: var(--k); flex: none; display: inline-block; }
+
+/* XP: a thin bar, and a small note when XP comes in */
+.xpbar { height: 6px; border-radius: 3px; background: var(--lc-sunken); overflow: hidden; position: relative; }
+.xpbar i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--k, var(--lc-accent)); transition: width .4s ease-out; }
+.xp-note { position: absolute; top: 4px; left: 50%; z-index: 70; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--lc-text-primary);
+  animation: note-in .2s ease-out, note-out .3s ease-in 1.9s forwards; }
+@keyframes note-in { from { opacity: 0; transform: translate(-50%, -6px); } }
+@keyframes note-out { to { opacity: 0; } }
+
+/* Progress: level ring, skills, what you've done */
+.hero { display: flex; gap: 14px; align-items: center; }
+.lvl-ring { width: 60px; height: 60px; flex: none; position: relative; }
+.lvl-ring svg { width: 60px; height: 60px; transform: rotate(-90deg); }
+.lvl-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.skill-rows { display: grid; gap: 12px; margin-top: 16px; }
+.skill-row .name { display: flex; align-items: center; gap: 8px; font-size: 15px; margin-bottom: 6px; }
+.skill-row .name .lv { margin-left: auto; color: var(--lc-text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.usage { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--lc-hairline); }
+.usage div { text-align: center; }
+.usage b { display: block; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.usage span { font-size: 12px; color: var(--lc-text-secondary); }
+
+/* Skill tree: a plain tree on a card */
+.segmented.skills { margin: 4px 0 12px; }
+.tree { position: relative; margin-bottom: 12px; padding: 8px 8px 4px; }
+.tree svg { display: block; width: 100%; height: auto; }
+.tree .link { stroke: var(--lc-hairline); stroke-width: 1.5; }
+.tree .link.lit { stroke: var(--k); }
+.tree .node { cursor: pointer; }
+.tree .node circle { fill: var(--lc-surface); stroke: var(--lc-border-strong); stroke-width: 1.5; }
+.tree .node.available circle { stroke: var(--k); stroke-width: 2; }
+.tree .node.unlocked circle, .tree .node.root circle { fill: var(--k); stroke: var(--k); }
+.tree .node.off circle { fill: var(--k-bg); stroke: var(--k); }
+.tree .node text { font-family: var(--ui); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.tree .node .label { font-size: 12px; fill: var(--lc-text-secondary); }
+.tree .node.root text.glyph { fill: var(--lc-on-vivid); font-size: 16px; font-weight: 600; }
+.tree .node:focus-visible { outline: none; }
+.tree .node:focus-visible circle { stroke: var(--lc-focus-ring); stroke-width: 3; }
+.perk-row { display: flex; align-items: center; gap: 12px; }
+.perk-row .grow { flex: 1; min-width: 0; }
+.perk-state { font-size: 13px; color: var(--lc-text-secondary); white-space: nowrap; }
+.perk-state.on { color: var(--k); }
+.perk-head { display: flex; gap: 12px; align-items: center; margin: 6px 0 10px; }
+.perk-head .tile { width: 44px; height: 44px; border-radius: 12px; background: var(--k-bg); color: var(--k); }
+.perk-head .tile svg { width: 22px; height: 22px; }
+.perk-head .tile.locked { background: var(--lc-sunken); color: var(--lc-text-tertiary); }
+
+/* Voice first: the mic in the middle, options either side, typing as a fallback */
+.voicebar { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding-bottom: 12px; }
+.with-bar:has(.voicebar) .bottom-pad { height: 280px; }
+.voicebar .controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.voicebar .controls > :first-child { justify-self: start; } .voicebar .controls > :last-child { justify-self: end; }
+.mic.big { width: 72px; height: 72px; box-shadow: none; }
+.mic.big svg { width: 30px; height: 30px; }
+.mic.big.rec { box-shadow: 0 0 0 8px var(--lc-accent-subtle); animation: listen 1.2s ease-in-out infinite alternate; }
+.mic.big.speaking { background: var(--lc-accent-subtle); color: var(--lc-accent); }
+@keyframes listen { to { box-shadow: 0 0 0 14px color-mix(in oklab, var(--lc-accent-subtle) 50%, transparent); } }
+.vbtn { height: 40px; min-width: 40px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap;
+  background: var(--lc-surface); border: 1px solid var(--lc-hairline); color: var(--lc-text-primary); }
+.vbtn svg { width: 18px; height: 18px; color: var(--lc-text-secondary); }
+.vbtn.on { border-color: var(--lc-accent); color: var(--lc-accent); }
+.vbtn.on svg { color: var(--lc-accent); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Practice modes on results */
+.veil { position: relative; }
+.veil.hidden .il { filter: blur(8px); user-select: none; }
+.veil .reveal { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.share-meter { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--lc-text-secondary); }
+.share-meter .xpbar { flex: 1; }
+.perk-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: var(--lc-sunken); color: var(--lc-text-secondary); }
+.perk-chip svg { width: 13px; height: 13px; color: var(--k, var(--lc-text-secondary)); }
+.score { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 26px; padding: 0 9px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--lc-sunken); color: var(--lc-text-primary); }
+.timer { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.quiz-opt { display: block; width: 100%; text-align: left; margin-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mic.big.rec, .xp-note { animation: none !important; }
+}

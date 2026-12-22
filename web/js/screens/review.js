@@ -1,4 +1,3 @@
-import { applyAmbient } from "./base.js";
 import { h, icon, parseDate, relativeDay } from "../dom.js";
 import { errorBanner, holdToTalk, ratingButtons, reasonTint, spinner, tintChip } from "../components.js";
 import { speak } from "../speech.js";
@@ -26,7 +25,6 @@ export class ReviewCover {
 
   mountCover() {
     this.el = h("div", { class: "cover", role: "dialog", "aria-modal": "true", "aria-label": "Review" });
-    applyAmbient(this.el, ["sea", "sage"]);
     this.render();
     this.load();
     return this.el;
@@ -83,8 +81,8 @@ export class ReviewCover {
             onclick: (e) => { e.stopPropagation(); this.app.present(new LessonScreen(this.app, c.lesson_id, { sheet: true })); } },
             "Why it's built this way") : null,
           this.pron ? h("p", { class: `pron ${this.pron.ok ? "ok" : "no"}`, style: "margin-top:8px" }, icon(this.pron.ok ? "check" : "ear"),
-            this.pron.ok ? "Sounded right" : "Close — listen and try again", this.pron.threshold > 0.8 ? h("span", { class: "perk-chip k-sounds" }, "Strict ear") : null) : null)
-        : h("div", { class: "hint" }, "Tap to show, or hold the mic and say it"),
+            this.pron.ok ? "Sounded right" : "Close", this.pron.threshold > 0.8 ? h("span", { class: "perk-chip k-sounds" }, "Strict ear") : null) : null)
+        : h("div", { class: "hint" }, "Tap to show"),
       h("div", { style: "flex:1" }),
       this.revealed ? null : holdToTalk({ onBegin: () => this.app.holdBegin(this.app.stt(true)).catch(() => {}), onEnd: () => this.heard(c) }));
     el.addEventListener("click", (e) => { if (!e.target.closest(".mic") && !this.revealed) { this.revealed = true; this.render(); } });
@@ -117,7 +115,7 @@ export class ReviewCover {
     return h("div", { style: "flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px" },
       h("h1", { class: "large-title" }, this.reviewed ? `${this.reviewed} words done${this.speed ? " in a minute" : ""}` : "Nothing to review right now"),
       this.nextDue ? h("p", { class: "body secondary" }, `Next review: ${relativeDay(this.nextDue).toLowerCase()}`) : null,
-      this.offline ? h("p", { class: "body secondary" }, "You're offline. These are saved on this device and sync when you're back.") : null,
+      this.offline ? h("p", { class: "body secondary" }, "Saved offline. They sync when you're back.") : null,
       h("div", { style: "flex:1" }),
       h("button", { class: "btn", type: "button", onclick: () => this.close() }, "Done"));
   }

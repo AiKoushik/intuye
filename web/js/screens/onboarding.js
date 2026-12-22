@@ -1,6 +1,6 @@
-import { applyAmbient } from "./base.js";
 import { append, h, icon } from "../dom.js";
 import { errorBanner, interlinear, tile } from "../components.js";
+import { Voice } from "../voice.js";
 
 /** Welcome → which variety → level → sign in. The web build uses dev sign-in instead of Sign in with Apple.
  *  The language, its varieties and the sample sentence come from the server's language pack. */
@@ -16,7 +16,6 @@ export class Onboarding {
 
   mountOnboarding() {
     this.el = h("div", { class: "screen" });
-    applyAmbient(this.el, ["sea", "plum"]);
     this.render();
     return this.el;
   }
@@ -80,6 +79,7 @@ export class Onboarding {
     try {
       await this.app.api.devSignIn(this.name.trim());
       await this.app.api.updateSettings({ dialect: this.dialect, level: this.level });
+      if (this.level === 0) Voice.set({ rate: 0.75 });  // beginners start slower (docs/research/ux); the speed chip moves them up
       await this.app.didSignIn();
     } catch (e) {
       this.error = e.code === "http_404" || e.status === 404

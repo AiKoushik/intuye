@@ -9,7 +9,6 @@ const isoDay = (d) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padSt
 /** Moments: one day of what you said and what capture heard, grouped by hour. Delete any line. */
 export class Moments extends Screen {
   constructor(app) { super(app); this.title = "Moments"; this.day = new Date(); this.data = null; this.note = null; }
-  ambient() { return ["sand", "sea"]; }
   async load() { this.data = await this.api.moments(isoDay(this.day)); }
   navRight() { return this.isSheet ? [navButton("Done", () => this.app.dismiss(this), { strong: true })] : []; }
 
@@ -29,7 +28,7 @@ export class Moments extends Screen {
     if (!this.data) return [nav, this.loaded ? null : spinner()];
     const items = this.data.items;
     if (!items.length) return [nav, h("p", { class: "empty", style: "margin:14px 4px" }, today
-      ? "Nothing yet today. Say something on the Say tab, or turn on capture." : "Nothing was captured on this day.")];
+      ? "Nothing yet today." : "Nothing was captured on this day.")];
     const byHour = new Map();
     for (const it of items) {
       const d = parseDate(it.spoken_at);

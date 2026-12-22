@@ -9,7 +9,6 @@ const usedLabel = (n) => (n === 1 ? "1 use" : `${n} uses`);
 const topicLabel = (tint) => ({ sage: "Health and body", sea: "Work and study", sand: "Home and family", rose: "Food and friends", plum: "Travel and errands" })[tint];
 
 export class Scenes extends Screen {
-  ambient() { return ["sage", "sea"]; }
   constructor(app) { super(app); this.title = "Scenes"; this.list = null; this.q = ""; this.results = null; this.popular = []; this.listening = false; }
   async load() { [this.list, this.popular] = await Promise.all([this.api.scenarios(), this.api.library("", 5)]); }
   navRight() { return [navButton("", () => this.newScene(""), { iconName: "plus", aria: "Something coming up" })]; }
@@ -81,13 +80,12 @@ export class Scenes extends Screen {
       const q = this.q.trim();
       out.push(h("p", { class: "group-title" }, this.results.length ? "In the library" : "Nothing like this in the library yet"),
         h("div", { class: "group" }, this.results.map((t) => this.libraryRow(t)),
-          h("button", { class: "row build", type: "button", onclick: () => this.newScene(q) }, icon("plus"), h("span", { class: "grow" }, `Build “${q}”`))),
-        h("p", { class: "group-footer" }, "Matched by meaning, so “going to the dentist's” finds “At the dentist”."));
+          h("button", { class: "row build", type: "button", onclick: () => this.newScene(q) }, icon("plus"), h("span", { class: "grow" }, `Build “${q}”`))));
       return out;
     }
     const { upcoming, recurring, mine } = this.list;
     if (!upcoming.length && !recurring.length && !mine.length) {
-      out.push(h("p", { class: "empty", style: "margin:14px 4px 0" }, `Search for something coming up — a dentist visit, a meeting, dinner with friends — or build your own and get the ${this.app.lang.name} for it.`));
+      out.push(h("p", { class: "empty", style: "margin:14px 4px 0" }, "Search for something coming up, or build your own."));
     }
     for (const [label, items] of [["Coming up", upcoming], ["From your conversations", recurring], ["Yours", mine]]) {
       if (!items.length) continue;
@@ -99,7 +97,7 @@ export class Scenes extends Screen {
     out.push(h("p", { class: "group-title" }, " "),
       h("div", { class: "group" }, h("button", { class: "row action", type: "button", onclick: () => this.app.present(new CalendarSheet(this.app, () => this.created(null))) },
         icon("calendar"), h("span", { class: "grow" }, "Use my calendar"))),
-      h("p", { class: "group-footer" }, "Only event titles and times for the next two weeks are sent, and calendar scenes are never shared. The web build lets you type test events."));
+      h("p", { class: "group-footer" }, "Only titles and times for the next two weeks are sent. Calendar scenes are never shared."));
     return out;
   }
 
@@ -118,7 +116,6 @@ export class Scenes extends Screen {
 }
 
 export class SceneDetail extends Screen {
-  ambient() { return ["sand", "sea"]; }
   constructor(app, id) { super(app); this.id = id; this.title = ""; this.large = false; this.scene = null; }
   async load() { this.scene = await this.api.scenario(this.id); this.title = this.scene.title; }
 
@@ -166,7 +163,6 @@ export class SceneDetail extends Screen {
 
 /** A library scene before you add it: what it covers, who shared it, its phrases. */
 export class LibraryScene extends Screen {
-  ambient() { return ["sage", "plum"]; }
   constructor(app, id, onUsed) { super(app); this.id = id; this.onUsed = onUsed; this.title = ""; this.large = false; this.t = null; }
   async load() { this.t = await this.api.libraryScene(this.id); this.title = this.t.title; this.renderNav(); }
 
