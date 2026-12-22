@@ -325,7 +325,7 @@ struct ResultCard: View {
 
     private func score(_ r: PracticeResult) -> some View {
         HStack(spacing: 6) {
-            Text("\(Int(r.score * 100))%").font(.caption.weight(.black)).foregroundStyle(.white)
+            Text("\(Int(r.score * 100))%").font(.caption.weight(.black)).foregroundStyle(LC.Color.onVivid)
                 .padding(.horizontal, 8).padding(.vertical, 3).background(r.ok ? Tint.sage.vivid : Tint.sand.vivid, in: Capsule())
             Text(r.ok ? "Sounded right" : "Close").font(.caption.weight(.bold)).foregroundStyle(LC.Color.textSecondary)
         }

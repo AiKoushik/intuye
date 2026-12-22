@@ -19,8 +19,6 @@ struct CalendarService {
     }
 }
 
-/// Speaks target-language lines with the variety's voice (from the server's language pack).
-@MainActor
 /// Voice settings the learner picks on Say: replies read aloud, hands-free, and speed.
 enum VoiceSettings {
     static let rates: [Double] = [0.75, 1, 1.25]
@@ -29,6 +27,8 @@ enum VoiceSettings {
     static var rate: Double { let r = UserDefaults.standard.double(forKey: "voice.rate"); return r == 0 ? 1 : r }
 }
 
+/// Speaks target-language lines with the variety's voice (from the server's language pack).
+@MainActor
 final class Speaker {
     private let synth = AVSpeechSynthesizer()
 

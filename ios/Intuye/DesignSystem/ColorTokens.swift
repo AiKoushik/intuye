@@ -24,6 +24,7 @@ public enum LC {
         public static let warning = SwiftUI.Color("warning", bundle: .main)
         public static let danger = SwiftUI.Color("danger", bundle: .main)
         public static let xp = SwiftUI.Color("xp", bundle: .main)
+        public static let onVivid = SwiftUI.Color("onVivid", bundle: .main)
         public static let focusRing = SwiftUI.Color("focusRing", bundle: .main)
         public static let sage = SwiftUI.Color("sage", bundle: .main)
         public static let sageSubtle = SwiftUI.Color("sageSubtle", bundle: .main)

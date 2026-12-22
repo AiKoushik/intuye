@@ -55,7 +55,7 @@ struct XPToast: View {
             let tint = Tint.skill(t.skill)
             Label("+\(t.gained) \(app.skills.skill(t.skill)?.name ?? t.skill.capitalized) XP", systemImage: "star.fill")
                 .font(.subheadline.weight(.black))
-                .foregroundStyle(.white)
+                .foregroundStyle(LC.Color.onVivid)
                 .padding(.horizontal, 16).padding(.vertical, 9)
                 .background(tint.vivid, in: Capsule())
                 .background(Capsule().fill(tint.deep).offset(y: 4))
@@ -77,27 +77,32 @@ struct LevelUpView: View {
         let char = award.characterUp == true
         let skill = app.skills.skill(award.skill)
         let points = app.skills.state?.character.perkPoints ?? 0
+        let number: Int = char ? (award.characterLevel ?? 0) : (award.level ?? 0)
+        let name: String = skill?.name ?? "Your skill"
+        let title: String = char ? "Level \(number)!" : "\(name) level \(number)"
+        let spend: String = points > 1 ? " (\(points) to spend)" : ""
+        let line: String = char ? "You earned a perk point\(spend). Spend it on a new way to practise." : "\(name) keeps growing."
+        let canSpend: Bool = char || app.skills.perks(award.skill).contains { $0.state == .available }
         ZStack {
             RadialGradient(colors: [tint.wash, LC.Color.canvas], center: .init(x: 0.5, y: 0.38), startRadius: 10, endRadius: 420).ignoresSafeArea()
             if !reduceMotion { Confetti().ignoresSafeArea().allowsHitTesting(false) }
             VStack(spacing: Space.l) {
                 Spacer()
-                Text("\(char ? (award.characterLevel ?? 0) : (award.level ?? 0))")
+                Text("\(number)")
                     .font(.system(size: 60, weight: .black, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(LC.Color.onVivid)
                     .frame(width: 136, height: 136)
                     .background(tint.vivid, in: Circle())
                     .background(Circle().fill(tint.deep).offset(y: 8))
                     .overlay(Circle().strokeBorder(tint.vivid.opacity(0.5), style: StrokeStyle(lineWidth: 4, dash: [6, 8])).padding(-12))
                     .scaleEffect(shown || reduceMotion ? 1 : 0.3)
                     .rotationEffect(.degrees(shown || reduceMotion ? 0 : -30))
-                Text(char ? "Level \(award.characterLevel ?? 0)!" : "\(skill?.name ?? "") level \(award.level ?? 0)")
+                Text(title)
                     .font(.largeTitle.weight(.black)).multilineTextAlignment(.center)
-                Text(char ? "You earned a perk point\(points > 1 ? " (\(points) to spend)" : ""). Spend it on a new way to practise."
-                          : "Your \(skill?.name ?? "skill") keeps growing.")
+                Text(line)
                     .font(.body).foregroundStyle(LC.Color.textSecondary).multilineTextAlignment(.center).frame(maxWidth: 300)
                 Spacer()
-                if char || app.skills.perks(award.skill).contains(where: { $0.state == .available }) {
+                if canSpend {
                     Button("Open the skill tree") { app.skills.levelUp = nil; app.skills.openTree(award.skill) }.buttonStyle(.lcSkill(tint))
                 }
                 Button("Keep going") { app.skills.levelUp = nil }.buttonStyle(.lcSubtle)
@@ -115,16 +120,23 @@ private struct Confetti: View {
     private let colors: [Color] = Tint.allCases.map(\.vivid)
     var body: some View {
         GeometryReader { geo in
-            ForEach(0..<36, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 3)
-                    .fill(colors[i % colors.count])
-                    .frame(width: 9, height: 13)
-                    .rotationEffect(.degrees(fall ? Double(i * 47 + 360) : Double(i * 23)))
-                    .position(x: CGFloat((i * 37) % 100) / 100 * geo.size.width, y: fall ? geo.size.height + 40 : -20)
-                    .animation(.easeIn(duration: 2.2 + Double(i % 7) * 0.12).delay(Double(i % 9) * 0.06), value: fall)
-            }
+            ForEach(0..<36, id: \.self) { i in piece(i, in: geo.size) }
         }
         .onAppear { fall = true }
+    }
+
+    private func piece(_ i: Int, in size: CGSize) -> some View {
+        let angle: Double = fall ? Double(i * 47 + 360) : Double(i * 23)
+        let x: CGFloat = CGFloat((i * 37) % 100) / 100 * size.width
+        let y: CGFloat = fall ? size.height + 40 : -20
+        let duration: Double = 2.2 + Double(i % 7) * 0.12
+        let delay: Double = Double(i % 9) * 0.06
+        return RoundedRectangle(cornerRadius: 3)
+            .fill(colors[i % colors.count])
+            .frame(width: 9, height: 13)
+            .rotationEffect(.degrees(angle))
+            .position(x: x, y: y)
+            .animation(.easeIn(duration: duration).delay(delay), value: fall)
     }
 }
 
@@ -136,7 +148,7 @@ struct XPBadge: View {
         if let c = app.skills.state?.character {
             Button { app.skills.openTree() } label: {
                 HStack(spacing: 6) {
-                    Text("\(c.level)").font(.caption.weight(.black)).foregroundStyle(.white)
+                    Text("\(c.level)").font(.caption.weight(.black)).foregroundStyle(LC.Color.onVivid)
                         .frame(width: 24, height: 24).background(LC.Color.xp, in: Circle())
                     Text("\(c.xp) XP").font(.subheadline.weight(.black))
                     if c.perkPoints > 0 { Text("+\(c.perkPoints)").font(.subheadline.weight(.black)).foregroundStyle(LC.Color.xp) }
@@ -196,7 +208,7 @@ struct CharacterCard: View {
                 ForEach(s.skills) { k in
                     let tint = Tint.skill(k.id)
                     HStack(spacing: Space.m) {
-                        Text("\(k.level)").font(.subheadline.weight(.black)).foregroundStyle(.white)
+                        Text("\(k.level)").font(.subheadline.weight(.black)).foregroundStyle(LC.Color.onVivid)
                             .frame(width: 34, height: 34).background(tint.vivid, in: RoundedRectangle(cornerRadius: 11))
                             .background(RoundedRectangle(cornerRadius: 11).fill(tint.deep).offset(y: 3))
                         VStack(alignment: .leading, spacing: 4) {
@@ -251,7 +263,7 @@ struct SkillTreeView: View {
                                 let tint = Tint.skill(k.id), on = k.id == skills.treeSkill
                                 Button { skills.treeSkill = k.id } label: {
                                     HStack(spacing: 6) {
-                                        Text("\(k.level)").font(.caption2.weight(.black)).foregroundStyle(.white).frame(width: 22, height: 22).background(tint.vivid, in: Circle())
+                                        Text("\(k.level)").font(.caption2.weight(.black)).foregroundStyle(LC.Color.onVivid).frame(width: 22, height: 22).background(tint.vivid, in: Circle())
                                         Text(k.name).font(.subheadline.weight(.heavy))
                                     }
                                     .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 7)
@@ -421,10 +433,10 @@ struct StarNode: View {
             }
             Circle().fill(lit ? (enabled ? tint.vivid : tint.vivid.opacity(0.45)) : LC.Color.surface)
             Circle().strokeBorder(lit ? tint.deep : (state == .available ? tint.vivid : LC.Color.borderStrong), lineWidth: state == .available ? 3.5 : 3)
-            if let text { Text(text).font(.system(size: size * 0.36, weight: .black, design: .rounded)).foregroundStyle(.white) }
+            if let text { Text(text).font(.system(size: size * 0.36, weight: .black, design: .rounded)).foregroundStyle(LC.Color.onVivid) }
             if let symbol {
                 Image(systemName: symbol).font(.system(size: size * 0.38, weight: .bold))
-                    .foregroundStyle(lit ? .white : state == .available ? tint.fg : LC.Color.textTertiary)
+                    .foregroundStyle(lit ? LC.Color.onVivid : state == .available ? tint.fg : LC.Color.textTertiary)
             }
         }
         .frame(width: size, height: size)
@@ -458,7 +470,7 @@ struct PerkSheet: View {
                     VStack(alignment: .leading, spacing: Space.l) {
                         HStack(spacing: Space.m) {
                             Image(systemName: p.state == .locked ? "lock" : (perkSymbol[p.id] ?? "star"))
-                                .font(.title2.weight(.bold)).foregroundStyle(p.state == .locked ? LC.Color.textTertiary : .white)
+                                .font(.title2.weight(.bold)).foregroundStyle(p.state == .locked ? LC.Color.textTertiary : LC.Color.onVivid)
                                 .frame(width: 56, height: 56)
                                 .background(p.state == .locked ? LC.Color.sunken : tint.vivid, in: RoundedRectangle(cornerRadius: 18))
                             VStack(alignment: .leading) {
@@ -526,7 +538,7 @@ struct SoundGymView: View {
                     HStack {
                         Text(r.ok ? "Sounded right" : "Close. Try again").font(.headline)
                         Spacer()
-                        Text("\(Int(r.score * 100))%").font(.headline.weight(.black)).foregroundStyle(.white)
+                        Text("\(Int(r.score * 100))%").font(.headline.weight(.black)).foregroundStyle(LC.Color.onVivid)
                             .padding(.horizontal, 12).padding(.vertical, 4).background(Tint.rose.vivid, in: Capsule())
                     }
                     .lcCard()

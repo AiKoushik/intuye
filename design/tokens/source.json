@@ -1,54 +1,356 @@
 {
   "$comment": "Single source of truth for colour, in OKLCH (L 0-1, C, h degrees). Layers, not flat white: the page is a soft mist (light) or deep slate (dark), cards sit one step lighter, sheets one more. Azulejo means you can tap it. Five sober tints say what something is about or why it is here, at four strengths: text, subtle (chips, tiles), wash (cards) and ambient (the soft glow at the top of a screen). Text never goes to pure black or white. Run generate.py after editing.",
   "steps": {
-    "25":  0.985, "50":  0.965, "100": 0.93, "200": 0.88, "300": 0.80, "400": 0.70, "500": 0.60,
-    "600": 0.50, "700": 0.42, "800": 0.34, "900": 0.25, "950": 0.20, "975": 0.16
+    "25": 0.985,
+    "50": 0.965,
+    "100": 0.93,
+    "200": 0.88,
+    "300": 0.8,
+    "400": 0.7,
+    "500": 0.6,
+    "600": 0.5,
+    "700": 0.42,
+    "800": 0.34,
+    "900": 0.25,
+    "950": 0.2,
+    "975": 0.16
   },
   "families": {
-    "ink":     { "hue": 258, "chroma": 0.022, "note": "Slate ink. Neutrals for text, surfaces and borders." },
-    "azulejo": { "hue": 268, "chroma": 0.16,  "note": "Ultramarine of Spanish tilework, calmed. Only for things you can tap." },
-    "azafran": { "hue": 82,  "chroma": 0.13,  "note": "Saffron. The highlighter mark on new words." },
-    "olivo":   { "hue": 140, "chroma": 0.11,  "note": "Olive. Success and 'Got it'." },
-    "granada": { "hue": 25,  "chroma": 0.15,  "note": "Pomegranate. Errors and 'Forgot'." },
-    "salvia":  { "hue": 150, "chroma": 0.075, "note": "Sage. Health and body scenes; 'for a scene coming up'." },
-    "mar":     { "hue": 215, "chroma": 0.075, "note": "Slate sea. Work and study scenes; 'you said it'." },
-    "arena":   { "hue": 78,  "chroma": 0.07,  "note": "Sand. Home and family scenes; 'core Spanish'." },
-    "rosa":    { "hue": 12,  "chroma": 0.075, "note": "Dusty rose. Food and friends scenes; 'you keep missing it'." },
-    "ciruela": { "hue": 320, "chroma": 0.075, "note": "Plum. Travel and errands scenes; 'a topic you talk about'." }
+    "ink": {
+      "hue": 258,
+      "chroma": 0.022,
+      "note": "Slate ink. Neutrals for text, surfaces and borders."
+    },
+    "azulejo": {
+      "hue": 268,
+      "chroma": 0.16,
+      "note": "Ultramarine of Spanish tilework, calmed. Only for things you can tap."
+    },
+    "azafran": {
+      "hue": 82,
+      "chroma": 0.13,
+      "note": "Saffron. The highlighter mark on new words."
+    },
+    "olivo": {
+      "hue": 140,
+      "chroma": 0.11,
+      "note": "Olive. Success and 'Got it'."
+    },
+    "granada": {
+      "hue": 25,
+      "chroma": 0.15,
+      "note": "Pomegranate. Errors and 'Forgot'."
+    },
+    "salvia": {
+      "hue": 150,
+      "chroma": 0.075,
+      "note": "Sage. Health and body scenes; 'for a scene coming up'."
+    },
+    "mar": {
+      "hue": 215,
+      "chroma": 0.075,
+      "note": "Slate sea. Work and study scenes; 'you said it'."
+    },
+    "arena": {
+      "hue": 78,
+      "chroma": 0.07,
+      "note": "Sand. Home and family scenes; 'core Spanish'."
+    },
+    "rosa": {
+      "hue": 12,
+      "chroma": 0.075,
+      "note": "Dusty rose. Food and friends scenes; 'you keep missing it'."
+    },
+    "ciruela": {
+      "hue": 320,
+      "chroma": 0.075,
+      "note": "Plum. Travel and errands scenes; 'a topic you talk about'."
+    }
   },
   "semantic": {
-    "canvas":        { "light": "oklch(0.952 0.010 258)", "dark": "oklch(0.215 0.016 258)", "lightHC": "oklch(0.985 0.004 258)", "darkHC": "oklch(0.150 0.012 258)", "role": "background" },
-    "surface":       { "light": "oklch(0.990 0.004 258)", "dark": "oklch(0.262 0.018 258)", "lightHC": "#FFFFFF",                "darkHC": "oklch(0.205 0.014 258)", "role": "background" },
-    "surfaceRaised": { "light": "oklch(0.997 0.002 258)", "dark": "oklch(0.300 0.020 258)", "lightHC": "#FFFFFF",                "darkHC": "oklch(0.245 0.016 258)", "role": "background" },
-    "sunken":        { "light": "oklch(0.928 0.012 258)", "dark": "oklch(0.188 0.014 258)", "lightHC": "oklch(0.935 0.008 258)", "darkHC": "oklch(0.120 0.010 258)", "role": "background" },
-    "textPrimary":   { "light": "oklch(0.255 0.024 258)", "dark": "oklch(0.935 0.008 258)", "lightHC": "oklch(0.150 0.020 258)", "darkHC": "oklch(0.985 0.004 258)", "role": "text" },
-    "textSecondary": { "light": "oklch(0.455 0.022 258)", "dark": "oklch(0.775 0.016 258)", "lightHC": "oklch(0.330 0.020 258)", "darkHC": "oklch(0.880 0.010 258)", "role": "text" },
-    "textTertiary":  { "light": "oklch(0.545 0.020 258)", "dark": "oklch(0.665 0.016 258)", "lightHC": "oklch(0.420 0.020 258)", "darkHC": "oklch(0.800 0.012 258)", "role": "largeText" },
-    "hairline":      { "light": "oklch(0.880 0.014 258)", "dark": "oklch(0.335 0.020 258)", "lightHC": "oklch(0.620 0.018 258)", "darkHC": "oklch(0.560 0.016 258)", "role": "decorative" },
-    "borderStrong":  { "light": "oklch(0.580 0.022 258)", "dark": "oklch(0.580 0.020 258)", "lightHC": "oklch(0.400 0.020 258)", "darkHC": "oklch(0.790 0.014 258)", "role": "ui" },
-    "accent":        { "light": "oklch(0.500 0.190 268)", "dark": "oklch(0.800 0.120 268)", "lightHC": "oklch(0.380 0.180 268)", "darkHC": "oklch(0.880 0.080 268)", "role": "text" },
-    "accentFill":    { "light": "oklch(0.520 0.200 268)", "dark": "oklch(0.760 0.135 268)", "lightHC": "oklch(0.380 0.180 268)", "darkHC": "oklch(0.840 0.090 268)", "role": "background" },
-    "accentDeep":    { "light": "oklch(0.400 0.170 268)", "dark": "oklch(0.580 0.140 268)", "lightHC": "oklch(0.300 0.150 268)", "darkHC": "oklch(0.680 0.110 268)", "role": "decorative" },
-    "onAccent":      { "light": "oklch(0.990 0.004 268)", "dark": "oklch(0.200 0.030 268)", "lightHC": "#FFFFFF",                "darkHC": "oklch(0.120 0.020 268)", "role": "text", "on": "accentFill" },
-    "accentSubtle":  { "light": "oklch(0.912 0.040 268)", "dark": "oklch(0.325 0.055 268)", "lightHC": "oklch(0.900 0.040 268)", "darkHC": "oklch(0.280 0.050 268)", "role": "background" },
-    "highlight":     { "light": "oklch(0.880 0.085 82)",  "dark": "oklch(0.430 0.075 82)",  "lightHC": "oklch(0.840 0.100 82)",  "darkHC": "oklch(0.440 0.080 82)",  "role": "background" },
-    "onHighlight":   { "light": "oklch(0.255 0.024 258)", "dark": "oklch(0.960 0.006 258)", "lightHC": "oklch(0.150 0.020 258)", "darkHC": "oklch(0.990 0.002 258)", "role": "text", "on": "highlight" },
-    "success":       { "light": "oklch(0.440 0.095 140)", "dark": "oklch(0.810 0.090 140)", "lightHC": "oklch(0.340 0.090 140)", "darkHC": "oklch(0.880 0.070 140)", "role": "text" },
-    "warning":       { "light": "oklch(0.460 0.090 75)",  "dark": "oklch(0.830 0.090 80)",  "lightHC": "oklch(0.360 0.080 75)",  "darkHC": "oklch(0.900 0.070 80)",  "role": "text" },
-    "danger":        { "light": "oklch(0.490 0.150 25)",  "dark": "oklch(0.780 0.100 25)",  "lightHC": "oklch(0.400 0.150 25)",  "darkHC": "oklch(0.860 0.080 25)",  "role": "text" },
-    "xp":            { "light": "oklch(0.640 0.150 70)",  "dark": "oklch(0.830 0.150 85)",  "lightHC": "oklch(0.500 0.130 70)",  "darkHC": "oklch(0.900 0.120 85)",  "role": "ui" },
-    "focusRing":     { "light": "oklch(0.560 0.150 268)", "dark": "oklch(0.780 0.110 268)", "lightHC": "oklch(0.380 0.160 268)", "darkHC": "oklch(0.880 0.070 268)", "role": "ui" }
+    "canvas": {
+      "light": "oklch(0.952 0.010 258)",
+      "dark": "oklch(0.215 0.016 258)",
+      "lightHC": "oklch(0.985 0.004 258)",
+      "darkHC": "oklch(0.150 0.012 258)",
+      "role": "background"
+    },
+    "surface": {
+      "light": "oklch(0.990 0.004 258)",
+      "dark": "oklch(0.262 0.018 258)",
+      "lightHC": "#FFFFFF",
+      "darkHC": "oklch(0.205 0.014 258)",
+      "role": "background"
+    },
+    "surfaceRaised": {
+      "light": "oklch(0.997 0.002 258)",
+      "dark": "oklch(0.300 0.020 258)",
+      "lightHC": "#FFFFFF",
+      "darkHC": "oklch(0.245 0.016 258)",
+      "role": "background"
+    },
+    "sunken": {
+      "light": "oklch(0.928 0.012 258)",
+      "dark": "oklch(0.188 0.014 258)",
+      "lightHC": "oklch(0.935 0.008 258)",
+      "darkHC": "oklch(0.120 0.010 258)",
+      "role": "background"
+    },
+    "textPrimary": {
+      "light": "oklch(0.255 0.024 258)",
+      "dark": "oklch(0.935 0.008 258)",
+      "lightHC": "oklch(0.150 0.020 258)",
+      "darkHC": "oklch(0.985 0.004 258)",
+      "role": "text"
+    },
+    "textSecondary": {
+      "light": "oklch(0.455 0.022 258)",
+      "dark": "oklch(0.775 0.016 258)",
+      "lightHC": "oklch(0.330 0.020 258)",
+      "darkHC": "oklch(0.880 0.010 258)",
+      "role": "text"
+    },
+    "textTertiary": {
+      "light": "oklch(0.545 0.020 258)",
+      "dark": "oklch(0.665 0.016 258)",
+      "lightHC": "oklch(0.420 0.020 258)",
+      "darkHC": "oklch(0.800 0.012 258)",
+      "role": "largeText"
+    },
+    "hairline": {
+      "light": "oklch(0.880 0.014 258)",
+      "dark": "oklch(0.335 0.020 258)",
+      "lightHC": "oklch(0.620 0.018 258)",
+      "darkHC": "oklch(0.560 0.016 258)",
+      "role": "decorative"
+    },
+    "borderStrong": {
+      "light": "oklch(0.580 0.022 258)",
+      "dark": "oklch(0.580 0.020 258)",
+      "lightHC": "oklch(0.400 0.020 258)",
+      "darkHC": "oklch(0.790 0.014 258)",
+      "role": "ui"
+    },
+    "accent": {
+      "light": "oklch(0.500 0.190 268)",
+      "dark": "oklch(0.800 0.120 268)",
+      "lightHC": "oklch(0.380 0.180 268)",
+      "darkHC": "oklch(0.880 0.080 268)",
+      "role": "text"
+    },
+    "accentFill": {
+      "light": "oklch(0.520 0.200 268)",
+      "dark": "oklch(0.760 0.135 268)",
+      "lightHC": "oklch(0.380 0.180 268)",
+      "darkHC": "oklch(0.840 0.090 268)",
+      "role": "background"
+    },
+    "accentDeep": {
+      "light": "oklch(0.400 0.170 268)",
+      "dark": "oklch(0.580 0.140 268)",
+      "lightHC": "oklch(0.300 0.150 268)",
+      "darkHC": "oklch(0.680 0.110 268)",
+      "role": "decorative"
+    },
+    "onAccent": {
+      "light": "oklch(0.990 0.004 268)",
+      "dark": "oklch(0.200 0.030 268)",
+      "lightHC": "#FFFFFF",
+      "darkHC": "oklch(0.120 0.020 268)",
+      "role": "text",
+      "on": "accentFill"
+    },
+    "accentSubtle": {
+      "light": "oklch(0.912 0.040 268)",
+      "dark": "oklch(0.325 0.055 268)",
+      "lightHC": "oklch(0.900 0.040 268)",
+      "darkHC": "oklch(0.280 0.050 268)",
+      "role": "background"
+    },
+    "highlight": {
+      "light": "oklch(0.880 0.085 82)",
+      "dark": "oklch(0.430 0.075 82)",
+      "lightHC": "oklch(0.840 0.100 82)",
+      "darkHC": "oklch(0.440 0.080 82)",
+      "role": "background"
+    },
+    "onHighlight": {
+      "light": "oklch(0.255 0.024 258)",
+      "dark": "oklch(0.960 0.006 258)",
+      "lightHC": "oklch(0.150 0.020 258)",
+      "darkHC": "oklch(0.990 0.002 258)",
+      "role": "text",
+      "on": "highlight"
+    },
+    "success": {
+      "light": "oklch(0.440 0.095 140)",
+      "dark": "oklch(0.810 0.090 140)",
+      "lightHC": "oklch(0.340 0.090 140)",
+      "darkHC": "oklch(0.880 0.070 140)",
+      "role": "text"
+    },
+    "warning": {
+      "light": "oklch(0.460 0.090 75)",
+      "dark": "oklch(0.830 0.090 80)",
+      "lightHC": "oklch(0.360 0.080 75)",
+      "darkHC": "oklch(0.900 0.070 80)",
+      "role": "text"
+    },
+    "danger": {
+      "light": "oklch(0.490 0.150 25)",
+      "dark": "oklch(0.780 0.100 25)",
+      "lightHC": "oklch(0.400 0.150 25)",
+      "darkHC": "oklch(0.860 0.080 25)",
+      "role": "text"
+    },
+    "xp": {
+      "light": "oklch(0.640 0.150 70)",
+      "dark": "oklch(0.830 0.150 85)",
+      "lightHC": "oklch(0.500 0.130 70)",
+      "darkHC": "oklch(0.900 0.120 85)",
+      "role": "ui"
+    },
+    "onVivid": {
+      "light": "#FFFFFF",
+      "dark": "oklch(0.200 0.030 258)",
+      "lightHC": "#FFFFFF",
+      "darkHC": "oklch(0.120 0.020 258)",
+      "role": "largeText",
+      "on": "seaVivid",
+      "$comment": "Bold labels and numbers on a vivid skill fill or the XP gold: white in light mode, near black in dark mode. Checked against every Vivid tint and xp."
+    },
+    "focusRing": {
+      "light": "oklch(0.560 0.150 268)",
+      "dark": "oklch(0.780 0.110 268)",
+      "lightHC": "oklch(0.380 0.160 268)",
+      "darkHC": "oklch(0.880 0.070 268)",
+      "role": "ui"
+    }
   },
   "tints": {
     "$comment": "Each hue gets six tokens from the same recipe, so the five tints stay in balance: {name}, {name}Subtle, {name}Wash, {name}Ambient, {name}Vivid (bright fills for skills, bars and icons) and {name}Deep (the darker edge under a chunky button or node). Each skill has a hue: Say sea, Scenes plum, Words sand, Sounds rose, Grammar sage.",
-    "hues": { "sage": 150, "sea": 215, "sand": 78, "rose": 12, "plum": 320 },
+    "hues": {
+      "sage": 150,
+      "sea": 215,
+      "sand": 78,
+      "rose": 12,
+      "plum": 320
+    },
     "recipes": {
-      "":        { "light": [0.450, 0.120], "dark": [0.840, 0.100], "lightHC": [0.340, 0.110], "darkHC": [0.910, 0.070], "role": "text" },
-      "Subtle":  { "light": [0.920, 0.070], "dark": [0.340, 0.080], "lightHC": [0.900, 0.060], "darkHC": [0.300, 0.070], "role": "background" },
-      "Wash":    { "light": [0.972, 0.030], "dark": [0.275, 0.045], "lightHC": [0.985, 0.015], "darkHC": [0.215, 0.030], "role": "background" },
-      "Ambient": { "light": [0.900, 0.090], "dark": [0.300, 0.070], "lightHC": [0.950, 0.045], "darkHC": [0.230, 0.050], "role": "background" },
-      "Vivid":   { "light": [0.600, 0.170], "dark": [0.740, 0.150], "lightHC": [0.500, 0.160], "darkHC": [0.820, 0.120], "role": "ui" },
-      "Deep":    { "light": [0.520, 0.150], "dark": [0.550, 0.130], "lightHC": [0.420, 0.140], "darkHC": [0.620, 0.110], "role": "decorative" }
+      "": {
+        "light": [
+          0.45,
+          0.12
+        ],
+        "dark": [
+          0.84,
+          0.1
+        ],
+        "lightHC": [
+          0.34,
+          0.11
+        ],
+        "darkHC": [
+          0.91,
+          0.07
+        ],
+        "role": "text"
+      },
+      "Subtle": {
+        "light": [
+          0.92,
+          0.07
+        ],
+        "dark": [
+          0.34,
+          0.08
+        ],
+        "lightHC": [
+          0.9,
+          0.06
+        ],
+        "darkHC": [
+          0.3,
+          0.07
+        ],
+        "role": "background"
+      },
+      "Wash": {
+        "light": [
+          0.972,
+          0.03
+        ],
+        "dark": [
+          0.275,
+          0.045
+        ],
+        "lightHC": [
+          0.985,
+          0.015
+        ],
+        "darkHC": [
+          0.215,
+          0.03
+        ],
+        "role": "background"
+      },
+      "Ambient": {
+        "light": [
+          0.9,
+          0.09
+        ],
+        "dark": [
+          0.3,
+          0.07
+        ],
+        "lightHC": [
+          0.95,
+          0.045
+        ],
+        "darkHC": [
+          0.23,
+          0.05
+        ],
+        "role": "background"
+      },
+      "Vivid": {
+        "light": [
+          0.6,
+          0.17
+        ],
+        "dark": [
+          0.74,
+          0.15
+        ],
+        "lightHC": [
+          0.5,
+          0.16
+        ],
+        "darkHC": [
+          0.82,
+          0.12
+        ],
+        "role": "ui"
+      },
+      "Deep": {
+        "light": [
+          0.52,
+          0.15
+        ],
+        "dark": [
+          0.55,
+          0.13
+        ],
+        "lightHC": [
+          0.42,
+          0.14
+        ],
+        "darkHC": [
+          0.62,
+          0.11
+        ],
+        "role": "decorative"
+      }
     }
   }
 }

@@ -20,6 +20,7 @@
   --lc-warning: #755010;
   --lc-danger: #A53332;
   --lc-xp: #C17A00;
+  --lc-on-vivid: #FFFFFF;
   --lc-focus-ring: #4F6DCC;
   --lc-sage: #09672E;
   --lc-sage-subtle: #C4F2CC;
@@ -73,6 +74,7 @@
   --lc-warning: #E6C183;
   --lc-danger: #F19E97;
   --lc-xp: #F4BF3F;
+  --lc-on-vivid: #0D1624;
   --lc-focus-ring: #99B5FE;
   --lc-sage: #9BDDA8;
   --lc-sage-subtle: #114320;
@@ -126,6 +128,7 @@
   --lc-warning: #E6C183;
   --lc-danger: #F19E97;
   --lc-xp: #F4BF3F;
+  --lc-on-vivid: #0D1624;
   --lc-focus-ring: #99B5FE;
   --lc-sage: #9BDDA8;
   --lc-sage-subtle: #114320;
@@ -179,6 +182,7 @@
   --lc-warning: #543600;
   --lc-danger: #861118;
   --lc-xp: #8A5600;
+  --lc-on-vivid: #FFFFFF;
   --lc-focus-ring: #203596;
   --lc-sage: #00451B;
   --lc-sage-subtle: #C3EAC9;
@@ -232,6 +236,7 @@
   --lc-warning: #F7DAAA;
   --lc-danger: #FFBEB8;
   --lc-xp: #FFD988;
+  --lc-on-vivid: #03060D;
   --lc-focus-ring: #C7D7FF;
   --lc-sage: #C1EFC9;
   --lc-sage-subtle: #0D371A;
@@ -286,6 +291,7 @@
   --lc-warning: color(display-p3 0.4372 0.3185 0.12);
   --lc-danger: color(display-p3 0.5956 0.2321 0.2134);
   --lc-xp: color(display-p3 0.729 0.4859 0.0999);
+  --lc-on-vivid: color(display-p3 1.0 1.0 0.9999);
   --lc-focus-ring: color(display-p3 0.3341 0.4244 0.7734);
   --lc-sage: color(display-p3 0.1764 0.397 0.2057);
   --lc-sage-subtle: color(display-p3 0.8058 0.9454 0.8129);
@@ -339,6 +345,7 @@
   --lc-warning: color(display-p3 0.8796 0.7634 0.5464);
   --lc-danger: color(display-p3 0.8978 0.6346 0.6026);
   --lc-xp: color(display-p3 0.9234 0.7555 0.3461);
+  --lc-on-vivid: color(display-p3 0.0597 0.0865 0.1353);
   --lc-focus-ring: color(display-p3 0.6216 0.7058 0.975);
   --lc-sage: color(display-p3 0.6638 0.861 0.6764);
   --lc-sage-subtle: color(display-p3 0.1254 0.2589 0.1406);
@@ -392,6 +399,7 @@
   --lc-warning: color(display-p3 0.8796 0.7634 0.5464);
   --lc-danger: color(display-p3 0.8978 0.6346 0.6026);
   --lc-xp: color(display-p3 0.9234 0.7555 0.3461);
+  --lc-on-vivid: color(display-p3 0.0597 0.0865 0.1353);
   --lc-focus-ring: color(display-p3 0.6216 0.7058 0.975);
   --lc-sage: color(display-p3 0.6638 0.861 0.6764);
   --lc-sage-subtle: color(display-p3 0.1254 0.2589 0.1406);

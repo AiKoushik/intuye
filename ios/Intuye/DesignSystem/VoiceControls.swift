@@ -33,12 +33,12 @@ struct BigMicButton: View {
                 switch mode {
                 case .idle: Image(systemName: "mic.fill")
                 case .listening: Image(systemName: "waveform").symbolEffect(.variableColor.iterative, isActive: !reduceMotion)
-                case .thinking: ProgressView().tint(.white).controlSize(.large)
+                case .thinking: ProgressView().tint(LC.Color.onVivid).controlSize(.large)
                 case .speaking: Image(systemName: "stop.fill")
                 }
             }
             .font(.system(size: 30, weight: .bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(LC.Color.onVivid)
         }
         .frame(width: 84, height: 84)
         .background(Circle().fill(mode == .listening ? Tint.rose.deep : tint.deep).offset(y: pressing ? 1 : 6))

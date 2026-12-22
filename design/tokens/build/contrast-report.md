@@ -27,6 +27,7 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `warning` | `#755010` (oklch(0.460 0.090 75)) | `#E6C183` (oklch(0.830 0.090 80)) | `#543600` (oklch(0.360 0.080 75)) | `#F7DAAA` (oklch(0.900 0.070 80)) |
 | `danger` | `#A53332` (oklch(0.490 0.150 25)) | `#F19E97` (oklch(0.780 0.100 25)) | `#861118` (oklch(0.400 0.150 25)) | `#FFBEB8` (oklch(0.860 0.080 25)) |
 | `xp` | `#C17A00` (oklch(0.640 0.150 70)) | `#F4BF3F` (oklch(0.830 0.150 85)) | `#8A5600` (oklch(0.500 0.130 70)) | `#FFD988` (oklch(0.900 0.120 85)) |
+| `onVivid` | `#FFFFFF` (#FFFFFF) | `#0D1624` (oklch(0.200 0.030 258)) | `#FFFFFF` (#FFFFFF) | `#03060D` (oklch(0.120 0.020 258)) |
 | `focusRing` | `#4F6DCC` (oklch(0.560 0.150 268)) | `#99B5FE` (oklch(0.780 0.110 268)) | `#203596` (oklch(0.380 0.160 268)) | `#C7D7FF` (oklch(0.880 0.070 268)) |
 | `sage` | `#09672E` (oklch(0.45 0.12 150)) | `#9BDDA8` (oklch(0.84 0.1 150)) | `#00451B` (oklch(0.34 0.11 150)) | `#C1EFC9` (oklch(0.91 0.07 150)) |
 | `sageSubtle` | `#C4F2CC` (oklch(0.92 0.07 150)) | `#114320` (oklch(0.34 0.08 150)) | `#C3EAC9` (oklch(0.9 0.06 150)) | `#0D371A` (oklch(0.3 0.07 150)) |
@@ -143,6 +144,10 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `xp` | `surface` | dark | ui | 9.06 | 3.0 | pass |
 | `xp` | `surface` | lightHC | ui | 6.15 | 4.5 | pass |
 | `xp` | `surface` | darkHC | ui | 13.23 | 4.5 | pass |
+| `onVivid` | `seaVivid` | light | largeText | 3.8 | 3.0 | pass |
+| `onVivid` | `seaVivid` | dark | largeText | 8.18 | 3.0 | pass |
+| `onVivid` | `seaVivid` | lightHC | largeText | 5.8 | 4.5 | pass |
+| `onVivid` | `seaVivid` | darkHC | largeText | 12.05 | 4.5 | pass |
 | `focusRing` | `canvas` | light | ui | 4.16 | 3.0 | pass |
 | `focusRing` | `canvas` | dark | ui | 8.66 | 3.0 | pass |
 | `focusRing` | `canvas` | lightHC | ui | 10.03 | 4.5 | pass |
@@ -235,6 +240,10 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `warning` | `surface` | dark | text | 9.08 | 4.5 | pass |
 | `warning` | `surface` | lightHC | text | 11.0 | 7.0 | pass |
 | `warning` | `surface` | darkHC | text | 13.24 | 7.0 | pass |
+| `onVivid` | `xp` | light | largeText | 3.46 | 3.0 | pass |
+| `onVivid` | `xp` | dark | largeText | 10.63 | 3.0 | pass |
+| `onVivid` | `xp` | lightHC | largeText | 6.15 | 4.5 | pass |
+| `onVivid` | `xp` | darkHC | largeText | 15.0 | 4.5 | pass |
 | `sage` | `sageSubtle` | light | text | 5.69 | 4.5 | pass |
 | `sage` | `sageSubtle` | dark | text | 7.22 | 4.5 | pass |
 | `sage` | `sageSubtle` | lightHC | text | 8.57 | 7.0 | pass |
@@ -279,6 +288,10 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `borderStrong` | `sageWash` | dark | ui | 3.41 | 3.0 | pass |
 | `borderStrong` | `sageWash` | lightHC | ui | 8.86 | 4.5 | pass |
 | `borderStrong` | `sageWash` | darkHC | ui | 8.99 | 4.5 | pass |
+| `onVivid` | `sageVivid` | light | largeText | 3.67 | 3.0 | pass |
+| `onVivid` | `sageVivid` | dark | largeText | 8.33 | 3.0 | pass |
+| `onVivid` | `sageVivid` | lightHC | largeText | 5.63 | 4.5 | pass |
+| `onVivid` | `sageVivid` | darkHC | largeText | 12.16 | 4.5 | pass |
 | `sea` | `seaSubtle` | light | text | 5.8 | 4.5 | pass |
 | `sea` | `seaSubtle` | dark | text | 7.26 | 4.5 | pass |
 | `sea` | `seaSubtle` | lightHC | text | 8.69 | 7.0 | pass |
@@ -323,6 +336,10 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `borderStrong` | `seaWash` | dark | ui | 3.42 | 3.0 | pass |
 | `borderStrong` | `seaWash` | lightHC | ui | 8.84 | 4.5 | pass |
 | `borderStrong` | `seaWash` | darkHC | ui | 9.01 | 4.5 | pass |
+| `onVivid` | `seaVivid` | light | largeText | 3.8 | 3.0 | pass |
+| `onVivid` | `seaVivid` | dark | largeText | 8.18 | 3.0 | pass |
+| `onVivid` | `seaVivid` | lightHC | largeText | 5.8 | 4.5 | pass |
+| `onVivid` | `seaVivid` | darkHC | largeText | 12.05 | 4.5 | pass |
 | `sand` | `sandSubtle` | light | text | 5.93 | 4.5 | pass |
 | `sand` | `sandSubtle` | dark | text | 7.2 | 4.5 | pass |
 | `sand` | `sandSubtle` | lightHC | text | 8.77 | 7.0 | pass |
@@ -367,6 +384,10 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `borderStrong` | `sandWash` | dark | ui | 3.48 | 3.0 | pass |
 | `borderStrong` | `sandWash` | lightHC | ui | 8.81 | 4.5 | pass |
 | `borderStrong` | `sandWash` | darkHC | ui | 9.08 | 4.5 | pass |
+| `onVivid` | `sandVivid` | light | largeText | 4.02 | 3.0 | pass |
+| `onVivid` | `sandVivid` | dark | largeText | 7.7 | 3.0 | pass |
+| `onVivid` | `sandVivid` | lightHC | largeText | 6.1 | 4.5 | pass |
+| `onVivid` | `sandVivid` | darkHC | largeText | 11.49 | 4.5 | pass |
 | `rose` | `roseSubtle` | light | text | 6.17 | 4.5 | pass |
 | `rose` | `roseSubtle` | dark | text | 7.21 | 4.5 | pass |
 | `rose` | `roseSubtle` | lightHC | text | 9.02 | 7.0 | pass |
@@ -411,6 +432,10 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `borderStrong` | `roseWash` | dark | ui | 3.53 | 3.0 | pass |
 | `borderStrong` | `roseWash` | lightHC | ui | 8.79 | 4.5 | pass |
 | `borderStrong` | `roseWash` | darkHC | ui | 9.14 | 4.5 | pass |
+| `onVivid` | `roseVivid` | light | largeText | 4.31 | 3.0 | pass |
+| `onVivid` | `roseVivid` | dark | largeText | 7.33 | 3.0 | pass |
+| `onVivid` | `roseVivid` | lightHC | largeText | 6.55 | 4.5 | pass |
+| `onVivid` | `roseVivid` | darkHC | largeText | 11.14 | 4.5 | pass |
 | `plum` | `plumSubtle` | light | text | 6.12 | 4.5 | pass |
 | `plum` | `plumSubtle` | dark | text | 7.19 | 4.5 | pass |
 | `plum` | `plumSubtle` | lightHC | text | 9.01 | 7.0 | pass |
@@ -455,3 +480,7 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `borderStrong` | `plumWash` | dark | ui | 3.52 | 3.0 | pass |
 | `borderStrong` | `plumWash` | lightHC | ui | 8.79 | 4.5 | pass |
 | `borderStrong` | `plumWash` | darkHC | ui | 9.14 | 4.5 | pass |
+| `onVivid` | `plumVivid` | light | largeText | 4.3 | 3.0 | pass |
+| `onVivid` | `plumVivid` | dark | largeText | 7.37 | 3.0 | pass |
+| `onVivid` | `plumVivid` | lightHC | largeText | 6.54 | 4.5 | pass |
+| `onVivid` | `plumVivid` | darkHC | largeText | 11.1 | 4.5 | pass |

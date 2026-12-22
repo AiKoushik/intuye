@@ -56,9 +56,9 @@ Rehearse: sage + sand), and cards that hold a particular kind of thing sit on th
 
 ### Sober tints
 
-Five quiet families on the same lightness scale, each in four strengths from one recipe: text (L 0.43 / 0.83), subtle for chips and tiles (L 0.91 / 0.34), wash for cards (L 0.97 / 0.27) and ambient for the screen glow (L 0.90 / 0.30). They say
+Five quiet families on the same lightness scale, each in six strengths from one recipe: text (L 0.45 / 0.84), subtle for chips and tiles (L 0.92 / 0.34), wash for cards (L 0.97 / 0.28), ambient for the screen glow (L 0.90 / 0.30), vivid for skill fills, bars and icons (L 0.60 / 0.74) and deep for the edge under a chunky button or gem (L 0.52 / 0.55). Text, subtle, wash and ambient say
 **what something is about** or **why it's here**, never "tap me", and always sit next to a label. A
-tint's text on its own chip is 6.1:1 or better in light mode and 7.1:1 in dark; body text on any wash
+tint's text on its own chip is 5.6:1 or better in light mode and 7.1:1 in dark; body text on any wash
 is 12:1 or better.
 
 | Tint | Hue | Scenes about | Why a word is here | Also |
@@ -86,8 +86,9 @@ classes in the web build.
 | `textTertiary` | `#69717C` (L 0.55) | `#8E949E` (L 0.67) | Large hints, placeholders only |
 | `hairline` | `#D2D8E1` (L 0.88) | `#303741` (L 0.34) | Dividers (decorative) |
 | `borderStrong` | `#727B88` (L 0.58) | `#737B86` (L 0.58) | Input borders, control outlines |
-| `accent` | `#3A55B1` (L 0.48) | `#A3BCFC` (L 0.80) | Links, tappable text and icons |
-| `accentFill` | `#3A55B1` (L 0.48) | `#93AEF8` (L 0.76) | Primary buttons |
+| `accent` | `#3655CD` (L 0.50) | `#A2BCFF` (L 0.80) | Links, tappable text and icons |
+| `accentFill` | `#3959DA` (L 0.52) | `#90AEFF` (L 0.76) | Primary buttons |
+| `accentDeep` | `#2239A1` (L 0.40) | `#5774CD` (L 0.58) | The edge under a primary button (decorative) |
 | `onAccent` | `#FAFCFF` (L 0.99) | `#101524` (L 0.20) | Text on primary buttons |
 | `accentSubtle` | `#D6E2FE` (L 0.91) | `#283350` (L 0.33) | Secondary buttons, selected rows |
 | `highlight` | `#F4D397` (L 0.88) | `#644B18` (L 0.43) | New-word mark, paired-word mark |
@@ -96,20 +97,45 @@ classes in the web build.
 | `warning` | `#755010` (L 0.46) | `#E6C183` (L 0.83) | Attention |
 | `danger` | `#A53332` (L 0.49) | `#F19E97` (L 0.78) | Forgot, errors, destructive |
 | `focusRing` | `#4F6DCC` (L 0.56) | `#99B5FE` (L 0.78) | Keyboard / Full Keyboard Access focus |
-| `sage` / `Subtle` / `Wash` / `Ambient` | `#325B3B` / `#CFEAD4` / `#ECF9ED` / `#C5E9CB` | `#ACD3B3` / `#243E29` / `#1C2B1F` / `#1E3422` | Text, chips, cards, screen glow |
-| `sea` / `Subtle` / `Wash` / `Ambient` | `#115968` / `#C3EAF4` / `#E6F8FD` / `#B5E8F5` | `#9BD2E0` / `#133D46` / `#142B30` / `#10333B` | Text, chips, cards, screen glow |
-| `sand` / `Subtle` / `Wash` / `Ambient` | `#654B1E` / `#F2DFC3` / `#FCF3E6` / `#F3DAB6` | `#DDC39C` / `#443318` / `#2F2516` / `#392B14` | Text, chips, cards, screen glow |
-| `rose` / `Subtle` / `Wash` / `Ambient` | `#713F45` / `#FDD7DA` / `#FFF0F1` / `#FFD0D5` | `#ECB8BD` / `#4C2C30` / `#342123` / `#402528` | Text, chips, cards, screen glow |
-| `plum` / `Subtle` / `Wash` / `Ambient` | `#614368` / `#EFD9F4` / `#FBF0FD` / `#EFD3F5` | `#D9BBE0` / `#422E46` / `#2E2230` / `#37273B` | Text, chips, cards, screen glow |
+| `xp` | `#C17A00` (L 0.64) | `#F4BF3F` (L 0.83) | XP badge, level ring, perk points |
+| `onVivid` | `#FFFFFF` | `#0D1624` (L 0.20) | Bold labels and numbers on any `*Vivid` fill or `xp`; checked as large text against each |
+| `sage` / `Subtle` / `Wash` / `Ambient` / `Vivid` / `Deep` | `#09672E` / `#C4F2CC` / `#E8FCEB` / `#B4EFBF` / `#009A46` / `#007F38` | `#9BDDA8` / `#114320` / `#162E1C` / `#0D371A` / `#5AC576` / `#298646` | Text, chips, cards, screen glow, skill fills, the edge under them |
+| `sea` / `Subtle` / `Wash` / `Ambient` / `Vivid` / `Deep` | `#006071` / `#B5F0FF` / `#E6FAFF` / `#A0ECFF` / `#0090A8` / `#00768A` | `#76DBF3` / `#003F4B` / `#052D35` / `#00343E` / `#00BFDE` / `#007F95` | Text, chips, cards, screen glow, skill fills, the edge under them |
+| `sand` / `Subtle` / `Wash` / `Ambient` / `Vivid` / `Deep` | `#714D00` / `#FFE0B0` / `#FFF4E4` / `#FFD79A` / `#A97500` / `#8B6000` | `#EFC37E` / `#4C3200` / `#34250B` / `#3F2900` / `#DE9D16` / `#966800` | Text, chips, cards, screen glow, skill fills, the edge under them |
+| `rose` / `Subtle` / `Wash` / `Ambient` / `Vivid` / `Deep` | `#8B3343` / `#FFDADD` / `#FFF2F3` / `#FFD0D5` / `#D14A65` / `#AD3A52` | `#FFB3BB` / `#5A242D` / `#3B1E22` / `#4B1D24` / `#FA7F91` / `#B04C5D` | Text, chips, cards, screen glow, skill fills, the edge under them |
+| `plum` / `Subtle` / `Wash` / `Ambient` / `Vivid` / `Deep` | `#723C7E` / `#F8D8FF` / `#FDF1FF` / `#F6CEFF` / `#AB58BE` / `#8E479D` | `#E8B6F3` / `#4A2951` / `#312035` / `#3D2143` / `#D489E5` / `#9256A0` | Text, chips, cards, screen glow, skill fills, the edge under them |
 
 **Rule:** colour is never the only signal. Rating buttons pair colour with a label and an SF Symbol;
 new words pair the highlight with VoiceOver "new word".
+
+## Play
+
+The friendly layer that sits on the calm one: brighter, chunkier and a little game like, without
+turning learning into a slot machine (see [17-skills.md](17-skills.md)).
+
+- **Skill colours.** Each skill owns a tint: Say `sea`, Scenes `plum`, Words `sand`, Sounds `rose`,
+  Grammar `sage`. Its vivid shade fills its buttons, bar, gem and tree; its deep shade is the edge
+  underneath. Text on a vivid fill is always `onVivid` (white in light mode, near black in dark).
+- **Chunky controls.** Buttons and cards stand on a 3 to 6 pt ledge in a darker shade, and pressing a
+  button drops it onto its ledge. Code: `ChunkyButtonStyle`, `.lcSkill(tint)` and `LCCard` on iPhone,
+  `.btn`, `.btn.k` and `.card` in `web/play.css`.
+- **Rounded type for the interface.** SF Pro Rounded on iPhone (`.fontDesign(.rounded)` at the root)
+  and Nunito on the web; the target language keeps New York.
+- **Celebrations.** An XP toast slides in after an action that earns XP. A level up gets a full
+  screen moment with a gem, confetti and one line; a character level adds *Open the skill tree*.
+- **The skill tree** is a constellation: a night sky in dark mode, a dawn sky in light mode. Unlocked
+  perks glow in the skill's colour, available ones pulse, locked ones are outlined with a lock and
+  the level they need.
+- **The big mic** is 84 pt with three looks: the skill colour when idle, `rose` while listening (with
+  a ring that follows your voice), the deep shade with a stop symbol while the coach speaks.
+
+Reduce Motion turns off confetti, pulses and the mic ring; celebrations become a plain fade.
 
 ## Typography: two voices
 
 | Role | Face | Why |
 |---|---|---|
-| UI, your words | **SF Pro** (system) | Native, legible at every Dynamic Type size |
+| UI, your words | **SF Pro Rounded** (system, `.rounded` design; Nunito on the web) | Native, legible at every Dynamic Type size, and friendlier than the default |
 | Spanish lines, coach speech | **New York** (system serif, `.serif` design) | Gives Spanish its own voice, a slightly literary one, clearly distinct from the UI |
 
 Both are system faces, so Dynamic Type, optical sizing and localisation come free, with no licensing.
@@ -134,7 +160,7 @@ Sentence case everywhere. No all-caps labels. Numbers use tabular figures where 
 - **Radii by hierarchy (continuous corners):** sheets 28 · cards 20 · controls 12 · chips capsule.
   Nested radius = outer − padding, so corners stay concentric.
 - **Depth:** system materials (Liquid Glass for tab bar and accessory, `.regularMaterial` sheets).
-  Cards are flat `surface` on `canvas` with a `hairline` stroke; no drop shadows.
+  Cards are `surface` on `canvas` with a 2 pt `hairline` stroke and a 3 pt ledge underneath (see Play); no blurred drop shadows.
 
 ## Motion and haptics
 
@@ -161,7 +187,9 @@ talk), `text.bubble` (Say), `theatermasks` (Scenes), `chart.line.uptrend.xyaxis`
 | **InterlinearLine** | Source tokens row (SF Pro, secondary) over target tokens row (New York, primary); alignment links | Wraps by alignment group so pairs never split across lines; tap highlights pair with `highlight`; `is_new` tokens carry a persistent underline mark |
 | **ResultCard** | InterlinearLine, direction chip, save star, optional "More natural" disclosure | Brief by default: no explanation text unless the user asked |
 | **AnswerCard** | Plain text, ≤ 3 sentences | Only for explicit questions |
-| **HoldToTalkButton** | 64-pt circle, level ring | Long-press gesture; VoiceOver: double-tap to start, double-tap to stop |
+| **BigMicButton** | 84-pt circle on a ledge, level ring | Tap to talk until a pause, hold to talk, tap while speaking to cut in; VoiceOver: double-tap acts like a tap |
+| **HoldToTalkButton** | 64-pt circle, level ring | Smaller mic for drills; VoiceOver: double-tap to start, double-tap to stop |
+| **XPBadge / CharacterCard / SkillTree / PerkSheet** | Level and XP; level ring with a bar per skill; constellation; perk detail with unlock or switch | See 17-skills.md |
 | **WordChip** | Capsule, Spanish word, optional new mark | — |
 | **ReviewCard** | Cue, context, reveal, reason | Four `RatingButton`s below |
 | **RatingButton** | Label + symbol + semantic colour | Forgot (`danger`), Hard (`warning`), Got it (`success`), Easy (`accent`) |

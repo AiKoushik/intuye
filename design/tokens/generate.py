@@ -221,6 +221,7 @@ EXTRA_PAIRS = [  # (foreground, background, required role)
     ("success", "surface", "text"),
     ("danger", "surface", "text"),
     ("warning", "surface", "text"),
+    ("onVivid", "xp", "largeText"),
 ]
 
 
@@ -230,7 +231,8 @@ def tint_pairs() -> list[tuple[str, str, str]]:
         pairs += [(t, f"{t}Subtle", "text"), (t, f"{t}Wash", "text"), (t, "surface", "text"), (t, "canvas", "text"),
                   ("textPrimary", f"{t}Subtle", "text"), ("textPrimary", f"{t}Wash", "text"), ("textPrimary", f"{t}Ambient", "text"),
                   ("textSecondary", f"{t}Wash", "text"), ("textSecondary", f"{t}Ambient", "text"),
-                  ("accent", f"{t}Wash", "text"), ("borderStrong", f"{t}Wash", "ui")]
+                  ("accent", f"{t}Wash", "text"), ("borderStrong", f"{t}Wash", "ui"),
+                  ("onVivid", f"{t}Vivid", "largeText")]
     return pairs
 
 

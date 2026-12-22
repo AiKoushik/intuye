@@ -78,7 +78,7 @@ struct LessonView: View {
             Text(c.prompt).font(.lcHeadline)
             if let f = free {
                 HStack(spacing: Space.s) {
-                    Text("\(Int(f.score * 100))%").font(.subheadline.weight(.black)).foregroundStyle(.white)
+                    Text("\(Int(f.score * 100))%").font(.subheadline.weight(.black)).foregroundStyle(LC.Color.onVivid)
                         .padding(.horizontal, 10).padding(.vertical, 4).background(Tint.sage.vivid, in: Capsule())
                     Text(f.score >= 0.8 ? "That's the one." : "Close. It's “\(right)”.").font(.lcBody)
                 }

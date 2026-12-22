@@ -76,11 +76,11 @@ struct SubtleButtonStyle: ButtonStyle {
     }
 }
 
-/// A button in a skill's colour (white text on its vivid fill).
+/// A button in a skill's colour (onVivid text on its vivid fill).
 struct SkillButtonStyle: ButtonStyle {
     let tint: Tint
     func makeBody(configuration: Configuration) -> some View {
-        ChunkyButtonStyle(fill: tint.vivid, edge: tint.deep, text: .white).makeBody(configuration: configuration)
+        ChunkyButtonStyle(fill: tint.vivid, edge: tint.deep, text: LC.Color.onVivid).makeBody(configuration: configuration)
     }
 }
 

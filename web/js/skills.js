@@ -162,7 +162,7 @@ export class SkillTree extends Screen {
     n.append(svg("circle", { cx: x, cy: y, r, class: "body" }));
     if (text) { const t = svg("text", { x, y, class: "glyph" }); t.textContent = text; n.append(t); }
     if (iconName) {
-      const color = p.state === "unlocked" ? "#fff" : p.state === "available" ? "var(--k-fg)" : "var(--lc-text-tertiary)";
+      const color = p.state === "unlocked" ? "var(--lc-on-vivid)" : p.state === "available" ? "var(--k-fg)" : "var(--lc-text-tertiary)";
       const u = svg("use", { href: `#i-${p.state === "locked" ? "lock" : iconName}`, x: x - 12, y: y - 12, width: 24, height: 24, style: `color:${color}` });
       n.append(u);
     }
