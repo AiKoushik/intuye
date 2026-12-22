@@ -50,7 +50,7 @@ PERKS: tuple[Perk, ...] = (
     Perk("echo", "say", "Echo", "After each answer, say it back and get scored sound by sound.", 4, "try_first"),
     Perk("less_english", "say", "Less English", "See how much of each sentence you already said in the language you're learning.", 7, "try_first"),
     Perk("curveball", "scenes", "Curveball", "Your rehearsal partner throws in one surprise, like a late appointment or a sold-out item.", 2),
-    Perk("no_subtitles", "scenes", "No subtitles", "Your partner's English stays hidden until you tap it.", 4, "curveball"),
+    Perk("no_subtitles", "scenes", "No subtitles", "Your partner's lines are spoken, not shown. Tap a line to read it.", 4, "curveball"),
     Perk("role_swap", "scenes", "Role swap", "Play the other side of the scene: the dentist, the teacher, the shopkeeper.", 7, "curveball"),
     Perk("bigger_batch", "words", "Bigger batch", "Daily batches can go up to 15 words.", 2),
     Perk("cloze", "words", "Fill the gap", "Review cards show your own sentence with the word missing.", 4, "bigger_batch"),

@@ -124,8 +124,9 @@ def _sse(event: str, data: dict) -> str:
 @router.post("/coach/stream", dependencies=[limit("coach", "coach_rate_limit_per_minute")])
 async def coach_stream(body: CoachIn, request: Request, user: User = Depends(current_user),
                        db: AsyncSession = Depends(get_session)) -> StreamingResponse:
-    """The coach as server-sent events, for voice. `partial` events carry the translation or answer as the model
-    writes it, so the app can start speaking at the first full sentence. `done` carries the same body as POST /coach."""
+    """The coach as server-sent events, for voice. `intent` says early whether this is a translation either way or
+    a question, `partial` events carry the translation or answer as the model writes it, so the app can start
+    speaking at the first full sentence, and `done` carries the same body as POST /coach."""
     pack, variety = await learner_language(db, user.id)
     known = await known_target(db, user.id, pack)
     graph = request.app.state.agents.coach
@@ -147,6 +148,8 @@ async def coach_stream(body: CoachIn, request: Request, user: User = Depends(cur
                         if text and text != sent.get(name):
                             sent[name] = text
                             yield _sse("partial", {"field": name, "text": text})
+                elif ev["event"] == "on_chain_end" and ev.get("name") == "route" and isinstance(ev["data"].get("output"), dict):
+                    yield _sse("intent", {"intent": ev["data"]["output"].get("intent")})  # so the app picks the voice early
                 elif ev["event"] == "on_chain_end" and ev.get("run_id") == root:
                     final = ev["data"].get("output")
             if not isinstance(final, dict) or "intent" not in final:

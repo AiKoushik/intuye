@@ -6,6 +6,8 @@ import { ReviewCover } from "./review.js";
 import { Moments } from "./moments.js";
 import { SettingsSheet } from "./settings.js";
 import { reflectionCard } from "./progress.js";
+import { xpBadge } from "../skills.js";
+import { speak } from "../speech.js";
 
 export class Today extends Screen {
   constructor(app) { super(app); this.title = "Today"; this.data = null; }
@@ -25,7 +27,8 @@ export class Today extends Screen {
     const part = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
     const name = this.app.firstName;
     return h("div", {},
-      h("p", { class: "date" }, new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })),
+      h("div", { class: "split" }, h("p", { class: "date" }, new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" })),
+        xpBadge(this.app)),
       h("h1", { class: "large-title" }, name ? `${part}, ${name}` : part));
   }
 
@@ -49,6 +52,7 @@ export class Today extends Screen {
         icon("sparkles"), d.suggested_scenarios === 1 ? "1 scene suggested from what you talk about" : `${d.suggested_scenarios} scenes suggested from what you talk about`));
     }
     if (this.reflection) out.push(reflectionCard(this.reflection, this.app.lang.name));
+    if (d.quiz) out.push(this.quiz(d.quiz));
     const n = d.words_ready.count;
     out.push(h("div", { class: "card wash t-sea" },
       h("div", { class: "lead" }, tile("sea", "cards"), h("div", {},
@@ -72,5 +76,19 @@ export class Today extends Screen {
       out.push(emptyCard("Say anything in English to get started.", "Open Say", () => this.app.selectTab("say")));
     }
     return out;
+  }
+
+  /** Pop quiz perk: one check a day from a lesson you've opened. */
+  quiz(q) {
+    const c = q.check;
+    return h("div", { class: "card wash t-sage k-grammar" },
+      h("div", { class: "lead" }, h("span", { class: "tile t-sage" }, icon("quiz")), h("div", {}, h("h3", {}, "Pop quiz"), h("p", { class: "meta tgt" }, q.pattern))),
+      h("p", { class: "body", style: "margin-top:10px" }, `How would you say “${c.prompt}”?`),
+      c.options.map((o, i) => {
+        const state = this.quizPick == null ? "" : i === c.answer ? " right" : i === this.quizPick ? " wrong" : " dim";
+        return h("button", { class: `lesson-opt tgt quiz-opt${state}`, type: "button", disabled: this.quizPick != null,
+          onclick: async () => { this.quizPick = i; this.update(); if (i === c.answer) speak(o, this.app.tts);
+            try { await this.api.lessonCheck(q.lesson_id, i === c.answer); } catch {} } }, o);
+      }));
   }
 }

@@ -4,13 +4,18 @@
 const { chromium } = require('playwright');
 const S = process.argv[2] || null;
 const BASE = process.env.BASE_URL || 'http://localhost:8766';
+let page = null;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1100, height: 920 } });
+  page = p;
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
   const shot = async (n) => { await p.waitForTimeout(500); if (S) await p.screenshot({ path: `${S}/w-${n}.png` }); };
+  // Level-up celebrations can appear after any action that earns XP. Keep going whenever one is in the way.
+  let levelUps = 0;
+  await p.addLocatorHandler(p.locator('.levelup'), async () => { levelUps += 1; if (S && levelUps === 1) { await p.waitForTimeout(700); await p.screenshot({ path: `${S}/w-00-levelup.png` }); } await p.click('.levelup .btn.subtle'); });
   await p.goto(BASE + '/');
   await shot('01-welcome');
   await p.click('text=Continue'); await p.click('text=Mexico'); await p.click('text=Continue');
@@ -69,6 +74,21 @@ const BASE = process.env.BASE_URL || 'http://localhost:8766';
   await p.click('.row:has-text("Wanting someone else")'); await p.waitForSelector('.lesson-opt');
   await p.click('.lesson-opt:has-text("Quiero que me llames.")'); await p.waitForSelector('text=That\'s the one.'); await shot('13a-lesson');
   await p.click('.navbtn.back');
+  // skills: the character sheet, the skill tree, and spending the perk point the flow has earned
+  await p.waitForSelector('.skill-rows'); await shot('13c-character');
+  await p.click('button.btn:has-text("Open the skill tree")'); await p.waitForSelector('.sky svg');
+  const tree = await p.evaluate(async () => (await window.lcApp.api.skills()));
+  if (tree.character.level < 2 || tree.character.perk_points < 1) throw new Error('expected a perk point by now: ' + JSON.stringify(tree.character));
+  const ready = tree.perks.find((x) => x.state === 'available');
+  if (!ready) throw new Error('expected a perk ready to unlock: ' + JSON.stringify(tree.skills.map((k) => [k.id, k.level])));
+  const skillName = tree.skills.find((k) => k.id === ready.skill).name;
+  await p.click(`.skill-pick button:has-text("${skillName}")`); await shot('13d-skill-tree');
+  await p.click(`.card.tap:has-text("${ready.name}")`); await p.click('.sheet button.btn:has-text("Unlock")');
+  await p.waitForSelector('.sheet .switch'); await shot('13e-perk');
+  await p.click('.sheet .navbtn:has-text("Done")');
+  const unlocked = await p.evaluate(async () => (await window.lcApp.api.skills()));
+  if (!unlocked.modes[ready.id]) throw new Error('perk did not unlock');
+  await p.click('.navbtn.back');
   await p.click('.tab:has-text("Today")'); await p.click('.section-head .link:has-text("See all")'); await p.waitForSelector('.row.moment');
   const before = await p.$$eval('.row.moment', (r) => r.length);
   await p.click('.row.moment >> nth=0 >> button[aria-label^="Delete"]'); await p.waitForSelector('text=Deleted.');
@@ -91,9 +111,14 @@ const BASE = process.env.BASE_URL || 'http://localhost:8766';
   for (const step of ['onboarding_done', 'say_used', 'scene_created', 'rehearsal_finished']) {
     if (!(sum.funnel?.[step] >= 1)) throw new Error('analytics missing ' + step + ': ' + JSON.stringify(sum.funnel));
   }
+  if (!levelUps) throw new Error('no level-up moment was shown');
   const real = errs.filter((e) => e.startsWith('PAGEERROR'));
   console.log('console errors:', JSON.stringify(errs));
   if (real.length) throw new Error('page errors: ' + real.join(' | '));
   console.log('E2E OK');
   await b.close();
-})().catch(e => { console.error('E2E FAIL', e.message); process.exit(1); });
+})().catch(async (e) => {
+  console.error('E2E FAIL', e.message);
+  if (S && page) { try { await page.screenshot({ path: `${S}/w-fail.png` }); } catch {} }
+  process.exit(1);
+});

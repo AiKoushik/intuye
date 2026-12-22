@@ -2,6 +2,7 @@ import { h, icon, pct, svg } from "../dom.js";
 import { spinner, tile, tintChip, topicTile } from "../components.js";
 import { Screen } from "./base.js";
 import { LessonScreen } from "./lesson.js";
+import { SoundGym, characterCard } from "../skills.js";
 
 export const LEVELS = ["Just starting", "Beginner", "I get by", "Intermediate", "Conversational", "Fluent"];
 
@@ -25,12 +26,16 @@ export function reflectionCard(r, language) {
 export class ProgressScreen extends Screen {
   ambient() { return ["plum", "sea"]; }
   constructor(app) { super(app); this.title = "Progress"; this.data = null; this.lessons = []; }
-  async load() { [this.data, this.lessons] = await Promise.all([this.api.progress(), this.api.lessons()]); }
+  async load() { [this.data, this.lessons] = await Promise.all([this.api.progress(), this.api.lessons(), this.app.skills.load()]); }
 
   content() {
     const d = this.data;
     if (!d) return this.loaded ? [] : [spinner()];
-    return [reflectionCard(d.reflection, this.app.lang.name), this.spanglish(d.spanglish_ratio), this.level(d.level_estimate), this.confidence(d.confidence),
+    const gym = this.app.skills.mode("minimal_pairs") || this.app.skills.mode("twisters");
+    return [characterCard(this.app),
+      gym ? h("button", { class: "card tap k-sounds", type: "button", onclick: () => this.app.push(new SoundGym(this.app)) },
+        h("div", { class: "lead" }, tile("rose", "ear"), h("div", {}, h("h3", {}, "Sound gym"), h("p", { class: "meta" }, "Minimal pairs and tongue twisters")))) : null,
+      reflectionCard(d.reflection, this.app.lang.name), this.spanglish(d.spanglish_ratio), this.level(d.level_estimate), this.confidence(d.confidence),
       this.words(d.words), this.lessonList()];
   }
 

@@ -1,6 +1,7 @@
-import { h } from "../dom.js";
+import { h, icon } from "../dom.js";
 import { holdToTalk, readyDots, topicTint } from "../components.js";
 import { speak } from "../speech.js";
+import { Voice } from "../voice.js";
 import { Screen, navButton } from "./base.js";
 
 /** Voice role-play: the coach plays the other person in the learner's target language. Tap a coach line for its English. */
@@ -46,12 +47,22 @@ export class Rehearse extends Screen {
   }
 
   content() {
-    return [h("div", { class: "chat" }, this.bubbles.map((b) => this.bubble(b))), this.busy ? h("div", { class: "shimmer", style: "width:120px" }) : null];
+    const sk = this.app.skills;
+    const on = [["curveball", "Curveball", "shuffle"], ["role_swap", "Role swap", "swap"], ["no_subtitles", "No subtitles", "eye-off"]].filter(([id]) => sk.mode(id));
+    return [on.length ? h("div", { class: "chips", style: "margin:0 0 10px" }, on.map(([, label, ic]) => h("span", { class: "perk-chip k-scenes" }, icon(ic), label))) : null,
+      h("div", { class: "chat" }, this.bubbles.map((b) => this.bubble(b))), this.busy ? h("div", { class: "shimmer", style: "width:120px" }) : null];
   }
 
   bubble(b) {
     if (b.kind === "hint") return h("div", { class: "bubble hint-b" }, `Try: ${b.text}`);
     if (b.kind === "coach") {
+      if (this.app.skills.mode("no_subtitles") && !b.shown) {  // listen only, until tapped
+        const el = h("button", { class: "bubble coach", type: "button", "aria-label": "Your partner spoke. Tap to read it.", style: "display:flex;align-items:center;gap:8px" },
+          icon("wave"), h("span", { class: "meta", style: "margin:0" }, "Tap to read"));
+        el.addEventListener("click", () => { b.shown = true; this.update(); });
+        el.addEventListener("dblclick", () => this.speak(b.text));
+        return el;
+      }
       const el = h("button", { class: "bubble coach", type: "button", "aria-label": `${b.text}. Tap for English.` }, b.text, b.open ? h("small", {}, b.en) : null);
       el.addEventListener("click", () => { b.open = !b.open; this.update(); });
       return el;
@@ -60,7 +71,15 @@ export class Rehearse extends Screen {
       b.native ? h("div", { class: "native" }, "A native would say ", h("em", {}, b.native)) : null);
   }
 
-  speak(t) { speak(t, this.app.tts, this.difficulty === "gentle"); }
+  /** The partner's line is read out; in hands-free mode the mic opens again when it's done. */
+  async speak(t) {
+    Voice.say(t, this.app.tts, { slow: this.difficulty === "gentle" });
+    if (!Voice.settings.handsFree || this.done) return;
+    await Voice.idle();
+    if (this.el?.isConnected && !this.done && !this.busy) {
+      try { const heard = await this.app.listenOnce(this.app.stt(!this.english)); if (heard) this.say(heard); } catch {}
+    }
+  }
 
   async start() {
     this.busy = true; this.bubbles = []; this.done = false; this.update();

@@ -10,12 +10,14 @@ import { Say } from "./screens/say.js";
 import { Scenes } from "./screens/scenes.js";
 import { ProgressScreen } from "./screens/progress.js";
 import { CaptureSheet } from "./screens/settings.js";
+import { ReviewCover } from "./screens/review.js";
+import { SkillStore, SkillTree, SoundGym, celebrate } from "./skills.js";
 
-const TABS = [
-  { id: "today", label: "Today", icon: "today", make: (app) => new Today(app) },
-  { id: "say", label: "Say", icon: "say", make: (app) => new Say(app) },
-  { id: "scenes", label: "Scenes", icon: "scenes", make: (app) => new Scenes(app) },
-  { id: "progress", label: "Progress", icon: "progress", make: (app) => new ProgressScreen(app) },
+const TABS = [  // each tab wears a skill colour (play.css)
+  { id: "today", label: "Today", icon: "today", tint: "words", make: (app) => new Today(app) },
+  { id: "say", label: "Say", icon: "say", tint: "say", make: (app) => new Say(app) },
+  { id: "scenes", label: "Scenes", icon: "scenes", tint: "scenes", make: (app) => new Scenes(app) },
+  { id: "progress", label: "Progress", icon: "progress", tint: "grammar", make: (app) => new ProgressScreen(app) },
 ];
 
 /** Ambient capture: continuous recognition while on, queued and uploaded like the iPhone's OfflineQueue. */
@@ -108,6 +110,8 @@ class App {
     this.capture = new Capture(this);
     this.languages = new Languages();
     this.analytics = new Analytics(this.api);
+    this.skills = new SkillStore(this);
+    this.api.onXp = (xp) => celebrate(this, xp);
     this.me = null;
     this.tab = "today";
     this.stacks = {};
@@ -128,7 +132,7 @@ class App {
     await this.languages.load(this.api);
     document.title = `Intuye: ${this.lang.name} in your own words`;
     if (!this.api.session) return this.showOnboarding();
-    await this.loadMe();
+    await Promise.all([this.loadMe(), this.skills.load()]);
     this.showTabs();
     this.capture.reconcile();
     this.syncReviews();
@@ -157,7 +161,7 @@ class App {
 
   async didSignIn() {
     this.track("onboarding_done");
-    await this.loadMe();
+    await Promise.all([this.loadMe(), this.skills.load()]);
     this.tab = "say";
     this.showTabs();
   }
@@ -192,7 +196,7 @@ class App {
 
   renderTabbar() {
     this.tabbar?.replaceChildren(...TABS.map((t) => h("button", {
-      class: `tab${this.tab === t.id ? " on" : ""}`, type: "button", "aria-current": this.tab === t.id ? "page" : null,
+      class: `tab k-${t.tint}${this.tab === t.id ? " on" : ""}`, type: "button", "aria-current": this.tab === t.id ? "page" : null,
       onclick: () => this.selectTab(t.id),
     }, icon(t.icon), t.label)));
   }
@@ -266,6 +270,40 @@ class App {
     this.capture.paused = false;
     this.capture.reconcile();
     return text;
+  }
+
+  /** Tap to talk: listens until the speaker pauses, then gives back the sentence. */
+  async listenOnce(lang) {
+    this.capture.paused = true;
+    if (this.capture.listening) { this.capture.listening = false; await this.recognizer.stop(); }
+    if (this.recognizer.running) await this.recognizer.stop();
+    try {
+      this.recognizer.start(lang, { single: true });
+      return ((await this.recognizer.ended) || "").trim();
+    } finally {
+      this.capture.paused = false;
+      this.capture.reconcile();
+    }
+  }
+
+  // ---------- skills
+  /** Opens the skill tree on the current tab, at a skill if given. */
+  openSkillTree(skill = null) {
+    this.dismissAll();
+    this.push(new SkillTree(this, skill));
+  }
+
+  /** Where an unlocked perk is used, for the perk sheet's "Try it now". */
+  perkPlace(id) {
+    const say = () => this.selectTab("say"), scenes = () => this.selectTab("scenes"), progress = () => this.selectTab("progress");
+    const review = (opts = {}) => () => this.presentCover(new ReviewCover(this, null, opts));
+    return {
+      try_first: say, echo: say, less_english: say, pattern_spotter: say,
+      curveball: scenes, no_subtitles: scenes, role_swap: scenes,
+      bigger_batch: review(), cloze: review(), speed_round: review({ speed: true }), strict_ear: review(),
+      minimal_pairs: () => this.push(new SoundGym(this, "pairs")), twisters: () => this.push(new SoundGym(this, "twisters")),
+      pop_quiz: () => this.selectTab("today"), no_choices: progress,
+    }[id] || null;
   }
 }
 

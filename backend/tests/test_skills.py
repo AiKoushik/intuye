@@ -135,7 +135,8 @@ async def test_coach_stream_ends_with_the_full_answer(client, auth):
     events = [(b.split("\n")[0][7:], json.loads(b.split("\n")[1][6:])) for b in r.text.strip().split("\n\n")]
     name, done = events[-1]
     assert name == "done" and "mente" in done["close"].lower() and done["xp"]["skill"] == "say"
-    assert all(n == "partial" for n, _ in events[:-1])
+    assert all(n in ("intent", "partial") for n, _ in events[:-1])
+    assert ("intent", {"intent": "to_target"}) in events
 
 
 async def test_export_includes_progress(client, auth):
