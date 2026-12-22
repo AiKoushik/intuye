@@ -12,6 +12,18 @@ struct ProgressScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.m) {
                 if let error { ErrorBanner(message: error) { Task { await load() } } }
+                CharacterCard()
+                if app.skills.mode("minimal_pairs") || app.skills.mode("twisters") {
+                    NavigationLink { SoundGymView() } label: {
+                        HStack(spacing: Space.m) {
+                            Image(systemName: "ear").foregroundStyle(Tint.rose.fg).frame(width: 32, height: 32).background(Tint.rose.bg, in: RoundedRectangle(cornerRadius: 9))
+                            VStack(alignment: .leading) { Text("Sound gym").font(.headline); Text("Minimal pairs and tongue twisters").font(.lcCaption).foregroundStyle(LC.Color.textSecondary) }
+                            Spacer(); Image(systemName: "chevron.right").foregroundStyle(LC.Color.textTertiary)
+                        }
+                        .lcCard()
+                    }
+                    .buttonStyle(.plain)
+                }
                 if let d = data {
                     if let r = d.reflection { ReflectionCard(reflection: r) }
                     spanglish(d.spanglishRatio)
@@ -29,7 +41,7 @@ struct ProgressScreen: View {
         .background(AmbientBackground(.plum, .sea))
         .navigationTitle("Progress")
         .refreshable { await load() }
-        .task(id: app.refreshToken) { await load() }
+        .task(id: app.refreshToken) { await load(); await app.skills.load(app.api) }
         .navigationDestination(for: LessonRef.self) { LessonView(ref: $0) }
     }
 

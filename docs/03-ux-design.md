@@ -59,7 +59,7 @@ calendar on "Use my calendar" in Scenes, notifications after the first completed
 ### 2. Say it my way (H1, H2, H3, H11)
 
 ```
-Say tab ─► hold mic (or type) ─► release ─► interlinear result ─► [tap word: pair lights up]
+Say tab ─► tap mic, talk, pause (or hold, or type) ─► reply streams in and is spoken ─► [tap word: pair lights up]
                                                 │                 [☆ save to phrasebook]
                                                 │                 [▸ more natural (collapsed, only if different)]
                                                 └─ if input is a question about Spanish → short Answer block
@@ -67,6 +67,14 @@ Say tab ─► hold mic (or type) ─► release ─► interlinear result ─�
 
 Direction is detected automatically: English or Spanglish → Spanish; Spanish → English. A small chip
 shows it ("English → Spanish") and can be tapped to force the other way.
+
+**Voice first.** The mic is the main control on Say and in rehearsals, the way it is in a voice
+assistant. Tap to talk and it stops listening when you pause (1.3 s of quiet); hold to talk for as
+long as you press. The reply streams from `POST /v1/coach/stream` and the first finished sentence is
+spoken while the rest is still arriving, in the target language's voice for translations and an
+English voice for answers. Tap the mic while it speaks to cut in. **Hands-free** listens again as
+soon as a reply has been spoken, so a conversation can go back and forth with no taps. A speed chip
+sets 0.75×, 1× or 1.25×. Speech recognition and voices stay on the device; only text is sent.
 
 ### 3. Word batch review (T1, T2, T3)
 
@@ -107,13 +115,17 @@ Accessory pill ─► capture sheet: Off / Windows (e.g. 9–12, 18–21) / Alwa
 - **Empty state (day one):** "Say anything in English to get started" + *Open Say*.
 
 ### Say
-- Top: direction chip. Middle: conversation-style list of results (newest at bottom). Bottom: text
-  field with a large hold-to-talk button beside it (minimum 64 pt target).
+- Top: XP badge and direction chip. Middle: conversation-style list of results (newest at bottom).
+  Bottom: the voice bar, an 84 pt mic in the middle with Hands-free on the left and speed and Type on
+  the right, and one line under it saying what the mic will do next.
 - **Result card:** interlinear line; tap any token pairs it; ☆ saves; "More natural" disclosure only
   when the server returns one.
 - **Answer card** (for questions): plain text, three sentences maximum, no headings.
-- **Loading:** the source line appears instantly (from on-device transcription); the Spanish line
-  shimmers in place, then resolves.
+- **Loading:** the source line appears instantly (from on-device transcription); the reply is written
+  in place as it streams, then becomes the full result card.
+- **Perks** add to the card when switched on: Try it first veils the answer behind *Say it first* and
+  *Reveal*, Echo adds *Say it back* with a score, Less English shows a meter, Pattern spotter shows
+  lesson chips (17-skills.md).
 - **Error:** "Couldn't reach the coach. Your sentence is saved and will translate when you're back
   online." with *Retry*.
 
@@ -138,13 +150,17 @@ Accessory pill ─► capture sheet: Off / Windows (e.g. 9–12, 18–21) / Alwa
 ### Rehearse
 - Chat layout. Coach bubbles: Spanish in serif; tap reveals the English close line beneath.
 - User bubbles: what you said (transcribed), with any correction offered as "A native would say…".
-- Controls: hold-to-talk, *Hint*, *Say it in English*, difficulty (Gentle / Real / Fast).
+- Controls: the same big mic as Say (tap, hold, cut in), *Hint*, Hands-free, the language the mic
+  listens for, difficulty (Gentle / Real / Fast). The partner's lines are spoken as they arrive.
+- Perks: Curveball and Role swap change the scene; No subtitles hides the partner's lines until tapped.
 - End sheet: what went well (one line), 3 phrases to keep, readiness re-rating.
 
 ### Progress
 - **Confidence map:** each scene as a row with before → after readiness.
 - **Spanglish ratio:** weekly line, this week vs last.
 - **Words:** introduced, retained (R ≥ 0.9), due today.
+- **Character card** at the top: overall level ring, a bar per skill, usage counts and *Open the skill
+  tree*. A Sound gym row appears with the Minimal pairs or Tongue twisters perk.
 
 ### Settings and privacy centre
 - Your Spanish (dialect), level.

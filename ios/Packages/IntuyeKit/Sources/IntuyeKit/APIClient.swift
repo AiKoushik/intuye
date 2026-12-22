@@ -40,6 +40,7 @@ public actor APIClient {
     private let signer: RequestSigner?
     private var refreshTask: Task<StoredSession, Error>?
     private var signedOutHandler: (@Sendable () -> Void)?
+    private var xpHandler: (@Sendable (XPAward) -> Void)?
 
     private let encoder: JSONEncoder = { let e = JSONEncoder(); e.keyEncodingStrategy = .convertToSnakeCase; return e }()
     private let decoder: JSONDecoder = { let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase; return d }()
@@ -49,6 +50,8 @@ public actor APIClient {
     }
 
     public func onSignedOut(_ handler: @escaping @Sendable () -> Void) { signedOutHandler = handler }
+    /// Called with every XP award a response carries, for the toast and the level-up moment.
+    public func onXP(_ handler: @escaping @Sendable (XPAward) -> Void) { xpHandler = handler }
     public var isSignedIn: Bool { tokens.load() != nil }
 
     // MARK: Core
@@ -65,11 +68,33 @@ public actor APIClient {
     }
 
     private func perform<T: Decodable>(_ method: String, _ path: String, payload: Data, authorized: Bool) async throws -> T {
+        let req = try await makeRequest(method, path, payload: payload, authorized: authorized)
+        let data: Data, response: URLResponse
+        do { (data, response) = try await urlSession.data(for: req) } catch { throw APIError.offline }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else { throw failure(status, data) }
+        if let xp = (try? decoder.decode(XPEnvelope.self, from: data))?.xp, xp.gained > 0 { xpHandler?(xp) }
+        if T.self == Empty.self || data.isEmpty { return Empty() as! T }  // swiftlint:disable:this force_cast
+        return try decoder.decode(T.self, from: data)
+    }
+
+    private func failure(_ status: Int, _ data: Data) -> APIError {
+        let env = try? decoder.decode(ErrorEnvelope.self, from: data)
+        let err = APIError(status: status, code: env?.error.code ?? "http_\(status)",
+                           message: env?.error.message ?? "Something went wrong (\(status)).")
+        if status == 401, ["invalid_refresh", "session_revoked", "refresh_reuse", "refresh_expired", "invalid_token"].contains(err.code) {
+            tokens.clear(); signedOutHandler?()
+        }
+        return err
+    }
+
+    private func makeRequest(_ method: String, _ path: String, payload: Data, authorized: Bool,
+                             accept: String = "application/json") async throws -> URLRequest {
         guard let url = URL(string: path, relativeTo: baseURL) else { throw APIError(status: 0, code: "bad_url", message: path) }
         var req = URLRequest(url: url)
         req.httpMethod = method
         req.timeoutInterval = 30
-        req.setValue("application/json", forHTTPHeaderField: "Accept")
+        req.setValue(accept, forHTTPHeaderField: "Accept")
         if !payload.isEmpty {
             req.httpBody = payload
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -84,20 +109,54 @@ public actor APIClient {
                 req.setValue(v, forHTTPHeaderField: k)
             }
         }
-        let data: Data, response: URLResponse
-        do { (data, response) = try await urlSession.data(for: req) } catch { throw APIError.offline }
+        return req
+    }
+
+    /// The coach as it writes, for voice: the intent first, then the translation or answer so far, then the whole reply.
+    /// Falls back to POST /v1/coach when streaming isn't available.
+    public nonisolated func coachStream(_ text: String, direction: CoachDirection = .auto) -> AsyncThrowingStream<CoachStreamEvent, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    try await self.runCoachStream(text, direction: direction) { continuation.yield($0) }
+                    continuation.finish()
+                } catch { continuation.finish(throwing: error) }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    private func runCoachStream(_ text: String, direction: CoachDirection, emit: @Sendable (CoachStreamEvent) -> Void) async throws {
+        struct Body: Encodable { let text: String; let direction: CoachDirection }
+        let payload = try encoder.encode(Body(text: text, direction: direction))
+        let req = try await makeRequest("POST", "/v1/coach/stream", payload: payload, authorized: true, accept: "text/event-stream")
+        let bytes: URLSession.AsyncBytes, response: URLResponse
+        do { (bytes, response) = try await urlSession.bytes(for: req) } catch { throw APIError.offline }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
-            let env = try? decoder.decode(ErrorEnvelope.self, from: data)
-            let err = APIError(status: status, code: env?.error.code ?? "http_\(status)",
-                               message: env?.error.message ?? "Something went wrong (\(status)).")
-            if status == 401, ["invalid_refresh", "session_revoked", "refresh_reuse", "refresh_expired", "invalid_token"].contains(err.code) {
-                tokens.clear(); signedOutHandler?()
-            }
-            throw err
+            if status == 401 { emit(.done(try await coach(text, direction: direction))); return }
+            throw APIError(status: status, code: "http_\(status)", message: "Something went wrong (\(status)).")
         }
-        if T.self == Empty.self || data.isEmpty { return Empty() as! T }  // swiftlint:disable:this force_cast
-        return try decoder.decode(T.self, from: data)
+        var event = ""
+        for try await line in bytes.lines {
+            if line.hasPrefix("event: ") { event = String(line.dropFirst(7)); continue }
+            guard line.hasPrefix("data: "), let data = line.dropFirst(6).data(using: .utf8) else { continue }
+            switch event {
+            case "intent":
+                struct I: Decodable { let intent: CoachIntent }
+                if let i = try? decoder.decode(I.self, from: data) { emit(.intent(i.intent)) }
+            case "partial":
+                struct P: Decodable { let field: String; let text: String }
+                if let p = try? decoder.decode(P.self, from: data) { emit(.partial(field: p.field, text: p.text)) }
+            case "done":
+                if let xp = (try? decoder.decode(XPEnvelope.self, from: data))?.xp, xp.gained > 0 { xpHandler?(xp) }
+                emit(.done(try decoder.decode(CoachResult.self, from: data)))
+            case "error":
+                struct E: Decodable { let message: String }
+                throw APIError(status: 500, code: "stream_error", message: (try? decoder.decode(E.self, from: data))?.message ?? "Try again.")
+            default: break
+            }
+        }
     }
 
     /// Single-flight refresh: concurrent callers share one refresh request (rotation makes duplicates fatal).
@@ -246,4 +305,16 @@ public actor APIClient {
     public func lessons() async throws -> [LessonSummary] { (try await send("GET", "/v1/lessons") as LessonsDTO).lessons }
     public func lesson(_ id: String) async throws -> Lesson { try await send("GET", "/v1/lessons/\(id)") }
     public func today() async throws -> TodayDTO { try await send("GET", "/v1/today") }
+
+    // MARK: Skills
+    public func skills() async throws -> SkillsState { try await send("GET", "/v1/skills") }
+    public func unlockPerk(_ id: String) async throws -> SkillsState { try await send("POST", "/v1/skills/perks/\(id)") }
+    public func setPerk(_ id: String, enabled: Bool) async throws -> SkillsState {
+        try await send("PATCH", "/v1/skills/perks/\(id)", body: ["enabled": enabled])
+    }
+    public func lessonCheck(_ id: String, correct: Bool) async throws {
+        _ = try await send("POST", "/v1/lessons/\(id)/check", body: ["correct": correct], as: Empty.self)
+    }
+    public func pairs() async throws -> PairsDTO { try await send("GET", "/v1/practice/pairs") }
+    public func twisters() async throws -> TwistersDTO { try await send("GET", "/v1/practice/twisters") }
 }

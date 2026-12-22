@@ -14,6 +14,8 @@ struct LessonView: View {
     @State private var lesson: Lesson?
     @State private var picked: Int?
     @State private var error: String?
+    @State private var typed = ""
+    @State private var free: PracticeResult?
 
     var body: some View {
         ScrollView {
@@ -65,7 +67,39 @@ struct LessonView: View {
         }
         .lcCard()
         Text("Your turn").font(.lcCaption).foregroundStyle(LC.Color.textSecondary).padding(.top, Space.s)
-        check(l.check).lcCard(wash: .plum)
+        if app.skills.mode("no_choices") { freeCheck(l.check).lcCard(wash: .plum) } else { check(l.check).lcCard(wash: .plum) }
+    }
+
+    /// No choices perk: say or type the answer; it counts when it sounds like the right one.
+    private func freeCheck(_ c: LessonCheck) -> some View {
+        let right = c.options[c.answer]
+        return VStack(alignment: .leading, spacing: Space.s) {
+            Text("Say or type it").font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
+            Text(c.prompt).font(.lcHeadline)
+            if let f = free {
+                HStack(spacing: Space.s) {
+                    Text("\(Int(f.score * 100))%").font(.subheadline.weight(.black)).foregroundStyle(LC.Color.onVivid)
+                        .padding(.horizontal, 10).padding(.vertical, 4).background(Tint.sage.vivid, in: Capsule())
+                    Text(f.score >= 0.8 ? "That's the one." : "Close. It's “\(right)”.").font(.lcBody)
+                }
+            }
+            HStack(spacing: Space.m) {
+                TextField("Type it in \(app.lang.name)", text: $typed).submitLabel(.done)
+                    .onSubmit { Task { await judge(right, typed) } }
+                    .padding(.horizontal, Space.m).padding(.vertical, 11)
+                    .background(LC.Color.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                HoldToTalkButton(isRecording: app.transcriber.isRunning, level: app.transcriber.level,
+                                 onBegin: { Task { await app.holdToTalkBegan(); try? await app.transcriber.start(locale: app.sttLocale(target: true)) } },
+                                 onEnd: { Task { let t = await app.transcriber.stop(); await app.holdToTalkEnded(); await judge(right, t) } })
+            }
+        }
+    }
+
+    private func judge(_ right: String, _ heard: String) async {
+        guard !heard.trimmingCharacters(in: .whitespaces).isEmpty, let r = try? await app.api.practiceCompare(expected: right, heard: heard) else { return }
+        free = r
+        try? await app.api.lessonCheck(ref.id, correct: r.score >= 0.8)
+        if r.score >= 0.8 { app.speaker.say(right, voice: app.tts) }
     }
 
     private func check(_ c: LessonCheck) -> some View {
@@ -78,6 +112,7 @@ struct LessonView: View {
                     guard picked == nil else { return }
                     picked = i
                     if i == c.answer { app.speaker.say(option, voice: app.tts) }
+                    Task { try? await app.api.lessonCheck(ref.id, correct: i == c.answer) }
                 } label: {
                     HStack {
                         Text(option).font(.system(.body, design: .serif)).foregroundStyle(LC.Color.textPrimary)

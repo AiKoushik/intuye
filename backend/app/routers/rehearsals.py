@@ -10,7 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agents import rehearse
 from app.agents.runtime import AgentContext
 from app.curation.text import english_share
+from app import skills
 from app.db import get_session
+from app.llm import prompts
 from app.errors import APIError
 from app.models import Rehearsal, RehearsalTurn, Scenario, User, UserSettings, Utterance, utcnow
 from app.languages import default_variety, get as language
@@ -42,7 +44,12 @@ async def _dialect(db: AsyncSession, user_id: str) -> str:
 
 
 async def _ctx(db: AsyncSession, user_id: str, title: str, difficulty: str) -> AgentContext:
-    return AgentContext(dialect=await _dialect(db, user_id), title=title, difficulty=difficulty)
+    twist = []  # perks that change how the partner plays (app/skills)
+    if await skills.mode(db, user_id, "curveball"):
+        twist.append(prompts.CURVEBALL)
+    if await skills.mode(db, user_id, "role_swap"):
+        twist.append(prompts.ROLE_SWAP)
+    return AgentContext(dialect=await _dialect(db, user_id), title=title, difficulty=difficulty, twist=" ".join(twist))
 
 
 @router.post("")
@@ -74,8 +81,9 @@ async def turn(rehearsal_id: str, body: TurnIn, request: Request, user: User = D
     db.add(Utterance(user_id=user.id, lang=scen.lang, text=body.text, source="rehearsal",
                      lang_mix=english_share(body.text, language(scen.lang)),
                      close_target=native or body.text))
+    xp = await skills.award(db, user.id, "rehearsal_turn")
     await db.commit()
-    return {"native": native, "coach": {"target": coach.reply_target, "en": coach.reply_en}, "done": done}
+    return {"native": native, "coach": {"target": coach.reply_target, "en": coach.reply_en}, "done": done, "xp": xp}
 
 
 @router.post("/{rehearsal_id}/end")
@@ -84,6 +92,9 @@ async def end(rehearsal_id: str, request: Request, user: User = Depends(current_
     turns = [{"role": t.role, "text": t.text} for t in (await db.execute(
         select(RehearsalTurn).where(RehearsalTurn.rehearsal_id == r.id).order_by(RehearsalTurn.at))).scalars()]
     out = await rehearse.summarise(request.app.state.agents, await _ctx(db, user.id, scen.title, r.difficulty), turns)
+    xp = None
+    if r.ended_at is None:
+        xp = await skills.award(db, user.id, "rehearsal_finished")
     r.ended_at, r.summary = utcnow(), out.went_well
     await db.commit()
-    return {"summary": out.went_well, "keep_phrases": [p.model_dump() for p in out.keep]}
+    return {"summary": out.went_well, "keep_phrases": [p.model_dump() for p in out.keep], "xp": xp}

@@ -28,7 +28,9 @@ concurrency:
 jobs:
   build:
     name: iPhone build
-    runs-on: macos-26
+    # The Intel macOS 26 pool: the Apple silicon pool often can't take free jobs ("not acquired" after
+    # 15 minutes), and a Simulator build and the kit tests don't need Apple silicon.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     defaults:
       run:

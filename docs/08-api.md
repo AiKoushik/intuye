@@ -47,6 +47,21 @@ Base path `/v1`. JSON in and out. Every endpoint except `/health`, `/v1/attest/c
 `close: "How's it going?"`. For an explicit question (`"when do I use usted?"`), `intent: "ask"`,
 `answer` is set (≤ 3 sentences) and `close`/`alignment` are empty.
 
+### Streaming — `POST /v1/coach/stream`
+
+Same request. The response is server-sent events so speech can start at the first sentence:
+
+| Event | Data |
+|---|---|
+| `intent` | `{"intent": "to_target"}` as soon as the router has decided |
+| `partial` | `{"field": "close" or "answer", "text": "…"}`, the whole field so far, sent as it grows |
+| `done` | The full response above, including `xp` |
+| `error` | `{"message"}`; the client keeps what you said so you can retry |
+
+Every response that earns XP (this one, reviews, rehearsal turns, lessons and more) carries
+`xp: {skill, gained, level, into, needed, level_up, character_level, character_up, capped}`. Skills,
+perks and their endpoints are in [17-skills.md](17-skills.md#api).
+
 ## Capture
 
 | Method | Path | Body → Response |
@@ -97,7 +112,11 @@ Base path `/v1`. JSON in and out. Every endpoint except `/health`, `/v1/attest/c
 | GET | `/v1/notifications/plan?days=7&tz=Area/City` | `{timezone, budget, notifications: [{id, kind, fire_at, local, title, body, why, scenario_id}], suppressed: [{id, kind, reason}]}`; kinds `scene_soon`, `scene_eve`, `review`, `reflection` |
 | GET | `/v1/lessons` | Lessons triggered by your sentences in the last 30 days: `{lessons: [{id, title, pattern, you_said}]}` |
 | GET | `/v1/lessons/{id}` | `{id, title, pattern, rule, examples: [{en, target}], check: {prompt, options[3], answer}}` (options shuffled) |
-| GET | `/v1/today` | `{next_scenario, words_ready, recent: [utterance]}` |
+| GET | `/v1/today` | `{next_scenario, words_ready, recent: [utterance], quiz}`; `quiz` is a check from an opened lesson with the Pop quiz perk, else null |
+| POST | `/v1/lessons/{id}/check` | `{correct}`; records a lesson check for Grammar XP |
+| GET | `/v1/skills` | Character, skills, perks, modes and usage (17-skills.md) |
+| POST / PATCH | `/v1/skills/perks/{id}` | Unlock a perk with a point / switch its mode `{enabled}` |
+| GET | `/v1/practice/pairs`, `/v1/practice/twisters` | Minimal pairs and tongue twisters from the language pack; `403 perk_needed` without the perk |
 
 ## Language-neutral field names
 

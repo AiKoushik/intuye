@@ -32,6 +32,13 @@ PACK = LanguagePack(
     base_lexicon=BASE,
     rescue_phrases=(("Can you repeat that, please?", "¿Puede repetirlo, por favor?"), ("Slower, please", "Más despacio, por favor"),
                     ("How do you say ...?", "¿Cómo se dice ...?")),
+    minimal_pairs=(("pero", "perro", "r and rr"), ("caro", "carro", "r and rr"), ("cero", "cerro", "r and rr"),
+                   ("pala", "para", "l and r"), ("beso", "peso", "b and p"), ("mesa", "misa", "e and i"),
+                   ("casa", "cosa", "a and o"), ("pollo", "polo", "ll and l")),
+    twisters=(("Tres tristes tigres tragaban trigo en un trigal.", "Three sad tigers swallowed wheat in a wheat field."),
+              ("Pablito clavó un clavito. ¿Qué clavito clavó Pablito?", "Little Pablo nailed a little nail. What little nail did little Pablo nail?"),
+              ("Erre con erre cigarro, erre con erre barril.", "R with R cigar, R with R barrel."),
+              ("El perro de San Roque no tiene rabo.", "Saint Roque's dog has no tail.")),
     prompt_examples={
         "to_native": '"como te va" -> "How\'s it going?"',
         "to_target": '"I like hearing this in my mind" -> "Me gusta escuchar esto en mi mente"',

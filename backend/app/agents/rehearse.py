@@ -27,7 +27,7 @@ class Turn(TypedDict, total=False):
 
 
 def partner_prompt(ctx: AgentContext) -> str:
-    return ctx.prompt(prompts.COACH, title=ctx.title, difficulty=ctx.difficulty)
+    return ctx.prompt(prompts.COACH, title=ctx.title, difficulty=ctx.difficulty, twist=ctx.twist)
 
 
 def summary_prompt(ctx: AgentContext) -> str:

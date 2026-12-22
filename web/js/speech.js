@@ -15,12 +15,13 @@ export class Recognizer {
   #emit() { for (const fn of this.listeners) fn(this); }
 
   /** Starts listening. In continuous mode it restarts itself until stop() (Chrome ends sessions after silence). */
-  start(lang, { continuous = false, onFinal } = {}) {
+  start(lang, { continuous = false, onFinal, single = false } = {}) {
     if (!SR) throw new Error("Speech needs Chrome or Edge. You can type instead.");
     if (this.running) return;
     this.final = "";
     this.text = "";
     this.keepAlive = continuous;
+    this.single = single;  // tap to talk: stop by itself when the speaker pauses
     this.running = true;
     this.ended = new Promise((resolve) => { this.resolveEnded = resolve; });
     this.#open(lang, onFinal);
@@ -31,7 +32,7 @@ export class Recognizer {
     const rec = new SR();
     rec.lang = lang;
     rec.interimResults = true;
-    rec.continuous = true;
+    rec.continuous = !this.single;
     rec.onresult = (e) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -74,7 +75,9 @@ export function speak(text, lang, slow = false) {
   u.lang = lang;
   const base = lang.split("-")[0];
   u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(base)) || null;
-  u.rate = slow ? 0.8 : 0.95;
+  let rate = 1;
+  try { rate = JSON.parse(localStorage.getItem("lc.voice") || "{}").rate || 1; } catch {}
+  u.rate = (slow ? 0.75 : 0.95) * rate;  // the speed picked on Say (js/voice.js)
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
 }

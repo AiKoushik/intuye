@@ -75,8 +75,17 @@ export class Screen {
       ...[this.content()].flat(Infinity),
       this.isSheet ? null : h("div", { class: "bottom-pad" }),
     ].filter(Boolean);
+    // Fields that survive a re-render (like the scene search) keep focus and the caret, so a refresh
+    // that lands while someone is typing doesn't drop the keyboard or swallow their next key.
+    const active = document.activeElement;
+    const keep = active && this.scrollEl.contains(active) && /^(INPUT|TEXTAREA)$/.test(active.tagName) ? active : null;
+    const sel = keep && typeof keep.selectionStart === "number" ? [keep.selectionStart, keep.selectionEnd] : null;
     this.scrollEl.replaceChildren(...nodes);
     this.scrollEl.scrollTop = top;
+    if (keep && keep.isConnected && document.activeElement !== keep) {
+      keep.focus({ preventScroll: true });
+      if (sel) try { keep.setSelectionRange(...sel); } catch { /* some input types have no selection */ }
+    }
   }
 
   scrollToBottom() {

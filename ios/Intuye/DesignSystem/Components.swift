@@ -7,12 +7,14 @@ struct LCCard: ViewModifier {
     var padding: CGFloat = Space.l
     var wash: Tint? = nil
     func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(wash?.wash ?? LC.Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                .strokeBorder(wash.map { $0.fg.opacity(0.14) } ?? LC.Color.hairline, lineWidth: 1))
+            .background(wash?.wash ?? LC.Color.surface, in: shape)
+            .overlay(shape.strokeBorder(wash.map { $0.fg.opacity(0.18) } ?? LC.Color.hairline, lineWidth: 2))
+            .background(shape.fill(wash.map { $0.fg.opacity(0.22) } ?? LC.Color.hairline).offset(y: 3))  // the ledge under a card
+            .padding(.bottom, 3)
     }
 }
 
@@ -31,32 +33,60 @@ extension View {
 
 // MARK: Buttons
 
-struct PrimaryButtonStyle: ButtonStyle {
+/// A chunky button: a darker edge sits under it and disappears when it's pressed, so it feels like a key.
+struct ChunkyButtonStyle: ButtonStyle {
+    var fill: Color
+    var edge: Color
+    var text: Color
+    var depth: CGFloat = 4
+    func makeBody(configuration: Configuration) -> some View { ChunkyBody(configuration: configuration, style: self) }
+}
+
+/// A view (not the style) reads the environment, so disabled buttons dim even when one style wraps another.
+private struct ChunkyBody: View {
+    let configuration: ButtonStyleConfiguration
+    let style: ChunkyButtonStyle
     @Environment(\.isEnabled) private var isEnabled
-    func makeBody(configuration: Configuration) -> some View {
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+        let down = configuration.isPressed ? style.depth : 0
         configuration.label
-            .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(LC.Color.onAccent)
-            .background(LC.Color.accentFill.opacity(isEnabled ? 1 : 0.4),
-                        in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .font(.headline.weight(.heavy))
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(style.text)
+            .background(style.fill, in: shape)
+            .offset(y: down)
+            .background(shape.fill(style.edge).offset(y: style.depth))
+            .padding(.bottom, style.depth)
+            .opacity(isEnabled ? 1 : 0.45)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, pressed in pressed }
+    }
+}
+
+struct PrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ChunkyButtonStyle(fill: LC.Color.accentFill, edge: LC.Color.accentDeep, text: LC.Color.onAccent).makeBody(configuration: configuration)
     }
 }
 
 struct SubtleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(LC.Color.accent)
-            .background(LC.Color.accentSubtle, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-            .opacity(configuration.isPressed ? 0.8 : 1)
+        ChunkyButtonStyle(fill: LC.Color.accentSubtle, edge: LC.Color.accent.opacity(0.28), text: LC.Color.accent).makeBody(configuration: configuration)
+    }
+}
+
+/// A button in a skill's colour (onVivid text on its vivid fill).
+struct SkillButtonStyle: ButtonStyle {
+    let tint: Tint
+    func makeBody(configuration: Configuration) -> some View {
+        ChunkyButtonStyle(fill: tint.vivid, edge: tint.deep, text: LC.Color.onVivid).makeBody(configuration: configuration)
     }
 }
 
 extension ButtonStyle where Self == PrimaryButtonStyle { static var lcPrimary: PrimaryButtonStyle { .init() } }
 extension ButtonStyle where Self == SubtleButtonStyle { static var lcSubtle: SubtleButtonStyle { .init() } }
+extension ButtonStyle where Self == SkillButtonStyle { static func lcSkill(_ tint: Tint) -> SkillButtonStyle { .init(tint: tint) } }
 
 // MARK: Flow layout (wraps interlinear groups and chips)
 

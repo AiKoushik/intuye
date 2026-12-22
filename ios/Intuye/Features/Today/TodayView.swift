@@ -6,14 +6,19 @@ struct TodayView: View {
     @State private var today: TodayDTO?
     @State private var error: String?
     @State private var showReview = false
+    @State private var showSpeed = false
     @State private var showSettings = false
     @State private var reflection: Reflection?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.m) {
-                Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                    .font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
+                HStack {
+                    Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                        .font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
+                    Spacer()
+                    XPBadge()
+                }
                 Text(greeting).font(.lcDisplay).padding(.bottom, Space.s)
 
                 if let error { ErrorBanner(message: error) { Task { await load() } } }
@@ -31,6 +36,7 @@ struct TodayView: View {
                     }
                 }
                 if let reflection { ReflectionCard(reflection: reflection) }
+                if let quiz = today?.quiz { PopQuizCard(quiz: quiz) }
                 words
                 if let recent = today?.recent, !recent.isEmpty {
                     HStack {
@@ -62,6 +68,7 @@ struct TodayView: View {
         .refreshable { await load() }
         .task(id: app.refreshToken) { await load() }
         .fullScreenCover(isPresented: $showReview, onDismiss: { Task { await load() } }) { ReviewSessionView() }
+        .fullScreenCover(isPresented: $showSpeed, onDismiss: { Task { await load() } }) { ReviewSessionView(speed: true) }
         .sheet(isPresented: $showSettings) { SettingsView() }
     }
 
@@ -92,7 +99,7 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: Space.m) {
             let count = today?.wordsReady.count ?? 0
             HStack(spacing: Space.m) {
-                TintTile(tint: .sea, symbol: "rectangle.stack", size: 36)
+                TintTile(tint: .sand, symbol: "rectangle.stack", size: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(count > 0 ? "\(count) words ready" : "Your words").font(.lcHeadline)
                     Text(count > 0 ? "From what you said and what's coming up" : "Get 5–10 words picked from your week")
@@ -104,9 +111,14 @@ struct TodayView: View {
                     ForEach(items, id: \.target) { WordChip(text: $0.target, tint: Tint.reason($0.origin)) }
                 }
             }
-            Button(count > 0 ? "Start review" : "Get today's words") { showReview = true }.buttonStyle(.lcSubtle)
+            HStack(spacing: Space.s) {
+                Button(count > 0 ? "Start review" : "Get today's words") { showReview = true }.buttonStyle(.lcSkill(.sand))
+                if app.skills.mode("speed_round") && count > 0 {
+                    Button { showSpeed = true } label: { Label("Speed round", systemImage: "timer") }.buttonStyle(.lcSubtle)
+                }
+            }
         }
-        .lcCard(wash: .sea)
+        .lcCard(wash: .sand)
     }
 
     private func load() async {
@@ -132,5 +144,42 @@ private extension Text {
         self.font(.headline).frame(maxWidth: .infinity, minHeight: 50)
             .foregroundStyle(LC.Color.onAccent)
             .background(LC.Color.accentFill, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+    }
+}
+
+
+/// Pop quiz perk: one check a day from a lesson you've opened.
+struct PopQuizCard: View {
+    @Environment(AppModel.self) private var app
+    let quiz: PopQuiz
+    @State private var picked: Int?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(spacing: Space.m) {
+                Image(systemName: "questionmark.circle").foregroundStyle(Tint.sage.fg).frame(width: 32, height: 32)
+                    .background(Tint.sage.bg, in: RoundedRectangle(cornerRadius: 9))
+                VStack(alignment: .leading) { Text("Pop quiz").font(.headline); Text(quiz.pattern).font(.lcTargetBody).foregroundStyle(LC.Color.textSecondary) }
+            }
+            Text("Which is right?").font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
+            Text(quiz.check.prompt).font(.lcHeadline)
+            ForEach(Array(quiz.check.options.enumerated()), id: \.offset) { i, o in
+                Button {
+                    guard picked == nil else { return }
+                    picked = i
+                    if i == quiz.check.answer { app.speaker.say(o, voice: app.tts) }
+                    Task { try? await app.api.lessonCheck(quiz.lessonId, correct: i == quiz.check.answer) }
+                } label: {
+                    HStack { Text(o).font(.lcTarget); Spacer(); if picked != nil && i == quiz.check.answer { Image(systemName: "checkmark") } }
+                        .padding(.horizontal, Space.l).padding(.vertical, 11)
+                        .background(picked == nil ? LC.Color.surface : i == quiz.check.answer ? Tint.sage.wash : i == picked ? Tint.rose.wash : LC.Color.surface,
+                                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(LC.Color.hairline, lineWidth: 2))
+                }
+                .buttonStyle(.plain)
+                .disabled(picked != nil)
+            }
+        }
+        .lcCard(wash: .sage)
     }
 }

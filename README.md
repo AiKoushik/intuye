@@ -20,15 +20,16 @@ Spanish is the first language. Everything specific to a language lives in a lang
 
 ## What it does
 
-Five things are at the heart of Intuye.
+Six things are at the heart of Intuye.
 
 | | |
 |---|---|
-| **Say it your way** | Type or speak English, the target language, or a mix of both. You get one short line back, aligned word by word, with new words marked. Questions about the language get an answer of three sentences at most. |
+| **Say it your way** | Tap the mic and speak English, the target language, or a mix of both (or type it). You get one short line back, aligned word by word, with new words marked, and it's spoken back to you as it arrives. Hands-free keeps the conversation going, you can cut in while it speaks, and you choose how fast it talks. Questions about the language get an answer of three sentences at most. |
 | **Scenes** | Tell it what's coming up (the dentist on Thursday, a parent teacher meeting) or let it find events in your calendar. It prepares the phrases you'll want to say, the ones you'll hear, and rescue phrases for when you get stuck. |
 | **Rehearse** | Role play the scene with a partner who answers in the target language. Answer in English when you're stuck and get it back in the target language. |
 | **Words that matter to you** | Every day, 5 to 10 words picked from what you said and what's coming up, each with the reason it was picked, scheduled with FSRS. |
 | **Progress** | A calm weekly reflection, how much English is left in your target language week by week, confidence by scene, and a rough level you can adopt. No streaks. |
+| **Skills and perks** | Five skills (Say, Scenes, Words, Sounds, Grammar) level up as you use them. Every level gives a perk point to spend in a skill tree on a new way to practise, like Try it first, Curveball, Speed round or Minimal pairs. Nothing basic is locked and nothing is ever lost. See [`docs/17-skills.md`](docs/17-skills.md). |
 
 And around them
 
@@ -132,7 +133,7 @@ cd ios && xcodegen generate && open Intuye.xcodeproj
 | [`web/`](web/) | The web test build |
 | [`ios/`](ios/) | XcodeGen project, `IntuyeKit` package and the SwiftUI app |
 | [`design/`](design/) | Colour source, token generator and the clickable prototype |
-| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, demand check, TestFlight, connector |
+| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, demand check, TestFlight, connector, skills and perks |
 | [`scripts/`](scripts/) | Run scripts for Windows, macOS and Linux, the end to end test runner and the GitHub setup script |
 | [`integrations/`](integrations/) | The plugin for Claude and ChatGPT, with the connector's address and its skill |
 | [`.github/`](.github/) | CI, Dependabot, branch rulesets, code owners, and pull request and issue templates |

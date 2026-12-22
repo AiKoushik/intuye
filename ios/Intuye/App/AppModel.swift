@@ -28,6 +28,7 @@ final class AppModel {
     var notifications = NotificationScheduler()
     let reviewQueue: ReviewQueue
     let analytics: Analytics
+    let skills = SkillStore()
 
     /// The server's languages (cached for offline). Screens read the learner's language and variety from here.
     var languages: LanguageCatalog? = LanguageCatalog.cached()
@@ -77,10 +78,12 @@ final class AppModel {
 
     func boot() async {
         await api.onSignedOut { Task { @MainActor in self.signedOut() } }
+        await api.onXP { award in Task { @MainActor in self.skills.received(award, api: self.api) } }
         await loadLanguages()
         guard await api.isSignedIn else { phase = .onboarding; return }
         phase = .signedIn
         await loadMe()
+        await skills.load(api)
         await neverRecord.start()
         capture.startTicker()
         await syncOffline()
@@ -93,6 +96,7 @@ final class AppModel {
     }
 
     func didSignIn() async {
+        await skills.load(api)
         analytics.track("onboarding_done")
         phase = .signedIn
         await loadMe()
@@ -122,6 +126,27 @@ final class AppModel {
         capture.isPausedForHoldToTalk = false
         await capture.reconcile()
     }
+
+    /// Tap to talk: listens until the speaker pauses for a moment, then gives back the sentence.
+    func listenOnce(target: Bool) async throws -> String {
+        await holdToTalkBegan()
+        defer { Task { await self.holdToTalkEnded() } }
+        if transcriber.isRunning { _ = await transcriber.stop() }
+        try await transcriber.start(locale: sttLocale(target: target))
+        let clock = ContinuousClock(), start = clock.now
+        var last = "", changed = clock.now
+        listening = true
+        defer { listening = false }
+        while transcriber.isRunning && listening && clock.now - start < .seconds(20) {
+            try? await Task.sleep(for: .milliseconds(150))
+            if transcriber.text != last { last = transcriber.text; changed = clock.now }
+            if !last.isEmpty && clock.now - changed > .milliseconds(1300) { break }  // a pause: they're done
+        }
+        return await transcriber.stop().trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Ends a tap-to-talk early (tapping the mic again).
+    var listening = false
 }
 
 enum AppTab: Hashable { case today, say, scenes, progress }

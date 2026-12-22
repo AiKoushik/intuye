@@ -37,6 +37,7 @@ class AgentContext:
     level: int = 0
     title: str = ""
     difficulty: str = "gentle"
+    twist: str = ""  # extra rehearsal instructions from perks (Curveball, Role swap)
     direction: str = "to_target"  # or "to_native"
     library_search: LibrarySearch | None = None
 

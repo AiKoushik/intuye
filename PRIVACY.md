@@ -25,6 +25,7 @@ Intuye is free software. If someone runs their own copy of the Intuye server, th
 | Words you're learning, your reviews and their schedule | To bring words back at the right time | Until you delete your account |
 | Scenes you create, with their title, the details you add, their dates, and how ready you said you felt | To prepare phrases for what's coming up | Until you delete the scene or your account |
 | Rehearsals and pronunciation practice, as text | To give feedback and show your progress | Until you delete your account |
+| Your skill progress: the XP each action earned (the kind of action, the skill, the amount and when, plus a lesson or scene id where it applies, never what you said) and the perks you unlocked | To show your levels and skill tree and turn on the practice modes you chose | Until you delete your account |
 | Calendar events, only when you choose to import them, as the title and start time of events in the next 14 days | To prepare scenes for them | Until you delete those scenes or your account |
 | Security keys for App Attest and your sign-in sessions | To make sure only the genuine app can reach the service | Until they expire or you delete your account |
 | Anonymous usage events (see below) | To learn which features help and fix what doesn't | 12 months |

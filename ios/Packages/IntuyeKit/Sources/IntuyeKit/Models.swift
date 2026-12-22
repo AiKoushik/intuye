@@ -57,6 +57,8 @@ public struct CoachResult: Codable, Hashable, Sendable, Identifiable {
     public let alignment: [AlignedPair]
     public let answer: String?
     public let utteranceId: String?
+    public let lessons: [LessonLink]?     // grammar patterns in what you said (Pattern spotter perk)
+    public let targetShare: Double?       // how much was already the language you're learning (Less English perk)
     public var id: String { utteranceId ?? (source + close + (answer ?? "")) }
 }
 
@@ -157,7 +159,7 @@ public struct NotificationPlan: Codable, Sendable {
 }
 
 public struct PronunciationRequest: Codable, Sendable { public let lexemeId: String; public let expected: String; public let heard: String }
-public struct PronunciationResult: Codable, Sendable { public let score: Double; public let ok: Bool }
+public struct PronunciationResult: Codable, Sendable { public let score: Double; public let ok: Bool; public let threshold: Double? }
 
 // MARK: Scenarios & rehearsal
 
@@ -319,6 +321,7 @@ public struct TodayDTO: Codable, Sendable {
     public let suggestedScenarios: Int
     public let wordsReady: WordsReady
     public let recent: [RecentSentence]
+    public let quiz: PopQuiz?
 }
 
 // MARK: Dates
