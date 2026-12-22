@@ -18,6 +18,15 @@ EVENTS: dict[str, frozenset[str] | None] = {
     "siri_used": frozenset({"how_do_i_say", "what_does_it_mean", "talk_now", "capture", "review"}),
 }
 
+MCP_PLATFORM = "mcp"  # `platform` of connector events
+
+# Recorded by the server itself for the connector (platform "mcp", no install id): which tool ran, and clicks on
+# the card's link to Intuye. Never accepted from POST /v1/events.
+CONNECTOR_EVENTS: dict[str, frozenset[str] | None] = {
+    "connector_used": frozenset({"list_languages", "show_translation", "grammar_lesson", "find_scenes", "get_scene", "show_scene"}),
+    "connector_link": None,
+}
+
 # The funnel the summary reports, in order.
 FUNNEL = ("onboarding_done", "say_used", "scene_created", "rehearsal_finished")
 

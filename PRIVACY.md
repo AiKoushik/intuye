@@ -1,8 +1,8 @@
 # Intuye Privacy Policy
 
-Effective 28 November 2026
+Effective 22 December 2026
 
-Intuye helps you say things in a new language, close to your own words. This policy explains what Intuye keeps, why, for how long, and what you can do about it. It covers the Intuye iPhone app and the Intuye service it talks to.
+Intuye helps you say things in a new language, close to your own words. This policy explains what Intuye keeps, why, for how long, and what you can do about it. It covers the Intuye iPhone app, the Intuye service it talks to, and the Intuye connector for AI assistants such as Claude and ChatGPT.
 
 Intuye is free software. If someone runs their own copy of the Intuye server, their own privacy policy applies to it, not this one.
 
@@ -48,6 +48,16 @@ To translate your sentences, answer your questions about the language and prepar
 The app sends anonymous events such as "a scene was created" or "a review was finished", so we can see which features help. Each event has a name, sometimes one word of detail from a fixed list (for example which direction a translation went), the hour it happened, the app version, the platform and the language you're learning. Events are grouped by a random number the app makes when it's installed. It isn't your account, and the server doesn't record which account sent an event.
 
 Events never contain what you say or type, scene details, audio or location. The server ignores any event that isn't on its fixed list. You can turn analytics off in Settings under Your data, Share anonymous usage.
+
+## The connector for AI assistants
+
+You can add Intuye to an AI assistant such as Claude or ChatGPT. There's no sign-in and no account.
+
+* Your assistant writes the translations and phrases with its own AI model. Your conversation stays with the assistant, under its own privacy policy.
+* When your assistant uses an Intuye tool, it sends us only the text that tool needs, such as your sentence and its translation, or a few words describing a situation. We use it to build the card you see and to search the scene library, and we don't keep it.
+* We count how often each tool is used, with the language, and how often the card's link to Intuye is opened. These counts contain nothing you wrote and no identifier.
+* Requests are limited per network address to stop abuse. Addresses aren't stored.
+* Nothing from the connector is added to the shared scene library.
 
 ## Notifications
 

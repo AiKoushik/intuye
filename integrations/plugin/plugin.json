@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "intuye",
+  "version": "1.0.0",
+  "description": "Say things in the language you're learning, close to your own words. Word by word translation cards, hand-written grammar lessons and phrases for real situations from a shared scene library.",
+  "author": { "name": "Ahsan Iqbal", "url": "https://github.com/AiKoushik" },
+  "homepage": "https://github.com/AiKoushik/intuye",
+  "repository": "https://github.com/AiKoushik/intuye",
+  "license": "AGPL-3.0-or-later",
+  "keywords": ["language learning", "spanish", "translation", "grammar", "phrases"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Intuye",
+        "shortDescription": "Say it in your new language, close to your own words",
+        "longDescription": "Write or say something in English, or in a mix of English and the language you're learning, and see it come back close to your own words on a word by word card with new words marked. Open a 60 second grammar lesson for the pattern you used, and get ready for real situations with phrases from a shared scene library.",
+        "developerName": "Ahsan Iqbal",
+        "category": "Education",
+        "capabilities": ["Read"],
+        "websiteURL": "https://github.com/AiKoushik/intuye",
+        "privacyPolicyURL": "https://github.com/AiKoushik/intuye/blob/develop/PRIVACY.md",
+        "defaultPrompt": [
+          "How do I say \"I want you to come early\" in Spanish?",
+          "I have a dentist appointment on Thursday. Help me get ready in Spanish."
+        ],
+        "brandColor": "#3A55B1",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

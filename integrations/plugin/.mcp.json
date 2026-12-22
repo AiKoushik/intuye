@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "intuye": {
+      "type": "http",
+      "url": "https://connector.intuye.example/mcp"
+    }
+  }
+}

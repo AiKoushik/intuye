@@ -32,6 +32,13 @@ Events (source of truth is `backend/app/analytics/__init__.py`)
 | `capture_on` | `windows`, `always` | Capture is turned on |
 | `siri_used` | `how_do_i_say`, `what_does_it_mean`, `talk_now`, `capture`, `review` | An App Intent runs |
 
+The server also records two events for the connector ([16-connector.md](16-connector.md)), with platform `mcp` and no install id. They're never accepted from the apps, and the summary reports them apart from installs.
+
+| Event | Detail | Sent when |
+|---|---|---|
+| `connector_used` | the tool's name | A connector tool runs |
+| `connector_link` | | Someone opens the card's link to Intuye through `/go/app` |
+
 Events older than `ANALYTICS_RETENTION_DAYS` (365) are deleted. Learners turn analytics off in Settings
 (Your data, Share anonymous usage). Pending events are then discarded.
 

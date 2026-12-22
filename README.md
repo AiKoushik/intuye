@@ -41,6 +41,10 @@ And around them
 | **Reminders** | At most a few a day, never in quiet hours or within an hour of each other, and each one says why it's there. |
 | **Siri and Shortcuts** | Ask "How do I say something in Intuye" and hear the answer without opening the app. |
 
+## In Claude and ChatGPT
+
+A smaller Intuye works inside Claude, ChatGPT and other assistants that support MCP. It shows translations on Intuye's word by word card, opens grammar lessons and prepares scenes from the shared library. The assistant does the writing with its own model, so the connector costs nothing to run per use. Rehearsal, daily words, pronunciation and progress stay in the app. How to add it, and the plugin that comes with it, are in [`docs/16-connector.md`](docs/16-connector.md).
+
 ## How it's built
 
 | Part | Stack |
@@ -48,6 +52,7 @@ And around them
 | iPhone app | SwiftUI for iOS 26, an `IntuyeKit` Swift package (models, API client, offline queues), App Intents. Speech is recognised on the device. |
 | Backend | Python 3.11+, FastAPI, SQLAlchemy (SQLite for development, Postgres for real use). Every model call runs through a [LangChain Deep Agents](https://github.com/langchain-ai/deepagents) agent on LangGraph. |
 | Web test build | A browser copy of the iPhone screens, served by the backend in development, for trying everything without a Mac. |
+| Connector | A read-only MCP server in the backend with one MCP App card, and a plugin package for Claude and ChatGPT. |
 | Design | An OKLCH colour system generated into Swift, CSS and an asset catalog, with every text and background pair checked for contrast. |
 
 The agents are a translator, an explainer, an ingest analyst for captured sentences, a scene builder that searches the shared library and delegates to a phrase writer, a rehearsal partner and a summariser. They work with any model that supports tool calling, local or hosted. Security covers Sign in with Apple, rotating sessions, App Attest on every call, rate limits, and prompts that treat learner text as data. The details are in [`docs/`](docs/).
@@ -59,6 +64,7 @@ The agents are a translator, an explainer, an ingest analyst for captured senten
 | Backend | Built. The tests pass (`pytest`) and run in CI on every pull request. |
 | Web test build | Complete for testing. An end to end browser test (`scripts/e2e.sh`) covers every screen and runs in CI. |
 | iPhone app | All screens written. Builds in CI on a Mac runner for every pull request that touches `ios/`. Not yet run on a device. |
+| Connector | Built and tested, and checked with the official MCP client. Not hosted yet, so not yet in Claude's or ChatGPT's directory. |
 
 The feature by feature status is in [`docs/02-feature-list.md`](docs/02-feature-list.md).
 
@@ -126,8 +132,9 @@ cd ios && xcodegen generate && open Intuye.xcodeproj
 | [`web/`](web/) | The web test build |
 | [`ios/`](ios/) | XcodeGen project, `IntuyeKit` package and the SwiftUI app |
 | [`design/`](design/) | Colour source, token generator and the clickable prototype |
-| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, demand check, TestFlight |
+| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, demand check, TestFlight, connector |
 | [`scripts/`](scripts/) | Run scripts for Windows, macOS and Linux, the end to end test runner and the GitHub setup script |
+| [`integrations/`](integrations/) | The plugin for Claude and ChatGPT, with the connector's address and its skill |
 | [`.github/`](.github/) | CI, Dependabot, branch rulesets, code owners, and pull request and issue templates |
 
 Design tokens are rebuilt with `python design/tokens/generate.py --check`, which fails if any colour pair misses its contrast target.
