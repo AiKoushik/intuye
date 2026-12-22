@@ -285,7 +285,7 @@ class AnalyticsEvent(Base):
     install_id: Mapped[str] = mapped_column(String(36), index=True)
     name: Mapped[str] = mapped_column(String(40), index=True)
     detail: Mapped[str | None] = mapped_column(String(40))
-    platform: Mapped[str] = mapped_column(String(8))  # ios | web
+    platform: Mapped[str] = mapped_column(String(8))  # ios | web | mcp (the connector)
     app_version: Mapped[str | None] = mapped_column(String(16))
     lang: Mapped[str | None] = mapped_column(String(8))  # target language code
     at: Mapped[datetime] = mapped_column(TZDateTime(), index=True)  # truncated to the hour

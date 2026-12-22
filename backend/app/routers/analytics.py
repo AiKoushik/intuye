@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.analytics import FUNNEL
+from app.analytics import FUNNEL, MCP_PLATFORM
 from app.db import get_session
 from app.errors import APIError
 from app.models import AnalyticsEvent, utcnow
@@ -25,7 +25,13 @@ async def summary(request: Request, days: int = Query(default=14, ge=1, le=90),
         raise APIError(404, "not_found", "Not found.")
     now = utcnow()
     since = (now - timedelta(days=days)).replace(hour=0, minute=0, second=0, microsecond=0)
-    rows = list((await db.execute(select(AnalyticsEvent).where(AnalyticsEvent.at >= since - timedelta(days=7)))).scalars())
+    everything = list((await db.execute(select(AnalyticsEvent).where(AnalyticsEvent.at >= since - timedelta(days=7)))).scalars())
+    rows = [r for r in everything if r.platform != MCP_PLATFORM]  # connector events have no install, so they're counted apart
+    connector: dict[str, dict] = {}
+    for r in everything:
+        if r.platform == MCP_PLATFORM and r.at >= since:
+            day = connector.setdefault(r.at.date().isoformat(), defaultdict(int))
+            day["link_clicks" if r.name == "connector_link" else (r.detail or r.name)] += 1
 
     first_seen: dict[str, object] = {}
     active: dict[str, set] = defaultdict(set)  # install -> days active
@@ -54,4 +60,4 @@ async def summary(request: Request, days: int = Query(default=14, ge=1, le=90),
     in_window = [r for r in rows if r.at >= since]
     funnel = {step: len({r.install_id for r in in_window if r.name == step}) for step in FUNNEL}
     return {"since": since.date().isoformat(), "days": days_out, "retention": {"d1": retention(1), "d7": retention(7)},
-            "funnel": funnel}
+            "funnel": funnel, "connector": [{"day": d, **dict(v)} for d, v in sorted(connector.items())]}

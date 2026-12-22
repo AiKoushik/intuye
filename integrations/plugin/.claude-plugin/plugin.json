@@ -1,0 +1,11 @@
+{
+  "name": "intuye",
+  "displayName": "Intuye",
+  "version": "1.0.0",
+  "description": "Say things in the language you're learning, close to your own words. Word by word translation cards, hand-written grammar lessons and phrases for real situations from a shared scene library.",
+  "author": { "name": "Ahsan Iqbal", "url": "https://github.com/AiKoushik" },
+  "homepage": "https://github.com/AiKoushik/intuye",
+  "repository": "https://github.com/AiKoushik/intuye",
+  "license": "AGPL-3.0-or-later",
+  "keywords": ["language learning", "spanish", "translation", "grammar", "phrases"]
+}

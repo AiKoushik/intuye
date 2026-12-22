@@ -38,10 +38,22 @@ class Settings(BaseSettings):
     source_url: str = "https://github.com/AiKoushik/intuye"
     # Where /privacy sends people. Points at the policy in the repository until the website exists.
     privacy_url: str = "https://github.com/AiKoushik/intuye/blob/develop/PRIVACY.md"
+    # Where people can read about the app (the website once it exists). The connector's card links here.
+    app_info_url: str = "https://github.com/AiKoushik/intuye#readme"
+    # This server's public address, e.g. https://api.intuye.app. Lets the card's link be counted through /go/app.
+    public_url: str = ""
 
     # First-party anonymous analytics. Events older than this are deleted. The summary endpoint is off without a token.
     analytics_retention_days: int = 365
     analytics_token: str = ""
+    analytics_connector: bool = True  # count connector tool calls and link clicks (no content, no ids)
+
+    # Connector: the read-only MCP server at /mcp for Claude, ChatGPT and other hosts. It makes no model calls.
+    mcp_enabled: bool = True
+    mcp_rate_limit_per_minute: int = 600  # per address; assistants call from their own servers, so many people share one
+    mcp_allowed_hosts: str = ""  # comma-separated Host values to accept, e.g. api.intuye.app; empty accepts any
+    mcp_ui_domain: str = ""      # optional sandbox domain for the card, in the host's own format (docs/16-connector.md)
+    openai_apps_challenge: str = ""  # token OpenAI asks for at /.well-known/openai-apps-challenge when you submit
 
     llm_provider: Literal["fake", "openai_compatible", "anthropic"] = "fake"
     llm_base_url: str = "http://localhost:8000/v1"
