@@ -102,6 +102,7 @@ struct ReviewSessionView: View {
             guard speed, !model.cards.isEmpty else { return }
             while secondsLeft > 0 && !model.finished {
                 try? await Task.sleep(for: .seconds(1))
+                if Task.isCancelled { return }
                 secondsLeft -= 1
             }
             model.index = model.cards.count  // time's up
