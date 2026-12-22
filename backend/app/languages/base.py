@@ -70,6 +70,10 @@ class LanguagePack:
     base_lexicon: tuple[tuple[str, str], ...]  # (target, en), most useful first
     rescue_phrases: tuple[tuple[str, str], ...]  # (en, target): asking to repeat, slow down, how to say a word
 
+    # Sound practice unlocked by perks (app/skills): word pairs that differ by one sound, and tongue twisters.
+    minimal_pairs: tuple[tuple[str, str, str], ...] = ()  # (word, word, what differs)
+    twisters: tuple[tuple[str, str], ...] = ()            # (target, en)
+
     # Short worked examples that prompts show the model, in this language.
     prompt_examples: dict[str, str] = field(default_factory=dict)
 

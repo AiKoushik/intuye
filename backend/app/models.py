@@ -4,7 +4,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, TypeDecorator, UniqueConstraint
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, TypeDecorator, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -273,6 +273,32 @@ class PronunciationAttempt(Base):
     expected: Mapped[str] = mapped_column(String(300))
     heard: Mapped[str] = mapped_column(String(300))
     score: Mapped[float] = mapped_column(Float)
+    at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+
+
+class XpEvent(Base):
+    """XP earned for one action. Skill levels, the character level, daily caps and usage counts all come from here
+    (app/skills). Kept until the account is deleted."""
+
+    __tablename__ = "xp_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = UserFK()
+    action: Mapped[str] = mapped_column(String(32), index=True)
+    skill: Mapped[str] = mapped_column(String(16), index=True)
+    xp: Mapped[int] = mapped_column(Integer)
+    detail: Mapped[str | None] = mapped_column(String(64))  # e.g. the lesson id, never anything the learner wrote
+    at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow, index=True)
+
+
+class PerkUnlock(Base):
+    """A perk the learner unlocked in a skill tree, and whether its practice mode is on."""
+
+    __tablename__ = "perk_unlocks"
+    __table_args__ = (UniqueConstraint("user_id", "perk_id"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = UserFK()
+    perk_id: Mapped[str] = mapped_column(String(32))
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
 
 

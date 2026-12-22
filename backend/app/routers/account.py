@@ -6,6 +6,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, select, update
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models as m
@@ -76,15 +77,15 @@ async def patch_settings(body: SettingsPatch, request: Request, user: m.User = D
 
 # Tables exported / deleted, each with how to scope it to the user.
 _USER_TABLES = [m.UserSettings, m.Utterance, m.Lexeme, m.LexemeEvent, m.Card, m.Review, m.Batch, m.Scenario,
-                m.Readiness, m.Rehearsal, m.PronunciationAttempt, m.AttestKey, m.RefreshToken]
+                m.Readiness, m.Rehearsal, m.PronunciationAttempt, m.XpEvent, m.PerkUnlock, m.AttestKey, m.RefreshToken]
 _SKIP_EXPORT = {"refresh_tokens", "attest_keys"}
 
 
 def _row(obj) -> dict:
     out = {}
-    for col in obj.__table__.columns:
-        v = getattr(obj, col.key)
-        out[col.key] = v.isoformat() if isinstance(v, datetime) else v
+    for attr in sa_inspect(obj).mapper.column_attrs:  # attribute names, which can differ from column names (close_es)
+        v = getattr(obj, attr.key)
+        out[attr.key] = v.isoformat() if isinstance(v, datetime) else v
     return out
 
 
@@ -126,7 +127,7 @@ async def delete_account(user: m.User = Depends(current_user), db: AsyncSession 
     await db.execute(update(m.SceneTemplate).where(m.SceneTemplate.creator_user_id == user.id)
                      .values(creator_user_id=None, credit_name=None))
     await db.execute(delete(m.LibraryReport).where(m.LibraryReport.user_id == user.id))
-    for t in [m.Readiness, m.Review, m.Card, m.LexemeEvent, m.PronunciationAttempt, m.Rehearsal, m.Batch,
+    for t in [m.XpEvent, m.PerkUnlock, m.Readiness, m.Review, m.Card, m.LexemeEvent, m.PronunciationAttempt, m.Rehearsal, m.Batch,
               m.Scenario, m.Lexeme, m.Utterance, m.UserSettings, m.RefreshToken, m.AttestKey]:
         await db.execute(delete(t).where(t.user_id == user.id))
     await db.execute(delete(m.User).where(m.User.id == user.id))

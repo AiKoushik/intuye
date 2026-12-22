@@ -88,7 +88,7 @@ def reason_text(kind: str, c: Candidate, now: datetime) -> str:
 
 
 def select(cands: list[Candidate], now: datetime, level: int, topic_share: dict[str, float], size: int = 7) -> list[Pick]:
-    size = max(5, min(size, 10))
+    size = max(5, min(size, 15))  # 10 is the usual top; up to 15 with the Bigger batch perk (routers/words.py)
     scored = []
     for c in cands:
         s, kind, why = score(c, now, level, topic_share)

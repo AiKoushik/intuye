@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.curation.lessons import lesson_id_for
 from app.curation import fsrs
+from app import skills
 from app.db import get_session
 from app.errors import APIError
 from app.models import Batch, BatchItem, Card, Lexeme, LexemeEvent, Review, User, utcnow
@@ -20,7 +21,7 @@ router = APIRouter(prefix="/v1", tags=["words"])
 
 
 class BatchIn(BaseModel):
-    size: int = Field(default=7, ge=5, le=10)
+    size: int = Field(default=7, ge=5, le=15)  # above 10 needs the Bigger batch perk
 
 
 class ReviewIn(BaseModel):
@@ -34,9 +35,12 @@ OFFLINE_WINDOW = timedelta(days=14)
 
 @router.post("/batches/next")
 async def next_batch(body: BatchIn, user: User = Depends(current_user), db: AsyncSession = Depends(get_session)) -> dict:
-    batch, picks = await build_batch(db, user.id, body.size)
+    size = body.size if body.size <= 10 or await skills.mode(db, user.id, "bigger_batch") else 10
+    batch, picks = await build_batch(db, user.id, size)
     pack, _ = await learner_language(db, user.id)
-    return {"batch_id": batch.id, "items": [
+    xp = await skills.award(db, user.id, "batch") if picks else None
+    await db.commit()
+    return {"batch_id": batch.id, "xp": xp, "items": [
         {"lexeme_id": lx.id, "target": lx.target, "en": lx.en, "reason": p.reason, "reason_kind": p.reason_kind, "lesson_id": lesson_id_for(lx.target, pack),
          "context": lx.context} for p, lx in picks]}
 
@@ -80,8 +84,9 @@ async def review(body: ReviewIn, user: User = Depends(current_user), db: AsyncSe
     if body.rating == fsrs.AGAIN:
         db.add(LexemeEvent(user_id=user.id, lexeme_id=card.lexeme_id, kind="forgot", at=now))
     await _maybe_complete_batches(db, user.id)
+    xp = await skills.award(db, user.id, "review")
     await db.commit()
-    return {"due_at": nc.due_at.isoformat() if nc.due_at else None, "scheduled_days": result.scheduled_days, "state": nc.state}
+    return {"due_at": nc.due_at.isoformat() if nc.due_at else None, "scheduled_days": result.scheduled_days, "state": nc.state, "xp": xp}
 
 
 async def _maybe_complete_batches(db: AsyncSession, user_id: str) -> None:
