@@ -24,6 +24,7 @@ final class SayModel {
 
 struct SayView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model = SayModel()
     @FocusState private var focused: Bool
     @State private var typing = false
@@ -71,10 +72,10 @@ struct SayView: View {
                 }
                 .padding(.horizontal, Space.margin)
                 .padding(.bottom, Space.xl)
-                .animation(Motion.spring, value: model.results.count)
+                .animation(reduceMotion ? nil : Motion.spring, value: model.results.count)
             }
             .onChange(of: model.results.count) { _, _ in
-                if let last = model.results.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
+                if let last = model.results.last { withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(last.id, anchor: .bottom) } }
             }
             .onChange(of: model.pendingText) { _, _ in proxy.scrollTo("pending", anchor: .bottom) }
         }

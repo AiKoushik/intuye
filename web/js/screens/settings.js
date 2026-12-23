@@ -23,16 +23,16 @@ export class SettingsSheet extends Screen {
   content() {
     const s = this.s;
     if (!s) return [];
-    const select = (value, options, onchange) => h("select", { class: "input", style: "width:auto;text-align:right;color:var(--lc-text-secondary)", onchange },
+    const select = (label, value, options, onchange) => h("select", { class: "input", "aria-label": label, style: "width:auto;text-align:right;color:var(--lc-text-secondary)", onchange },
       options.map(([v, label]) => h("option", { value: v, selected: String(v) === String(value) }, label)));
     return [
       h("p", { class: "group-title" }, `Your ${this.app.lang.name}`),
       h("div", { class: "group" },
         h("div", { class: "row" }, h("span", { class: "grow" }, "Variety"),
-          select(s.dialect, this.app.languages.all.flatMap((l) => l.varieties.map((v) => [v.code, this.app.languages.all.length > 1 ? `${l.name} (${v.label})` : v.label])),
+          select("Variety", s.dialect, this.app.languages.all.flatMap((l) => l.varieties.map((v) => [v.code, this.app.languages.all.length > 1 ? `${l.name} (${v.label})` : v.label])),
             (e) => this.save({ dialect: e.target.value }))),
         h("div", { class: "row" }, h("span", { class: "grow" }, "Level"),
-          select(s.level, [[0, "Just starting"], [1, "Beginner"], [2, "I get by"], [3, "Intermediate"], [4, "Conversational"], [5, "Fluent"]],
+          select("Level", s.level, [[0, "Just starting"], [1, "Beginner"], [2, "I get by"], [3, "Intermediate"], [4, "Conversational"], [5, "Fluent"]],
             (e) => this.save({ level: Number(e.target.value) })))),
       h("p", { class: "group-title" }, "Voice"),
       h("div", { class: "group" },
@@ -67,7 +67,7 @@ export class SettingsSheet extends Screen {
       h("div", { class: "group" },
         h("div", { class: "row" }, h("span", { class: "grow" }, "Audio"), h("span", { class: "secondary" }, "Stays on your iPhone")),
         h("div", { class: "row" }, h("span", { class: "grow" }, "Keep sentences for"),
-          select(s.moment_retention_days, [[7, "7 days"], [30, "30 days"], [90, "90 days"], [365, "A year"]],
+          select("Keep sentences for", s.moment_retention_days, [[7, "7 days"], [30, "30 days"], [90, "90 days"], [365, "A year"]],
             (e) => this.save({ moment_retention_days: Number(e.target.value) }))),
         h("button", { class: "row", type: "button", onclick: () => this.app.present(new Moments(this.app)) },
           h("span", { class: "grow" }, "See your sentences"), icon("chevron", "chev")),

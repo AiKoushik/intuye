@@ -5,10 +5,11 @@ import { h, icon } from "./dom.js";
 export function interlinear(pairs, { toNative = false, language = "" } = {}) {
   const el = h("div", { class: `il${toNative ? " to-native" : ""}`, role: "group" });
   pairs.forEach((p) => {
-    const g = h("button", {
-      class: `g${p.new ? " new" : ""}`, type: "button",
-      "aria-label": `${p.src}, ${toNative ? "English" : language}: ${p.tgt}${p.new ? ", new word" : ""}`,
-    }, h("span", { class: "s" }, p.src), h("span", { class: "t" }, p.tgt));
+    // The name comes from what's shown, with short screen reader joins, so it always contains the visible words.
+    const other = toNative ? "English" : language;
+    const g = h("button", { class: `g${p.new ? " new" : ""}`, type: "button" },
+      h("span", { class: "s" }, p.src), h("span", { class: "sr-only" }, other ? `, ${other}: ` : ", "),
+      h("span", { class: "t" }, p.tgt), p.new ? h("span", { class: "sr-only" }, ", new word") : null);
     g.addEventListener("click", () => {
       const was = g.classList.contains("on");
       el.querySelectorAll(".g").forEach((x) => x.classList.remove("on"));

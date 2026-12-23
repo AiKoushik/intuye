@@ -53,6 +53,8 @@ jobs:
         run: python design/tokens/generate.py --check
       - name: Generated files are committed
         run: git diff --exit-code
+      - name: Accessibility lint for the iPhone app
+        run: python scripts/a11y_lint.py
 
   e2e:
     name: Web end to end

@@ -69,7 +69,9 @@ export class ReviewCover {
   card(c) {
     const ctx = c.context ? c.context.replace(new RegExp(c.target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), "____") : null;
     const cloze = this.app.skills.mode("cloze") && ctx && ctx.includes("____");  // Fill the gap perk: your sentence is the cue
-    const el = h("div", { class: "rcard", role: "button", tabindex: "0", "aria-label": this.revealed ? c.target : "Tap to show the answer" },
+    // The whole card reveals on a tap, and a real button does it for keyboards and screen readers,
+    // so the card itself isn't a control wrapped around other controls.
+    const el = h("div", { class: "rcard" },
       h("div", { style: "flex:1" }),
       cloze ? h("div", { class: "cue tgt", style: "font-weight:400" }, ctx) : h("div", { class: "cue" }, c.en),
       cloze ? (this.revealed ? h("div", { class: "ctx" }, c.en) : null) : ctx ? h("div", { class: "ctx" }, ctx) : null,
@@ -82,11 +84,10 @@ export class ReviewCover {
             "Why it's built this way") : null,
           this.pron ? h("p", { class: `pron ${this.pron.ok ? "ok" : "no"}`, style: "margin-top:8px" }, icon(this.pron.ok ? "check" : "ear"),
             this.pron.ok ? "Sounded right" : "Close", this.pron.threshold > 0.8 ? h("span", { class: "perk-chip k-sounds" }, "Strict ear") : null) : null)
-        : h("div", { class: "hint" }, "Tap to show"),
+        : h("button", { class: "hint reveal", type: "button", onclick: (e) => { e.stopPropagation(); this.revealed = true; this.render(); } }, "Show answer"),
       h("div", { style: "flex:1" }),
       this.revealed ? null : holdToTalk({ onBegin: () => this.app.holdBegin(this.app.stt(true)).catch(() => {}), onEnd: () => this.heard(c) }));
     el.addEventListener("click", (e) => { if (!e.target.closest(".mic") && !this.revealed) { this.revealed = true; this.render(); } });
-    el.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !this.revealed) { e.preventDefault(); this.revealed = true; this.render(); } });
     return el;
   }
 

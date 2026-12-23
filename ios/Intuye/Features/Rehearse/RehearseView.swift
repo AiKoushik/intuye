@@ -49,6 +49,7 @@ final class RehearseModel {
 /// its English; say anything in English to get it back in the target language.
 struct RehearseView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let scene: ScenarioDTO
     @State private var model = RehearseModel()
     @State private var englishMode = false
@@ -98,7 +99,7 @@ struct RehearseView: View {
                 .padding(.vertical, Space.m)
             }
             .onChange(of: model.bubbles.count) { _, _ in
-                if let last = model.bubbles.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
+                if let last = model.bubbles.last { withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(last.id, anchor: .bottom) } }
             }
         }
         .background(LC.Color.canvas)
@@ -149,6 +150,8 @@ struct RehearseView: View {
             .onTapGesture { if b.coach { if shown.contains(b.id) { shown.remove(b.id) } else { shown.insert(b.id) } } }
             .contextMenu { if b.coach { Button("Play again") { app.speaker.say(b.text, voice: app.tts, slow: model.difficulty == "gentle") } } }
             .accessibilityHint(b.coach ? (app.skills.mode("no_subtitles") ? "Double-tap to read it" : "Double-tap for English") : "")
+            .accessibilityAddTraits(b.coach ? .isButton : [])
+            .accessibilityAction(named: "Play again") { if b.coach { app.speaker.say(b.text, voice: app.tts, slow: model.difficulty == "gentle") } }
             if b.coach { Spacer(minLength: 48) }
         }
     }

@@ -28,7 +28,7 @@ export class Rehearse extends Screen {
       this.difficulty = order[(order.indexOf(this.difficulty) + 1) % 3];
       this.app.toast(`${this.difficulty[0].toUpperCase()}${this.difficulty.slice(1)}, restarting`);
       this.renderNav(); this.start();
-    }, { aria: "Change difficulty" }), navButton("End", () => this.end(), { strong: true })];
+    }, { aria: `${this.difficulty[0].toUpperCase()}${this.difficulty.slice(1)} difficulty, change` }), navButton("End", () => this.end(), { strong: true })];
   }
 
   bottomBar() {
@@ -100,13 +100,14 @@ export class Rehearse extends Screen {
     if (b.kind === "hint") return h("div", { class: "bubble hint-b" }, `Try: ${b.text}`);
     if (b.kind === "coach") {
       if (this.app.skills.mode("no_subtitles") && !b.shown) {  // listen only, until tapped
-        const el = h("button", { class: "bubble coach", type: "button", "aria-label": "Your partner spoke. Tap to read it.", style: "display:flex;align-items:center;gap:8px" },
-          icon("wave"), h("span", { class: "meta", style: "margin:0" }, "Tap to read"));
+        const el = h("button", { class: "bubble coach", type: "button", style: "display:flex;align-items:center;gap:8px" },
+          icon("wave"), h("span", { class: "sr-only" }, "Your partner spoke. "), h("span", { class: "meta", style: "margin:0" }, "Tap to read"));
         el.addEventListener("click", () => { b.shown = true; this.update(); });
         el.addEventListener("dblclick", () => this.speak(b.text));
         return el;
       }
-      const el = h("button", { class: "bubble coach", type: "button", "aria-label": `${b.text}. Tap for English.` }, b.text, b.open ? h("small", {}, b.en) : null);
+      const el = h("button", { class: "bubble coach", type: "button", "aria-expanded": String(!!b.open), "aria-description": "Shows the English" },
+        b.text, b.open ? h("small", {}, b.en) : null);
       el.addEventListener("click", () => { b.open = !b.open; this.update(); });
       return el;
     }

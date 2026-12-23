@@ -15,6 +15,7 @@ struct SettingsView: View {
     @AppStorage("voice.handsFree") private var handsFree = false
     @AppStorage("voice.rate") private var rate = 1.0
     @AppStorage("coach.offline") private var offlineTranslate = true
+    @ScaledMetric(relativeTo: .footnote) private var timeColumn: CGFloat = 76
 
     var body: some View {
         NavigationStack {
@@ -57,7 +58,7 @@ struct SettingsView: View {
                             ForEach(plan.notifications.prefix(6)) { n in
                                 HStack(alignment: .firstTextBaseline, spacing: Space.m) {
                                     Text(n.local).font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(Tint.rose.fg)
-                                        .frame(width: 76, alignment: .leading)
+                                        .frame(width: timeColumn, alignment: .leading)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(n.title)
                                         Text(n.why).font(.footnote).foregroundStyle(LC.Color.textSecondary)

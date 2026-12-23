@@ -102,7 +102,7 @@ export class ProgressScreen extends Screen {
     if (!this.lessons.length) return null;
     return [h("p", { class: "section-label" }, "Grammar from your sentences"),
       h("div", { class: "group" }, this.lessons.map((l) => h("button", { class: "row tap", type: "button",
-        "aria-label": `${l.title}. ${l.pattern}`, onclick: () => this.app.push(new LessonScreen(this.app, l.id, { youSaid: l.you_said })) },
+        onclick: () => this.app.push(new LessonScreen(this.app, l.id, { youSaid: l.you_said })) },
         tile("plum", "sparkles"), h("span", { class: "grow" }, h("span", { style: "display:block" }, l.title), h("span", { class: "meta tgt" }, l.pattern)),
         icon("chevron", "chev"))))];
   }

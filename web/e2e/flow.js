@@ -7,12 +7,28 @@ const BASE = process.env.BASE_URL || 'http://localhost:8766';
 let page = null;
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1100, height: 920 } });
+  // Reduced motion, so the audit never measures a note or sheet halfway through a fade.
+  const p = await b.newPage({ viewport: { width: 1100, height: 920 }, reducedMotion: 'reduce' });
   page = p;
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
-  const shot = async (n) => { await p.waitForTimeout(500); if (S) await p.screenshot({ path: `${S}/w-${n}.png` }); };
+  // Accessibility (P8): axe-core checks every screen the flow photographs against WCAG 2.2 A and AA.
+  // Serious and critical problems fail the run (docs/research/accessibility).
+  const axeSource = require('axe-core').source;
+  const a11y = [], a11yMinor = new Set();
+  const audit = async (n) => {
+    if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ content: axeSource });
+    const r = await p.evaluate(() => window.axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'], preload: false,
+    }));
+    for (const v of r.violations) {
+      const where = v.nodes.slice(0, 3).map((x) => x.target.join(' ')).join(' | ');
+      if (v.impact === 'serious' || v.impact === 'critical') a11y.push(`${n} ${v.id} (${v.impact}): ${where}`);
+      else a11yMinor.add(`${v.id} (${v.impact}): ${where}`);
+    }
+  };
+  const shot = async (n) => { await p.waitForTimeout(500); await audit(n); if (S) await p.screenshot({ path: `${S}/w-${n}.png` }); };
   // XP shows as a small note that never blocks anything (docs/research/ux). Count the notes the flow sees.
   const notes = [];
   await p.exposeFunction('lcSawNote', (t) => notes.push(t));
@@ -113,6 +129,8 @@ let page = null;
   for (const step of ['onboarding_done', 'say_used', 'scene_created', 'rehearsal_finished']) {
     if (!(sum.funnel?.[step] >= 1)) throw new Error('analytics missing ' + step + ': ' + JSON.stringify(sum.funnel));
   }
+  console.log('minor accessibility notes:', JSON.stringify([...a11yMinor]));
+  if (a11y.length) throw new Error(`${a11y.length} accessibility problems:\n` + a11y.join('\n'));
   if (!notes.length) throw new Error('no XP note was shown');
   if (!notes.some((t) => /level/i.test(t))) throw new Error('no level-up note: ' + JSON.stringify(notes));
   const real = errs.filter((e) => e.startsWith('PAGEERROR'));
