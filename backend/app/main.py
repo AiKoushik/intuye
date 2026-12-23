@@ -42,7 +42,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             sweep.cancel()
         await db.dispose()
 
-    app = FastAPI(title="Intuye API", version="0.1.0", lifespan=lifespan,
+    app = FastAPI(title="Intuye API", version="0.2.0", lifespan=lifespan,
                   license_info={"name": "AGPL-3.0-or-later", "identifier": "AGPL-3.0-or-later"},
                   docs_url=None if settings.env == "production" else "/docs")
     app.state.settings = settings
