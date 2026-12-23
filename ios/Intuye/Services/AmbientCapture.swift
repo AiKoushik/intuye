@@ -29,6 +29,7 @@ final class AmbientCapture {
     private let queue: OfflineQueue
     private let api: APIClient
     private var ticker: Task<Void, Never>?
+    private let activity = CaptureActivityController()
 
     init(transcriber: LiveTranscriber, api: APIClient) {
         self.transcriber = transcriber
@@ -77,12 +78,20 @@ final class AmbientCapture {
             transcriber.onFinal = nil
             isListening = false
         }
+        publish()
+    }
+
+    /// Widgets, the capture control and the Live Activity show what capture is doing.
+    private func publish() {
+        WidgetSync.capture(on: mode != .off, sentences: sentencesToday)
+        activity.update(listening: isListening, mode: mode.rawValue, sentences: sentencesToday)
     }
 
     private func capture(_ sentence: String) {
         guard sentence.split(separator: " ").count >= 2 else { return }  // skip "um", "okay"
         sentencesToday += 1
         UserDefaults.standard.set(sentencesToday, forKey: Self.todayKey)
+        publish()
         Task { await queue.append(UtteranceUpload(text: sentence, spokenAt: Date())) }
     }
 

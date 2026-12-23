@@ -18,6 +18,7 @@ struct IntuyeApp: App {
                 .environment(model)
                 .tint(LC.Color.accent)
                 .task { await model.boot() }
+                .onOpenURL { model.open($0) }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .background { Task { await model.capture.flush(); await model.analytics.flush() } }
                     if phase == .active { model.analytics.track("app_open"); Task { await model.syncOffline() } }
