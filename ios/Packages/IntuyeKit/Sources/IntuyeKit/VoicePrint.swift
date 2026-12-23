@@ -270,6 +270,10 @@ public struct VoiceVerdict: Sendable, Equatable {
     public var score: Float
     /// The score above which a sentence is skipped.
     public var threshold: Float
+
+    public init(keep: Bool, score: Float, threshold: Float) {
+        self.keep = keep; self.score = score; self.threshold = threshold
+    }
 }
 
 /// The learner's voice, learned from about 30 seconds of reading aloud. Stays on the phone.
