@@ -7,7 +7,8 @@ const BASE = process.env.BASE_URL || 'http://localhost:8766';
 let page = null;
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1100, height: 920 } });
+  // Reduced motion, so the audit never measures a note or sheet halfway through a fade.
+  const p = await b.newPage({ viewport: { width: 1100, height: 920 }, reducedMotion: 'reduce' });
   page = p;
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
