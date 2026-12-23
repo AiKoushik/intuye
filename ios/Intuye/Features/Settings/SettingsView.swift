@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var settings: SettingsDTO?
     @State private var exportURL: URL?
     @State private var confirmDelete = false
+    @State private var showServer = false
     @State private var error: String?
     @State private var plan: NotificationPlan?
     @AppStorage("voice.autoSpeak") private var autoSpeak = true
@@ -82,12 +83,15 @@ struct SettingsView: View {
                     Link("Privacy policy", destination: app.api.privacyURL)
                     Link("Source code", destination: URL(string: "https://github.com/AiKoushik/intuye")!)
                     LabeledContent("Licence", value: "GNU AGPL v3 or later")
+                    Button { showServer = true } label: { LabeledContent("Server", value: ServerConfig.label(app.api.baseURL)) }
+                        .foregroundStyle(LC.Color.textPrimary)
                 } header: { Text("About") } footer: { Text("Intuye is free software. You can read, change and share its code.") }
                 Section { Button("Sign out") { Task { await app.signOut(); dismiss() } } }
             }
             .lcGroupedBackground()
             .navigationTitle("Settings")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .sheet(isPresented: $showServer) { ServerSheet().presentationDetents([.medium]) }
             .confirmationDialog("Delete your account and all your data?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete account", role: .destructive) { Task { await deleteAccount() } }
             }

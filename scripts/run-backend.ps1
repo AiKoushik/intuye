@@ -15,6 +15,9 @@
   .\scripts\run-backend.ps1 -Update            # reinstall/upgrade Python dependencies
 .EXAMPLE
   .\scripts\run-backend.ps1 -BindHost 0.0.0.0  # reachable from your iPhone on the same Wi-Fi
+.EXAMPLE
+  .\scripts\run-backend.ps1 -Phone             # for a sideloaded iPhone build: same Wi-Fi, test sign-in on,
+                                               # and prints the address to type into the app (docs/18-sideloading.md)
 #>
 [CmdletBinding()]
 param(
@@ -26,7 +29,8 @@ param(
     [switch]$Update,
     [switch]$Test,
     [switch]$NoReload,
-    [switch]$NoBrowser
+    [switch]$NoBrowser,
+    [switch]$Phone
 )
 
 $ErrorActionPreference = "Stop"
@@ -109,6 +113,14 @@ $provider = if ($env:LLM_PROVIDER) { $env:LLM_PROVIDER } else {
 }
 Write-Note "model provider: $provider"
 
+if ($Phone) {
+    # A sideloaded build can't use Sign in with Apple or App Attest, so the phone signs in with a name instead.
+    $BindHost = "0.0.0.0"
+    $env:DEV_LOGIN_ENABLED = "true"
+    $env:APP_ATTEST_MODE = "off"
+    $NoBrowser = $true
+}
+
 # --- 5. Tests (optional) ---------------------------------------------------------------------------
 Push-Location $Backend
 try {
@@ -126,6 +138,14 @@ try {
     Write-Step "Starting backend on http://${BindHost}:$Port"
     Write-Note "web test build: $url"
     Write-Note "API docs:       http://localhost:$Port/docs"
+    if ($Phone) {
+        $ips = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+            Where-Object { $_.IPAddress -match '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)' } |
+            Select-Object -ExpandProperty IPAddress
+        if (-not $ips) { Write-Note "Couldn't find this PC's Wi-Fi address. Run ipconfig and look for IPv4 Address." }
+        foreach ($ip in $ips) { Write-Host "    On your iPhone, open Intuye, tap Server and enter:  ${ip}:$Port" -ForegroundColor Green }
+        Write-Note "If the phone can't connect, allow Python through Windows Firewall for private networks."
+    }
     Write-Note "Ctrl+C to stop."
     if (-not $NoBrowser) {
         Start-Job -ScriptBlock { param($u) Start-Sleep -Seconds 4; Start-Process $u } -ArgumentList $url | Out-Null

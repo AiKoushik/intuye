@@ -36,6 +36,7 @@ async def test_settings_export_and_delete(client, apple, auth):
 
 async def test_dev_sign_in_only_when_enabled(app, client):
     assert (await client.post("/v1/auth/dev", json={"name": "Ahsan"})).status_code == 404  # off by default
+    assert (await client.get("/about")).json()["test_sign_in"] is False  # so the iPhone app doesn't offer it
 
 
 async def test_dev_sign_in_and_web_client_served(settings, apple):
@@ -46,6 +47,7 @@ async def test_dev_sign_in_and_web_client_served(settings, apple):
     dev_app = create_app(settings.model_copy(update={"dev_login_enabled": True}))
     await dev_app.state.db.create_all()
     async with AsyncClient(transport=ASGITransport(app=dev_app), base_url="http://test") as c:
+        assert (await c.get("/about")).json()["test_sign_in"] is True  # a sideloaded build shows the name sign-in
         r = await c.post("/v1/auth/dev", json={"name": "Ahsan Iqbal"})
         assert r.status_code == 200 and r.json()["user"]["display_name"] == "Ahsan Iqbal"
         me = await c.get("/v1/me", headers={"authorization": f"Bearer {r.json()['access_token']}"})

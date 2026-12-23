@@ -95,3 +95,12 @@ public enum CoachStreamEvent: Sendable {
     case partial(field: String, text: String)
     case done(CoachResult)
 }
+
+
+/// GET /about: the server's name, version and whether it offers test sign-in.
+public struct AboutDTO: Codable, Sendable, Equatable {
+    public let name: String
+    public let version: String?
+    public let testSignIn: Bool?
+    public init(name: String, version: String?, testSignIn: Bool?) { self.name = name; self.version = version; self.testSignIn = testSignIn }
+}
