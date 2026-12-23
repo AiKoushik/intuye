@@ -19,6 +19,7 @@ final class AppModel {
     var reviewRequest = 0
     /// Opens a 60 second review (the Speed round perk's "Try it").
     var speedReviewRequest = 0
+    private var pendingLink: URL?
 
     let api: APIClient
     let attest: AttestService
@@ -88,6 +89,20 @@ final class AppModel {
         await neverRecord.start()
         capture.startTicker()
         await syncOffline()
+        if let url = pendingLink { pendingLink = nil; open(url) }
+    }
+
+    /// intuye:// links from the widgets, controls and Live Activity (ios/Shared/WidgetSnapshot.swift).
+    func open(_ url: URL) {
+        guard let link = IntuyeLink(url: url) else { return }
+        guard phase == .signedIn else { pendingLink = url; return }  // opened cold: handled once boot has signed in
+        switch link {
+        case .talk: selectedTab = .say; talkRequest += 1
+        case .review: reviewRequest += 1
+        case .today: selectedTab = .today
+        case .captureOn: if capture.mode == .off { capture.mode = .windows }
+        case .captureOff: capture.mode = .off
+        }
     }
 
     func loadMe() async {

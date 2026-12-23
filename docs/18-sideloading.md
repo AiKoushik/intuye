@@ -58,6 +58,8 @@ You can change the server later in **Settings**, under About. Switching servers 
 | Sign in | Test sign-in with a name, only on your own development server | Sign in with Apple |
 | App Attest | Off (a free Apple ID can't use it), so the backend runs with `APP_ATTEST_MODE=off` | On |
 | How long it lasts | 7 days, then reinstall or refresh in Sideloadly | 90 days per TestFlight build |
+| Widgets and controls | Installed, but a free Apple ID can't make the shared app group, so the Today widget shows "Open Intuye" and the Capture toggle always reads Off. Talk and Review still work | Show your numbers |
+| App IDs | Two (the app and its widget extension). A free Apple ID gets three a week | Not limited |
 | Everything else | The same | The same |
 
 Test sign-in and `APP_ATTEST_MODE=off` are refused when `ENV=production`, so a real server can't be opened up this way by mistake.

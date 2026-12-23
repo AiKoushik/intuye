@@ -114,6 +114,7 @@ struct TodayView: View {
     private func load() async {
         do {
             today = try await app.api.today(); error = nil
+            if let today { WidgetSync.today(today) }
             // The weekly reflection shows on Mondays, in the learner's own calendar.
             reflection = Calendar.current.component(.weekday, from: .now) == 2 ? (try? await app.api.progress())?.reflection : nil
         } catch { self.error = error.localizedDescription }
