@@ -1,0 +1,67 @@
+# Self-hosting Intuye (docs/20-self-hosting.md). From this folder:
+#   cp .env.example .env   and fill it in
+#   docker compose --profile caddy up -d     # a server with a public IP and a domain
+#   docker compose --profile tunnel up -d    # a home machine behind a Cloudflare tunnel, no open ports
+name: intuye
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: intuye-api:local
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://intuye:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/intuye
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # reach a model server on this machine, e.g. LLM_BASE_URL=http://host.docker.internal:8000/v1
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: intuye
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: intuye
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U intuye -d intuye"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  caddy:
+    profiles: [caddy]
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  tunnel:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  db:
+  caddy_data:
+  caddy_config:

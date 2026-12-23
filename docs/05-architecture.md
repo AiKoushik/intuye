@@ -152,7 +152,10 @@ text tasks rather than world knowledge (Apple, Apple Intelligence Foundation Lan
 
 ## Deployment
 
-- One container image (`uvicorn` workers behind a TLS-terminating proxy), managed Postgres, Redis for
-  rate limits once there is more than one instance.
-- Self-host option: same container on the founder's machine next to the local model server.
-- Migrations: Alembic (P2); v1 creates tables at startup in dev only.
+- One container image (`deploy/Dockerfile`, `uvicorn` workers behind Caddy or a Cloudflare tunnel for TLS) and
+  Postgres, wired together in `deploy/docker-compose.yml`. Redis for rate limits once there is more than one
+  instance. Step by step in [20-self-hosting.md](20-self-hosting.md).
+- Self-host option: the same compose file on the founder's machine next to the local model server, reached
+  through a tunnel.
+- Schema: `python -m app.manage init-db` runs before the workers start. It creates missing tables and adds new
+  columns. Renames, drops and type changes will need Alembic once there is production data.

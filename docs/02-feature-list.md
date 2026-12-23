@@ -98,7 +98,7 @@ and Progress (G4 to G6). Scenes is the one to show first. No paywall in v1.
 | P10 | **Settings and privacy centre** — what's stored, where, and delete controls | P1 | Must | Settings lists data categories with delete actions | ✅ |
 | P11 | **First-party analytics** — anonymous listed events on our own server, retention and funnel summary, switch in Settings | P1 | Must | An unlisted event is dropped and no account id is stored | ✅ web and iPhone; see 13-analytics-and-privacy.md |
 | P12 | **Privacy policy** — PRIVACY.md, linked from sign-in and Settings through the server's `/privacy` | P1 | Must | `/privacy` redirects to the configured policy URL | ✅ contact address still to add |
-| P13 | **Connector for Claude and ChatGPT** — a read-only MCP server with the translation card, grammar lessons and scenes, plus a plugin with a skill. Makes no model calls of its own | P1 | Should | The same server works as a custom connector in Claude and ChatGPT and costs nothing per use | ✅ server and plugin; hosting and directory submission ⬜ (16-connector.md) |
+| P13 | **Connector for Claude and ChatGPT** — a read-only MCP server with the translation card, grammar lessons and scenes, plus a plugin with a skill. Makes no model calls of its own | P1 | Should | The same server works as a custom connector in Claude and ChatGPT and costs nothing per use | ✅ server and plugin. Hosting is ready to run with `deploy/` (20-self-hosting.md), still to be deployed to a public address; directory submission ⬜ (16-connector.md) |
 
 ## What we deliberately left out
 

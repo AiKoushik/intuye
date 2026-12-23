@@ -131,6 +131,7 @@ cd ios && xcodegen generate && open Intuye.xcodeproj
 |---|---|
 | [`backend/`](backend/) | API, agents, language packs, curation, tests |
 | [`web/`](web/) | The web test build |
+| [`deploy/`](deploy/) | Container image and compose file for running your own server ([`docs/20-self-hosting.md`](docs/20-self-hosting.md)) |
 | [`ios/`](ios/) | XcodeGen project, `IntuyeKit` package, the SwiftUI app and its widget extension (`Widgets`, with `Shared` code used by both) |
 | [`design/`](design/) | Colour source, token generator and the clickable prototype |
 | [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, TestFlight, connector, skills and perks, sideloading |
