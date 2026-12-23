@@ -14,6 +14,7 @@ struct SettingsView: View {
     @AppStorage("voice.autoSpeak") private var autoSpeak = true
     @AppStorage("voice.handsFree") private var handsFree = false
     @AppStorage("voice.rate") private var rate = 1.0
+    @AppStorage("coach.offline") private var offlineTranslate = true
 
     var body: some View {
         NavigationStack {
@@ -36,6 +37,14 @@ struct SettingsView: View {
                         Toggle("Hands-free", isOn: $handsFree)
                         Picker("Speed", selection: $rate) {
                             ForEach(VoiceSettings.rates, id: \.self) { Text("\($0.formatted(.number.precision(.fractionLength(0...2))))×").tag($0) }
+                        }
+                    }
+                    if OnDeviceTranslator.isSupportedDevice {
+                        Section {
+                            Toggle("Translate on this iPhone", isOn: $offlineTranslate)
+                        } header: { Text("Offline") } footer: {
+                            Text(OnDeviceTranslator.unavailableReason(for: app.lang.code)
+                                 ?? "When your coach can't be reached, Say gives a short translation from Apple's on-device model. Nothing is sent.")
                         }
                     }
                     Section {

@@ -1,6 +1,6 @@
 # Intuye Privacy Policy
 
-Effective 22 December 2026
+Effective 23 December 2026
 
 Intuye helps you say things in a new language, close to your own words. This policy explains what Intuye keeps, why, for how long, and what you can do about it. It covers the Intuye iPhone app, the Intuye service it talks to, and the Intuye connector for AI assistants such as Claude and ChatGPT.
 
@@ -43,6 +43,8 @@ When you create a scene, Intuye can add a general version of it to a library oth
 ## AI processing
 
 To translate your sentences, answer your questions about the language and prepare scenes, the text is processed by an AI model. We run models on our own servers where we can. When an outside model provider is used, it receives only the text needed for that request, under terms that don't allow it to train on your data, and it will be named in this policy.
+
+When you're offline, Say can give a short translation from Apple's on-device model instead. That happens entirely on your iPhone and nothing is sent. You can turn it off in Settings under Offline.
 
 ## Usage analytics
 
