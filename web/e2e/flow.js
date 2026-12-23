@@ -137,7 +137,9 @@ let page = null;
   console.log('console errors:', JSON.stringify(errs));
   if (real.length) throw new Error('page errors: ' + real.join(' | '));
   console.log('E2E OK');
-  await b.close();
+  // Exit even if the browser is slow to close (it kept the CI container job waiting once).
+  await Promise.race([b.close(), new Promise((r) => setTimeout(r, 5000))]);
+  process.exit(0);
 })().catch(async (e) => {
   console.error('E2E FAIL', e.message);
   if (S && page) { try { await page.screenshot({ path: `${S}/w-fail.png` }); } catch {} }
