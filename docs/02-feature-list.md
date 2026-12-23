@@ -28,7 +28,7 @@ and Progress (G4 to G6). Scenes is the one to show first. No paywall in v1.
 | H7 | **Privacy controls** — pause, "forget last 10 minutes", auto-delete after N days, never-record places | P2 | Must | "Forget last 10 min" removes those utterances locally and on the server | ✅ pause, forget last 10 min, auto-delete, never-record places (iPhone, on-device geofences) |
 | H8 | **Moments** — day timeline of captured sentences; swipe to save or delete | P2 | Should | Today's moments render grouped by hour | ✅ web and iPhone: by hour, day by day, swipe to delete, forget last 10 min |
 | H9 | **Phrasebook** — saved sentences with audio, searchable | P1 | Should | Saving a translation adds it to the Phrasebook | ✅ on device |
-| H10 | Pendant / Bluetooth mic input (e.g. Omi) | P3 | Could | Pendant audio flows into the same pipeline | ⬜ |
+| H10 | Pendant / Bluetooth mic input (e.g. Omi) | P3 | Could | Pendant audio flows into the same pipeline | ✅ iPhone (21-pendant.md). Omi protocol over Bluetooth LE, PCM, mu-law and Opus, auto reconnect, background streaming. Not yet tried with a device |
 
 ## Anticipate — know what's coming
 

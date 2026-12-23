@@ -8,7 +8,7 @@ struct CapturePill: View {
     /// Capture is on but paused because the phone is inside a never-record place.
     private var pausedAt: NeverRecordPlace? { model.capture.mode == .off ? nil : model.neverRecord.current }
     private var status: String {
-        if model.capture.isListening { return "Listening" }
+        if model.capture.isListening { return model.capture.isUsingPendant ? "Listening through your pendant" : "Listening" }
         if let place = pausedAt { return "Paused at \(place.name)" }
         return "Capture off"
     }
@@ -61,6 +61,7 @@ struct CaptureSheet: View {
                     Section { Text(err).foregroundStyle(LC.Color.danger) }
                 }
                 OwnVoiceSection()
+                PendantSection()
                 NeverRecordSection(adding: $addingPlace)
                 Section {
                     Button("Forget last 10 minutes", role: .destructive) {

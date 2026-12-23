@@ -50,7 +50,8 @@ targets:
         NSSupportsLiveActivities: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UIBackgroundModes: [audio]
+        UIBackgroundModes: [audio, bluetooth-central]
+        NSBluetoothAlwaysUsageDescription: "Intuye connects to a pendant microphone you choose, such as Omi, so capture can hear you without your iPhone in hand. Audio is turned into text on your iPhone."
         NSMicrophoneUsageDescription: "Intuye listens while you hold the mic, or during capture windows you choose, to turn your sentences into the language you're learning. Audio stays on your iPhone."
         NSSpeechRecognitionUsageDescription: "Speech is transcribed on your iPhone so only text is sent to your coach."
         NSLocationWhenInUseUsageDescription: "Intuye uses your location only to pause capture at places you've marked as never record. Places stay on your iPhone."

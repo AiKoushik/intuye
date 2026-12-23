@@ -32,7 +32,7 @@ Intuye is free software. If someone runs their own copy of the Intuye server, th
 
 ## What never leaves your iPhone
 
-* Audio. Hold to talk, capture and pronunciation practice all turn speech into text on the phone.
+* Audio. Hold to talk, capture and pronunciation practice all turn speech into text on the phone, including audio from a pendant microphone you connect.
 * Your location and your never record places. They're used on the phone only, to pause capture where you asked it not to listen.
 * Your voiceprint, if you teach Intuye your voice. It's a short summary of how your voice sounds, used on the phone only so capture keeps your sentences and skips other voices. It isn't included in backups, and it's deleted when you tap Delete my voice, sign out or delete your account. Sentences it skips stay on the phone until midnight and are only sent if you tap That was me.
 * Your saved phrasebook.

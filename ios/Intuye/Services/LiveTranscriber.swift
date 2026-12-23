@@ -32,12 +32,16 @@ final class LiveTranscriber {
     private var analyzer: SpeechAnalyzer?
     private var input: AsyncStream<AnalyzerInput>.Continuation?
     private var resultsTask: Task<Void, Never>?
+    private var external: ExternalAudio?
     private var finalized = ""
 
     /// `voice`, when given, also receives the audio as 16 kHz samples for the own-voice filter (H6).
-    func start(locale: Locale, continuous: Bool = false, voice: VoiceFrameSink? = nil) async throws {
+    /// `external` takes audio from somewhere other than the iPhone's microphone, such as a pendant (H10).
+    func start(locale: Locale, continuous: Bool = false, voice: VoiceFrameSink? = nil, external: ExternalAudio? = nil) async throws {
         guard !isRunning else { return }
-        guard await AVAudioApplication.requestRecordPermission() else { throw CaptureError.micDenied }
+        if external == nil {
+            guard await AVAudioApplication.requestRecordPermission() else { throw CaptureError.micDenied }
+        }
         guard let supported = await SpeechTranscriber.supportedLocale(equivalentTo: locale) else { throw CaptureError.unsupportedLocale }
 
         let transcriber = SpeechTranscriber(locale: supported, transcriptionOptions: [],
@@ -50,6 +54,22 @@ final class LiveTranscriber {
         }
         let analyzer = SpeechAnalyzer(modules: [transcriber])
         let (stream, continuation) = AsyncStream<AnalyzerInput>.makeStream()
+
+        let levelSink: @Sendable (Float) -> Void = { [weak self] level in Task { @MainActor in self?.level = level } }
+        if let external {
+            guard let converter = AVAudioConverter(from: external.format, to: format) else { throw CaptureError.noAudioFormat }
+            let voiceTap = voice.flatMap { sink -> VoiceTap? in
+                guard let f = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: VoiceFeatureExtractor.sampleRate, channels: 1, interleaved: false),
+                      let c = AVAudioConverter(from: external.format, to: f) else { return nil }
+                return VoiceTap(sink: sink, converter: c, format: f)
+            }
+            let tap = Self.makeTap(converter: converter, outFormat: format, continuation: continuation, voice: voiceTap, level: levelSink)
+            external.attach { buffer in tap(buffer, AVAudioTime(sampleTime: 0, atRate: buffer.format.sampleRate)) }
+            try await analyzer.start(inputSequence: stream)
+            self.external = external
+            begin(analyzer, continuation, transcriber)
+            return
+        }
 
         let session = AVAudioSession.sharedInstance()
         // Earbuds work for both: their mic for whispering (HFP) and their speaker for replies (A2DP where it can).
@@ -72,7 +92,11 @@ final class LiveTranscriber {
         engine.prepare()
         try engine.start()
         try await analyzer.start(inputSequence: stream)
+        begin(analyzer, continuation, transcriber)
+    }
 
+    /// Keeps the session and reads results, whichever source the audio comes from.
+    private func begin(_ analyzer: SpeechAnalyzer, _ continuation: AsyncStream<AnalyzerInput>.Continuation, _ transcriber: SpeechTranscriber) {
         self.analyzer = analyzer
         self.input = continuation
         text = ""; finalized = ""; isRunning = true
@@ -104,8 +128,13 @@ final class LiveTranscriber {
     @discardableResult
     func stop() async -> String {
         guard isRunning else { return text }
-        engine.stop()
-        engine.inputNode.removeTap(onBus: 0)
+        if let external {
+            external.detach()
+            self.external = nil
+        } else {
+            engine.stop()
+            engine.inputNode.removeTap(onBus: 0)
+        }
         input?.finish()
         try? await analyzer?.finalizeAndFinishThroughEndOfInput()
         await resultsTask?.value
@@ -158,4 +187,23 @@ final class LiveTranscriber {
         }
         return error == nil && out.frameLength > 0 ? out : nil
     }
+}
+
+/// Audio pushed in from another source than the iPhone's microphone, e.g. a pendant (H10). Thread safe: the source
+/// pushes buffers from its own queue, the transcriber attaches and detaches.
+final class ExternalAudio: @unchecked Sendable {
+    /// Float32, mono, non-interleaved, at the source's sample rate.
+    let format: AVAudioFormat
+    private let lock = NSLock()
+    private var feed: ((AVAudioPCMBuffer) -> Void)?
+
+    init(format: AVAudioFormat) { self.format = format }
+
+    func push(_ buffer: AVAudioPCMBuffer) {
+        lock.lock(); let f = feed; lock.unlock()
+        f?(buffer)
+    }
+
+    fileprivate func attach(_ feed: @escaping (AVAudioPCMBuffer) -> Void) { lock.lock(); self.feed = feed; lock.unlock() }
+    fileprivate func detach() { lock.lock(); feed = nil; lock.unlock() }
 }
