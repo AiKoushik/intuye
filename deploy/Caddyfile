@@ -1,0 +1,6 @@
+# HTTPS for Intuye with automatic certificates. Set DOMAIN in .env, e.g. api.example.org,
+# and point that name's DNS at this server before starting.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy api:8080
+}

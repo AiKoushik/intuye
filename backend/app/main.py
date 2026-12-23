@@ -27,7 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         if settings.env != "production":
-            await db.create_all()  # production uses migrations
+            await db.create_all()  # production runs `python -m app.manage init-db` once before the workers start
         sweep = None
         if settings.env != "test":
             from app.services.retention import run_daily
