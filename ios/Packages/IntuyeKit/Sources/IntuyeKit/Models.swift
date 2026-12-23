@@ -46,7 +46,11 @@ public struct AlignedPair: Codable, Hashable, Sendable, Identifiable {
 public struct CoachRequest: Codable, Sendable {
     public let text: String
     public let direction: CoachDirection
-    public init(text: String, direction: CoachDirection = .auto) { self.text = text; self.direction = direction }
+    /// "say", or "lifeline" for a phrase asked for in a real conversation (R4).
+    public let source: String
+    public init(text: String, direction: CoachDirection = .auto, source: String = "say") {
+        self.text = text; self.direction = direction; self.source = source
+    }
 }
 
 public struct CoachResult: Codable, Hashable, Sendable, Identifiable {

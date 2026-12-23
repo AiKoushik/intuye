@@ -105,6 +105,23 @@ struct ReviewWordsIntent: AppIntent {
     }
 }
 
+/// Starts the live lifeline: whisper "how do I say ..." in a conversation and hear it in your earbuds (R4).
+struct LifelineIntent: AppIntent {
+    static let title: LocalizedStringResource = "Start the lifeline"
+    static let description = IntentDescription("Listen for \"how do I say…\" and answer in your earbuds.")
+    static let openAppWhenRun = true
+
+    @Dependency var app: AppModel
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        app.analytics.track("siri_used", "lifeline")
+        app.selectedTab = .say
+        app.lifelineRequest += 1
+        return .result()
+    }
+}
+
 struct IntuyeShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: HowDoISayIntent(), phrases: ["How do I say something in \(.applicationName)",
@@ -119,5 +136,7 @@ struct IntuyeShortcuts: AppShortcutsProvider {
                     shortTitle: "Capture", systemImageName: "waveform")
         AppShortcut(intent: ReviewWordsIntent(), phrases: ["Review my words in \(.applicationName)"],
                     shortTitle: "Review words", systemImageName: "rectangle.stack")
+        AppShortcut(intent: LifelineIntent(), phrases: ["Start the lifeline in \(.applicationName)", "\(.applicationName) lifeline"],
+                    shortTitle: "Lifeline", systemImageName: "airpods")
     }
 }

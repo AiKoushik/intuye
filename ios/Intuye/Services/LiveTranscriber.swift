@@ -52,7 +52,9 @@ final class LiveTranscriber {
         let (stream, continuation) = AsyncStream<AnalyzerInput>.makeStream()
 
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playAndRecord, mode: continuous ? .default : .spokenAudio, options: [.duckOthers, .defaultToSpeaker])
+        // Earbuds work for both: their mic for whispering (HFP) and their speaker for replies (A2DP where it can).
+        try session.setCategory(.playAndRecord, mode: continuous ? .default : .spokenAudio,
+                                options: [.duckOthers, .defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP])
         try session.setActive(true)
 
         let node = engine.inputNode

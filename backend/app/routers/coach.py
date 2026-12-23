@@ -25,6 +25,8 @@ log = logging.getLogger(__name__)
 class CoachIn(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
     direction: Literal["auto", "to_target", "to_native"] = "auto"
+    # "lifeline" marks a phrase the learner asked for in a real conversation (R4), so it can be reviewed later.
+    source: Literal["say", "lifeline"] = "say"
 
 
 class Pair(BaseModel):
@@ -60,7 +62,7 @@ async def _finish(state: dict, body: CoachIn, user: User, db: AsyncSession, pack
     if state["intent"] != "ask":
         to_target = state["intent"] == "to_target"
         mix = english_share(state["payload"], pack)
-        u = Utterance(user_id=user.id, lang=pack.code, text=body.text, source="say", lang_mix=mix,
+        u = Utterance(user_id=user.id, lang=pack.code, text=body.text, source=body.source, lang_mix=mix,
                       close_target=state["close"] if to_target else state["payload"])
         db.add(u)
         await db.flush()

@@ -56,7 +56,7 @@ and Progress (G4 to G6). Scenes is the one to show first. No paywall in v1.
 | R1 | **Voice role-play** — the coach plays the other person; difficulty dial (gentle / real / fast) | P2 | Must | A 6-turn dentist role-play completes with a summary | ✅ |
 | R2 | **Hints and escape hatch** — "say it in English" any time, get the Spanish back | P2 | Must | Saying an English line mid-role-play returns its Spanish and continues | ✅ |
 | R3 | ★ **Rescue-phrase drill** — "¿Puede repetir?", "Más despacio, por favor", "¿Cómo se dice…?" | P2 | Should | Drill covers the pack's rescue phrases with speak-to-answer | ✅ |
-| R4 | ★ **Live lifeline** — whisper "¿cómo se dice…?" in a real conversation, hear the word in AirPods | P3 | Could | Whispered English word returns Spanish audio in < 1.5 s | ⬜ |
+| R4 | ★ **Live lifeline** — whisper "¿cómo se dice…?" in a real conversation, hear the word in AirPods | P3 | Could | Whispered English word returns Spanish audio in < 1.5 s | ✅ iPhone (19-lifeline.md). Phrasebook first, then Apple's on-device model and the coach in a race, and each lookup is saved for review. Latency still to be measured on a device |
 | R5 | **Shadowing** — listen, repeat, compare | P2 | Should | Word-level match shown after each attempt | ✅ |
 
 ## Retain — keep what you learn
