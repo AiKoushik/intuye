@@ -52,9 +52,10 @@ function ring(fraction) {
       "stroke-dasharray": `${Math.max(0.02, fraction) * len} ${len}` }));
 }
 
-export function bar(into, needed, tint = null) {
+export function bar(into, needed, tint = null, label = "Progress") {
   const w = needed ? Math.min(100, (into / needed) * 100) : 100;
-  return h("div", { class: `xpbar${tint ? ` k-${tint}` : ""}`, role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(needed || into), "aria-valuenow": String(into) },
+  return h("div", { class: `xpbar${tint ? ` k-${tint}` : ""}`, role: "progressbar", "aria-label": label,
+    "aria-valuemin": "0", "aria-valuemax": String(needed || into), "aria-valuenow": String(into) },
     h("i", { style: `width:${w}%` }));
 }
 
@@ -71,7 +72,7 @@ export function characterCard(app) {
         h("p", { class: "meta" }, c.perk_points ? `${plural(c.perk_points, "perk point", "perk points")} to spend` : `${c.needed - c.into} XP to level ${c.level + 1}`))),
     h("div", { class: "skill-rows" }, s.skills.map((k) => h("div", { class: `skill-row k-${k.id}` },
       h("div", { class: "name" }, h("span", { class: "kdot", "aria-hidden": "true" }), k.name, h("span", { class: "lv" }, k.needed ? `Level ${k.level}` : "Max")),
-      bar(k.into, k.needed, k.id)))),
+      bar(k.into, k.needed, k.id, `${k.name} XP`)))),
     h("div", { class: "usage" },
       [[u.sentences, "said"], [u.scenes, "scenes"], [u.reviews, "reviews"], [u.drills, "drills"]].map(([n, l]) => h("div", {}, h("b", {}, String(n)), h("span", {}, l)))),
     h("button", { class: "btn subtle", type: "button", onclick: () => app.openSkillTree() }, "Skill tree"));
@@ -109,7 +110,7 @@ export class SkillTree extends Screen {
     const pos = root ? { [root.id]: [160, 120] } : {};
     kids.forEach((p, i) => { pos[p.id] = [i === 0 ? 76 : 244, 44]; });
     const link = (a, b, lit) => svg("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: `link${lit ? " lit" : ""}` });
-    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${k.name}, level ${k.level}` });
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": `${k.name} skill tree, level ${k.level}` });
     if (root) g.append(link(base, pos[root.id], root.state === "unlocked"));
     for (const p of kids) g.append(link(pos[root.id], pos[p.id], p.state === "unlocked"));
     g.append(this.node({ id: "root", state: "root" }, base, 20, String(k.level)));

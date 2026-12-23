@@ -285,7 +285,9 @@ struct TreeDiagram: View {
                         .foregroundStyle(filled ? LC.Color.onTint : p.state == .locked ? LC.Color.textTertiary : tint.fg)
                 }
                 .frame(width: 36, height: 36)
+                // The diagram keeps its shape at the largest text sizes; the perk list below it scales fully.
                 Text(p.name).font(.caption).foregroundStyle(LC.Color.textSecondary).lineLimit(1).fixedSize()
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
         }
         .buttonStyle(.plain)

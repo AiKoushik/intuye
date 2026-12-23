@@ -6,6 +6,7 @@ import SwiftUI
 /// The language, its varieties and the sample sentence come from the server's language pack.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step = 0
     @State private var dialect = ""
     @State private var level = 0
@@ -32,7 +33,7 @@ struct OnboardingView: View {
         .padding(.horizontal, Space.margin)
         .padding(.bottom, Space.l)
         .background(LC.Color.canvas)
-        .animation(Motion.spring, value: step)
+        .animation(reduceMotion ? .easeInOut(duration: 0.15) : Motion.spring, value: step)
         .task { about = .some(await APIClient.about(at: model.api.baseURL)) }
         .sheet(isPresented: $showServer) { ServerSheet().presentationDetents([.medium]) }
     }
@@ -131,7 +132,7 @@ struct OnboardingView: View {
                     .padding(.horizontal, Space.m).frame(height: 44)
                     .background(LC.Color.surface, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).strokeBorder(LC.Color.hairline, lineWidth: 1))
-                Button("Go") { Task { await signInForTesting() } }.buttonStyle(.lcSubtle).frame(width: 72)
+                Button("Go") { Task { await signInForTesting() } }.buttonStyle(.lcSubtle).frame(minWidth: 72).fixedSize()
                     .disabled(busy || testName.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }

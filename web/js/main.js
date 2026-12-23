@@ -209,7 +209,7 @@ class App {
       h("span", {}, on ? "Listening" : "Capture off"),
       h("span", { class: "count" }, `${this.capture.count} sentences today`),
     );
-    this.accessory.setAttribute("aria-label", on ? `Capture on, ${this.capture.count} sentences today` : "Capture off");
+    this.accessory.setAttribute("aria-description", "Opens capture controls");
   }
 
   render(anim = null) {

@@ -140,6 +140,7 @@ details.natural p { font-family: var(--tgt); font-size: 17px; color: var(--lc-te
 .tgt-xl { font-family: var(--tgt); font-size: 38px; line-height: 44px; }
 .reason { font-size: 13px; color: var(--lc-text-secondary); }
 .hint { font-size: 13px; color: var(--lc-accent); }
+.hint.reveal { background: none; border: 0; padding: 8px 12px; font: inherit; font-size: 15px; color: var(--lc-accent); cursor: pointer; border-radius: 8px; }
 .ratings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
 .ratings.hidden { visibility: hidden; }
 .rate { min-height: 58px; border-radius: 14px; border: 1.5px solid currentColor; background: var(--lc-surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 600; }

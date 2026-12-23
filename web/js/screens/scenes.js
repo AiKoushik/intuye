@@ -130,7 +130,7 @@ export class SceneDetail extends Screen {
         readyDots(s.readiness.current, (v) => this.rate(v), topicTint(s.topic, s.title))),
       h("p", { class: "section-label" }, "Key phrases"),
       h("div", { class: "card" }, p.key.map((ph) => h("div", { class: "phrase-row" },
-        interlinear(ph.alignment.map((a) => ({ src: a.src, tgt: a.tgt }))),
+        interlinear(ph.alignment.map((a) => ({ src: a.src, tgt: a.tgt })), { language: this.app.lang.name }),
         h("button", { class: "iconbtn", type: "button", "aria-label": `Play ${ph.target}`, onclick: () => speak(ph.target, this.app.tts) }, icon("speaker"))))),
       h("button", { class: "btn quiet", type: "button", onclick: () => this.app.push(new Practice(this.app, s, "shadow")) }, icon("speaker"), "Shadow these: hear them, say them back"),
       h("p", { class: "section-label" }, "If you get stuck"),
@@ -178,7 +178,7 @@ export class LibraryScene extends Screen {
       h("button", { class: "btn", type: "button", onclick: () => this.use() }, "Use this scene"),
       h("p", { class: "section-label" }, "Key phrases"),
       h("div", { class: "card" }, p.key.map((ph) => h("div", { class: "phrase-row" },
-        interlinear((ph.alignment || []).map((a) => ({ src: a.src, tgt: a.tgt }))),
+        interlinear((ph.alignment || []).map((a) => ({ src: a.src, tgt: a.tgt })), { language: this.app.lang.name }),
         h("button", { class: "iconbtn", type: "button", "aria-label": `Play ${ph.target}`, onclick: () => speak(ph.target, this.app.tts) }, icon("speaker"))))),
       h("button", { class: "btn quiet", type: "button", onclick: () => this.app.push(new Practice(this.app, s, "shadow")) }, icon("speaker"), "Shadow these: hear them, say them back"),
       h("p", { class: "section-label" }, "If you get stuck"),
@@ -231,7 +231,7 @@ class NewSceneSheet extends Screen {
   content() {
     const tomorrow = new Date(Date.now() + 86400000); tomorrow.setMinutes(0, 0, 0);
     const local = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    this.dateInput ??= h("input", { type: "datetime-local", class: "input", value: local, style: "text-align:right;width:auto" });
+    this.dateInput ??= h("input", { type: "datetime-local", class: "input", "aria-label": "When", value: local, style: "text-align:right;width:auto" });
     this.detailsInput ??= h("textarea", { class: "input", rows: "3", placeholder: `Anything that changes what you'll say, e.g. the teacher only speaks ${this.app.lang.name}`,
       maxlength: "600", oninput: (e) => { this.details = e.target.value; } });
     const toggle = (label, checked, onchange, disabled = false) => h("label", { class: "row" }, h("span", { class: "grow" }, label),

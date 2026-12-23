@@ -94,7 +94,7 @@ struct ReviewSessionView: View {
         .padding(Space.margin)
         .background(LC.Color.canvas)
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : Motion.spring, value: model.index)
-        .animation(Motion.spring, value: model.revealed)
+        .animation(reduceMotion ? .easeInOut(duration: 0.15) : Motion.spring, value: model.revealed)
         .sensoryFeedback(.success, trigger: ratingTrigger)
         .task {
             model.batchSize = app.skills.mode("bigger_batch") ? 15 : 7
@@ -164,6 +164,7 @@ struct ReviewSessionView: View {
         .contentShape(Rectangle())
         .onTapGesture { model.revealed = true }
         .accessibilityAction(named: "Show answer") { model.revealed = true }
+        .accessibilityHint(model.revealed ? "" : "Double-tap to show the answer")
     }
 
     private var ratings: some View {
