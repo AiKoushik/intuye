@@ -5,6 +5,7 @@ The `iPhone` workflow in [`.github/workflows/ios.yml`](../.github/workflows/ios.
 | Job | When it runs | Needs |
 |---|---|---|
 | iPhone build | Every pull request that touches `ios/`, and pushes to `develop` and `main` | Nothing. It runs the IntuyeKit tests and builds for the Simulator without signing. |
+| Sideload build | Pushes to `develop` and `main`, tags, and by hand | Nothing. It builds an unsigned `.ipa` you can install with a free Apple ID, as in [18-sideloading.md](18-sideloading.md). |
 | TestFlight | When you start the workflow by hand with "Upload to TestFlight" ticked, or when a `v*` tag is pushed | The Apple account steps and GitHub settings below. Until `APPLE_BUNDLE_ID` exists the job is skipped. |
 
 The build number is the workflow's run number, so every upload is higher than the last. The version is `MARKETING_VERSION` in `ios/project.yml`.

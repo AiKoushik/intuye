@@ -200,6 +200,27 @@ public actor APIClient {
         return s.user
     }
 
+    /// Name-only sign-in for a test build talking to your own development server (POST /v1/auth/dev).
+    /// The server only offers it when DEV_LOGIN_ENABLED is on and it isn't production; see `about()`.
+    public func testSignIn(name: String) async throws -> UserDTO? {
+        struct Body: Encodable { let name: String }
+        let s = try await send("POST", "/v1/auth/dev", body: Body(name: name), authorized: false, as: SessionDTO.self)
+        tokens.save(StoredSession(accessToken: s.accessToken, refreshToken: s.refreshToken,
+                                  accessExpiry: Date().addingTimeInterval(TimeInterval(s.expiresIn))))
+        return s.user
+    }
+
+    /// What a server says about itself (GET /about), or nil when it can't be reached. Works for any address,
+    /// so the server setting can check one before switching to it.
+    public nonisolated static func about(at baseURL: URL, session: URLSession = .shared) async -> AboutDTO? {
+        guard let url = URL(string: "/about", relativeTo: baseURL) else { return nil }
+        var req = URLRequest(url: url, timeoutInterval: 6)
+        req.setValue("application/json", forHTTPHeaderField: "Accept")
+        guard let (data, resp) = try? await session.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
+        return try? d.decode(AboutDTO.self, from: data)
+    }
+
     public func signOut() async {
         if let s = tokens.load() {
             _ = try? await send("POST", "/v1/auth/logout", body: ["refresh_token": s.refreshToken], authorized: false, as: Empty.self)

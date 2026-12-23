@@ -48,8 +48,7 @@ final class AppModel {
     var firstName: String? { me?.user.displayName?.split(separator: " ").first.map(String.init) }
 
     init() {
-        let raw = Bundle.main.object(forInfoDictionaryKey: "LCAPIBaseURL") as? String ?? "http://localhost:8000"
-        let baseURL = URL(string: raw) ?? URL(string: "http://localhost:8000")!
+        let baseURL = ServerConfig.current  // the built-in server, or the one chosen in Server (ServerSheet)
         attest = AttestService(baseURL: baseURL)
         api = APIClient(baseURL: baseURL, tokens: KeychainStore(), signer: attest)
         capture = AmbientCapture(transcriber: transcriber, api: api)

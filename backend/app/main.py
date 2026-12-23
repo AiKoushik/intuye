@@ -66,7 +66,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Name, licence and where to get the source (AGPL-3.0-or-later, section 13)."""
         return {"name": "Intuye", "slogan": "Sense it. Say it.", "version": app.version,
                 "license": "AGPL-3.0-or-later", "source": settings.source_url, "privacy": settings.privacy_url,
-                "connector": "/mcp" if settings.mcp_enabled else None}
+                "connector": "/mcp" if settings.mcp_enabled else None,
+                # A test build on your own server shows a name-only sign-in (never in production, see config.py)
+                "test_sign_in": settings.dev_login_enabled and settings.env != "production"}
 
     @app.get("/privacy", include_in_schema=False)
     async def privacy():

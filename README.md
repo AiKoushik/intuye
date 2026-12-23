@@ -110,7 +110,7 @@ The model needs tool calling, since the agents use tools for structured output a
 
 ## Build the iPhone app
 
-You need a Mac with Xcode 26 or later to run it. Without a Mac, the `iPhone` workflow builds it on GitHub and can upload it to TestFlight, as described in [`docs/15-testflight.md`](docs/15-testflight.md).
+You need a Mac with Xcode 26 or later to run it. Without a Mac, the `iPhone` workflow builds it on GitHub and can upload it to TestFlight, as described in [`docs/15-testflight.md`](docs/15-testflight.md). Without the paid Apple Developer Program, install the unsigned build with a free Apple ID and point it at the backend on your computer, as in [`docs/18-sideloading.md`](docs/18-sideloading.md).
 
 ```bash
 brew install xcodegen
@@ -133,7 +133,7 @@ cd ios && xcodegen generate && open Intuye.xcodeproj
 | [`web/`](web/) | The web test build |
 | [`ios/`](ios/) | XcodeGen project, `IntuyeKit` package and the SwiftUI app |
 | [`design/`](design/) | Colour source, token generator and the clickable prototype |
-| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, TestFlight, connector, skills and perks |
+| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, TestFlight, connector, skills and perks, sideloading |
 | [`docs/research/`](docs/research/) | Studies behind the product, one folder each: [demand](docs/research/demand/README.md) and [UI and UX](docs/research/ux/README.md) |
 | [`scripts/`](scripts/) | Run scripts for Windows, macOS and Linux, the end to end test runner and the GitHub setup script |
 | [`integrations/`](integrations/) | The plugin for Claude and ChatGPT, with the connector's address and its skill |

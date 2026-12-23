@@ -12,7 +12,10 @@ struct OnboardingView: View {
     @State private var nonce = Nonce.random()
     @State private var error: String?
     @State private var busy = false
-
+    /// What the server says about itself: nil while checking, .some(nil) when it can't be reached.
+    @State private var about: AboutDTO??
+    @State private var showServer = false
+    @State private var testName = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xl) {
@@ -24,11 +27,36 @@ struct OnboardingView: View {
             }
             Spacer()
             if let error { ErrorBanner(message: error) }
+            serverRow
         }
         .padding(.horizontal, Space.margin)
-        .padding(.bottom, Space.xl)
+        .padding(.bottom, Space.l)
         .background(LC.Color.canvas)
         .animation(Motion.spring, value: step)
+        .task { about = .some(await APIClient.about(at: model.api.baseURL)) }
+        .sheet(isPresented: $showServer) { ServerSheet().presentationDetents([.medium]) }
+    }
+
+    /// Which server this is, and a way to change it. Quiet unless the server can't be reached or isn't the built-in one.
+    @ViewBuilder private var serverRow: some View {
+        let unreachable = about == .some(nil)
+        if unreachable || ServerConfig.isCustom {
+            Button { showServer = true } label: {
+                HStack(spacing: Space.s) {
+                    Image(systemName: unreachable ? "exclamationmark.triangle" : "server.rack")
+                    Text(unreachable ? "Can't reach \(ServerConfig.label(model.api.baseURL))" : ServerConfig.label(model.api.baseURL))
+                    Spacer()
+                    Text("Change").foregroundStyle(LC.Color.accent)
+                }
+                .font(.lcCaption)
+                .foregroundStyle(unreachable ? LC.Color.danger : LC.Color.textSecondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(unreachable ? "Can't reach the server. Change server" : "Server \(ServerConfig.label(model.api.baseURL)). Change")
+        } else {
+            Button("Server") { showServer = true }.font(.lcCaption).foregroundStyle(LC.Color.textTertiary)
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
     }
 
     private var welcome: some View {
@@ -88,8 +116,47 @@ struct OnboardingView: View {
             .padding(.top, Space.l)
             Text("We never see your Apple ID password. Audio stays on your iPhone.")
                 .font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
+            if case .some(.some(let a)) = about, a.testSignIn == true { testSignIn }
             Link("Privacy policy", destination: model.api.privacyURL).font(.lcCaption)
         }
+    }
+
+    /// Your own development server offers a name-only sign-in, for sideloaded builds that can't use Sign in with Apple.
+    private var testSignIn: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Test sign-in").font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
+            HStack(spacing: Space.s) {
+                TextField("Your name", text: $testName)
+                    .textContentType(.givenName).submitLabel(.go).onSubmit { Task { await signInForTesting() } }
+                    .padding(.horizontal, Space.m).frame(height: 44)
+                    .background(LC.Color.surface, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).strokeBorder(LC.Color.hairline, lineWidth: 1))
+                Button("Go") { Task { await signInForTesting() } }.buttonStyle(.lcSubtle).frame(width: 72)
+                    .disabled(busy || testName.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .padding(.top, Space.s)
+    }
+
+    private func signInForTesting() async {
+        let name = testName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        busy = true; defer { busy = false }
+        do {
+            try await model.api.testSignIn(name: name)
+            await finishSignIn()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Saves the choices from onboarding once there's a session, whichever way you signed in.
+    private func finishSignIn() async {
+        _ = try? await model.api.updateSettings(["dialect": dialect.isEmpty ? model.lang.defaultVariety : dialect])
+        _ = try? await model.api.updateLevel(level)
+        if level == 0 { UserDefaults.standard.set(0.75, forKey: "voice.rate") }  // beginners start slower (docs/research/ux)
+        await model.didSignIn()
+        model.selectedTab = .say
     }
 
     private func choice(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -119,11 +186,7 @@ struct OnboardingView: View {
             let name = [cred.fullName?.givenName, cred.fullName?.familyName].compactMap { $0 }.joined(separator: " ")
             do {
                 try await model.api.signInWithApple(identityToken: token, rawNonce: nonce, displayName: name.isEmpty ? nil : name)
-                _ = try? await model.api.updateSettings(["dialect": dialect.isEmpty ? model.lang.defaultVariety : dialect])
-                _ = try? await model.api.updateLevel(level)
-                if level == 0 { UserDefaults.standard.set(0.75, forKey: "voice.rate") }  // beginners start slower (docs/research/ux)
-                await model.didSignIn()
-                model.selectedTab = .say
+                await finishSignIn()
             } catch {
                 self.error = error.localizedDescription
             }
