@@ -38,7 +38,7 @@ jobs:
       run:
         working-directory: ios
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use the newest Xcode 26
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
@@ -64,7 +64,7 @@ jobs:
           { echo "## Build errors"; echo '```'; grep -hE "error:" ci/*.log | sed "s#$GITHUB_WORKSPACE/##" | sort -u | head -200; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           grep -hE "error:" ci/*.log | sed "s#$GITHUB_WORKSPACE/##" | sort -u > ci/errors.txt || true
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-logs
           path: ios/ci/*
@@ -79,7 +79,7 @@ jobs:
       run:
         working-directory: ios
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use the newest Xcode 26
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
       - run: brew install xcodegen
@@ -100,7 +100,7 @@ jobs:
           cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
           (cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/Intuye-unsigned.ipa" Payload)
           ls -lh "$RUNNER_TEMP/Intuye-unsigned.ipa"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Intuye-unsigned-ipa
           path: ${{ runner.temp }}/Intuye-unsigned.ipa
@@ -123,7 +123,7 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
       ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check the settings are there
         run: |
           missing=""
