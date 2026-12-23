@@ -29,6 +29,7 @@ struct SayView: View {
     @FocusState private var focused: Bool
     @State private var typing = false
     @AppStorage("voice.handsFree") private var handsFree = false
+    @State private var showLifeline = false
     @AppStorage("voice.rate") private var rate = 1.0
     @AppStorage("voice.autoSpeak") private var autoSpeak = true
     @State private var visible = false
@@ -95,7 +96,12 @@ struct SayView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink { PhrasebookView() } label: { Image(systemName: "star").accessibilityLabel("Phrasebook") }
             }
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink { LifelineView() } label: { Image(systemName: "airpods").accessibilityLabel("Lifeline") }
+            }
         }
+        .onChange(of: app.lifelineRequest) { showLifeline = true }
+        .navigationDestination(isPresented: $showLifeline) { LifelineView(startNow: true) }
         .safeAreaInset(edge: .bottom) { voiceBar }
         .onAppear { visible = true }
         .onDisappear { visible = false; app.speaker.stop(); app.listening = false }  // hands-free stays on as a setting, but never listens off screen

@@ -19,6 +19,10 @@ final class AppModel {
     var reviewRequest = 0
     /// Opens a 60 second review (the Speed round perk's "Try it").
     var speedReviewRequest = 0
+    /// Opens the lifeline and starts it (Siri, Shortcuts, the Action Button).
+    var lifelineRequest = 0
+    /// The live lifeline (R4): "how do I say ..." answered in your earbuds.
+    @ObservationIgnored lazy var lifeline = Lifeline(app: self)
     private var pendingLink: URL?
 
     let api: APIClient

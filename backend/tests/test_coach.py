@@ -37,6 +37,16 @@ async def test_spanish_to_english_is_one_short_line(client, auth):
     assert body["intent"] == "to_native" and body["close"] == "How's it going?" and body["natural"] is None
 
 
+async def test_lifeline_lookups_are_kept_as_lifeline_sentences(client, auth):
+    r = await client.post("/v1/coach", json={"text": "tooth", "direction": "to_target", "source": "lifeline"}, headers=auth)
+    assert r.status_code == 200, r.text
+    assert r.json()["intent"] == "to_target" and r.json()["close"]
+    moments = (await client.get("/v1/utterances", headers=auth)).json()["items"]
+    assert [m["source"] for m in moments] == ["lifeline"]
+    bad = await client.post("/v1/coach", json={"text": "tooth", "source": "ambient"}, headers=auth)
+    assert bad.status_code == 422
+
+
 async def test_explicit_question_gets_short_answer_only(client, auth):
     r = await client.post("/v1/coach", json={"text": "when do I use usted?"}, headers=auth)
     body = r.json()

@@ -99,7 +99,7 @@ class Utterance(Base):
     user_id: Mapped[str] = UserFK()
     text: Mapped[str] = mapped_column(Text)
     lang_mix: Mapped[float] = mapped_column(Float, default=0.0)  # share of English tokens
-    source: Mapped[str] = mapped_column(String(16))  # say | ambient | rehearsal
+    source: Mapped[str] = mapped_column(String(16))  # say | ambient | rehearsal | lifeline
     topic: Mapped[str | None] = mapped_column(String(64), index=True)
     lang: Mapped[str] = mapped_column(String(8), default="es", server_default="es")  # target language when spoken
     # Database column names predate language packs ("es"); attributes are language-neutral.

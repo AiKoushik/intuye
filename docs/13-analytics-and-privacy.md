@@ -31,7 +31,8 @@ Events (source of truth is `backend/app/analytics/__init__.py`)
 | `practice_done` | `drill`, `shadow` | A drill or shadowing set is finished |
 | `capture_on` | `windows`, `always` | Capture is turned on |
 | `own_voice_set_up` | | The own-voice filter learns a voice (the voice itself never leaves the phone) |
-| `siri_used` | `how_do_i_say`, `what_does_it_mean`, `talk_now`, `capture`, `review` | An App Intent runs |
+| `lifeline_used` | `phrasebook`, `device`, `server` | The lifeline answers, and which answer came first |
+| `siri_used` | `how_do_i_say`, `what_does_it_mean`, `talk_now`, `capture`, `review`, `lifeline` | An App Intent runs |
 
 The server also records two events for the connector ([16-connector.md](16-connector.md)), with platform `mcp` and no install id. They're never accepted from the apps, and the summary reports them apart from installs.
 

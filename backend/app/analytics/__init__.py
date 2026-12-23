@@ -16,7 +16,8 @@ EVENTS: dict[str, frozenset[str] | None] = {
     "practice_done": frozenset({"drill", "shadow"}),
     "capture_on": frozenset({"windows", "always"}),
     "own_voice_set_up": None,
-    "siri_used": frozenset({"how_do_i_say", "what_does_it_mean", "talk_now", "capture", "review"}),
+    "lifeline_used": frozenset({"phrasebook", "device", "server"}),
+    "siri_used": frozenset({"how_do_i_say", "what_does_it_mean", "talk_now", "capture", "review", "lifeline"}),
 }
 
 MCP_PLATFORM = "mcp"  # `platform` of connector events

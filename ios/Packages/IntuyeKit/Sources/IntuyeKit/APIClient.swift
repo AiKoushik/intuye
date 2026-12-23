@@ -249,8 +249,8 @@ public actor APIClient {
 
     // MARK: Features
 
-    public func coach(_ text: String, direction: CoachDirection = .auto) async throws -> CoachResult {
-        try await send("POST", "/v1/coach", body: CoachRequest(text: text, direction: direction))
+    public func coach(_ text: String, direction: CoachDirection = .auto, source: String = "say") async throws -> CoachResult {
+        try await send("POST", "/v1/coach", body: CoachRequest(text: text, direction: direction, source: source))
     }
     public func upload(_ items: [UtteranceUpload]) async throws -> IngestResult {
         try await send("POST", "/v1/utterances", body: UtteranceBatch(items: items))
