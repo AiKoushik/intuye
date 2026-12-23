@@ -60,6 +60,7 @@ struct CaptureSheet: View {
                 if let err = model.capture.lastError {
                     Section { Text(err).foregroundStyle(LC.Color.danger) }
                 }
+                OwnVoiceSection()
                 NeverRecordSection(adding: $addingPlace)
                 Section {
                     Button("Forget last 10 minutes", role: .destructive) {

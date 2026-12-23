@@ -2,8 +2,8 @@ import Foundation
 import IntuyeKit
 
 /// Ambient capture: transcribes your sentences on-device during the windows you choose and queues the text.
-/// It never listens inside a never-record place (H7).
-/// P2 hardening still to do: own-voice filtering (speaker enrolment) and long-run background survival checks.
+/// It never listens inside a never-record place (H7), and with a voiceprint set up it keeps only the learner's own
+/// sentences (H6, OwnVoice). P2 hardening still to do: long-run background survival checks.
 @MainActor
 @Observable
 final class AmbientCapture {
@@ -20,6 +20,8 @@ final class AmbientCapture {
     var windows: [Range<Int>] = [9..<12, 18..<21]
     private(set) var sentencesToday = 0
     private(set) var isListening = false
+    /// Whether the current listening session checks voices (it started with the filter on and set up).
+    private(set) var isFilteringVoices = false
     private(set) var lastError: String?
     var isPausedForHoldToTalk = false
     /// Set by the app: the never-record place the phone is in right now, if any.
@@ -30,10 +32,12 @@ final class AmbientCapture {
     private let api: APIClient
     private var ticker: Task<Void, Never>?
     private let activity = CaptureActivityController()
+    let ownVoice: OwnVoice
 
-    init(transcriber: LiveTranscriber, api: APIClient) {
+    init(transcriber: LiveTranscriber, api: APIClient, ownVoice: OwnVoice) {
         self.transcriber = transcriber
         self.api = api
+        self.ownVoice = ownVoice
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         self.queue = OfflineQueue(fileURL: dir.appendingPathComponent("capture-queue.json"))
@@ -66,10 +70,14 @@ final class AmbientCapture {
 
     func reconcile() async {
         if shouldListen && !isListening {
-            transcriber.onFinal = { [weak self] sentence in self?.capture(sentence) }
+            let sink = ownVoice.isActive ? VoiceFrameSink() : nil
+            transcriber.onFinal = { [weak self] sentence, start, end in
+                self?.heard(sentence, frames: sink?.frames(from: start, to: end))
+            }
             do {
-                try await transcriber.start(locale: Locale(identifier: "en-US"), continuous: true)  // ambient capture hears the learner's own language
-                isListening = true; lastError = nil
+                // Ambient capture hears the learner's own language.
+                try await transcriber.start(locale: Locale(identifier: "en-US"), continuous: true, voice: sink)
+                isListening = true; isFilteringVoices = sink != nil; lastError = nil
             } catch {
                 lastError = error.localizedDescription
             }
@@ -81,18 +89,41 @@ final class AmbientCapture {
         publish()
     }
 
+    /// Starts listening again, e.g. after the own-voice filter was turned on, off or set up.
+    func restart() async {
+        if isListening {
+            await transcriber.stop()
+            transcriber.onFinal = nil
+            isListening = false
+        }
+        await reconcile()
+    }
+
     /// Widgets, the capture control and the Live Activity show what capture is doing.
     private func publish() {
         WidgetSync.capture(on: mode != .off, sentences: sentencesToday)
         activity.update(listening: isListening, mode: mode.rawValue, sentences: sentencesToday)
     }
 
-    private func capture(_ sentence: String) {
+    /// A finished sentence. With the filter on, someone else's voice is set aside instead of kept.
+    private func heard(_ sentence: String, frames: [VoiceFrame]?) {
         guard sentence.split(separator: " ").count >= 2 else { return }  // skip "um", "okay"
+        if let frames, ownVoice.isActive {
+            let (verdict, print) = ownVoice.judge(frames)
+            guard verdict.keep else {
+                ownVoice.skip(sentence, at: Date(), print: print, score: verdict.score)
+                return
+            }
+        }
+        keep(sentence, spokenAt: Date())
+    }
+
+    /// Queues a sentence for upload: one just heard, or one rescued from the skipped list ("That was me").
+    func keep(_ sentence: String, spokenAt: Date) {
         sentencesToday += 1
         UserDefaults.standard.set(sentencesToday, forKey: Self.todayKey)
         publish()
-        Task { await queue.append(UtteranceUpload(text: sentence, spokenAt: Date())) }
+        Task { await queue.append(UtteranceUpload(text: sentence, spokenAt: spokenAt)) }
     }
 
     func flush() async {

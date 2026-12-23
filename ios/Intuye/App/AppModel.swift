@@ -24,6 +24,8 @@ final class AppModel {
     let api: APIClient
     let attest: AttestService
     let transcriber = LiveTranscriber()
+    /// The own-voice filter's voiceprint and settings (H6). Stays on this iPhone.
+    let ownVoice = OwnVoice()
     let capture: AmbientCapture
     let neverRecord = NeverRecordPlaces()
     let speaker = Speaker()
@@ -52,7 +54,7 @@ final class AppModel {
         let baseURL = ServerConfig.current  // the built-in server, or the one chosen in Server (ServerSheet)
         attest = AttestService(baseURL: baseURL)
         api = APIClient(baseURL: baseURL, tokens: KeychainStore(), signer: attest)
-        capture = AmbientCapture(transcriber: transcriber, api: api)
+        capture = AmbientCapture(transcriber: transcriber, api: api, ownVoice: ownVoice)
         analytics = Analytics(api: api)
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
@@ -129,6 +131,7 @@ final class AppModel {
 
     func signOut() async {
         await api.signOut()
+        ownVoice.delete()  // the next person to sign in on this iPhone shouldn't inherit a voiceprint
         signedOut()
     }
 

@@ -30,6 +30,7 @@ Events (source of truth is `backend/app/analytics/__init__.py`)
 | `lesson_opened` | | A grammar lesson loads |
 | `practice_done` | `drill`, `shadow` | A drill or shadowing set is finished |
 | `capture_on` | `windows`, `always` | Capture is turned on |
+| `own_voice_set_up` | | The own-voice filter learns a voice (the voice itself never leaves the phone) |
 | `siri_used` | `how_do_i_say`, `what_does_it_mean`, `talk_now`, `capture`, `review` | An App Intent runs |
 
 The server also records two events for the connector ([16-connector.md](16-connector.md)), with platform `mcp` and no install id. They're never accepted from the apps, and the summary reports them apart from installs.
@@ -71,6 +72,7 @@ Answers for App Store Connect, App Privacy. Recheck them before every submission
 | Other user content (sentences as text, scenes, rehearsals, calendar titles when imported) | Yes | Yes | No | App functionality |
 | Product interaction (anonymous events above) | Yes | No | No | Analytics |
 | Audio data | No (stays on the device) | | | |
+| Voiceprint for the own-voice filter | No (stays on the device, left out of backups) | | | |
 | Precise or coarse location | No (stays on the device) | | | |
 | Email address, contacts, health, financial, browsing history, identifiers for advertising | No | | | |
 
