@@ -60,6 +60,13 @@ public struct CoachResult: Codable, Hashable, Sendable, Identifiable {
     public let lessons: [LessonLink]?     // grammar patterns in what you said (Pattern spotter perk)
     public let targetShare: Double?       // how much was already the language you're learning (Less English perk)
     public var id: String { utteranceId ?? (source + close + (answer ?? "")) }
+
+    /// For answers made on the phone (the offline translator), which have no alignment or saved utterance.
+    public init(intent: CoachIntent, source: String, close: String, natural: String? = nil, alignment: [AlignedPair] = [],
+                answer: String? = nil, utteranceId: String? = nil, lessons: [LessonLink]? = nil, targetShare: Double? = nil) {
+        self.intent = intent; self.source = source; self.close = close; self.natural = natural; self.alignment = alignment
+        self.answer = answer; self.utteranceId = utteranceId; self.lessons = lessons; self.targetShare = targetShare
+    }
 }
 
 // MARK: Capture

@@ -9,6 +9,7 @@ final class SayModel {
         let result: CoachResult
         var revealed = false          // Try first perk
         var echo: PracticeResult?     // Echo perk
+        var offline = false           // made on this iPhone because the coach couldn't be reached (P9)
     }
     var results: [Item] = []
     var draft = ""
@@ -228,12 +229,28 @@ struct SayView: View {
             if speaking { await app.speaker.waitUntilIdle(limit: .seconds(30)); speaking = false }
             if handsFree && visible && !stopRequested && micMode == .idle { await listen() }
         } catch {
-            model.busy = false; speaking = false
+            speaking = false
+            if (error as? APIError) == .offline, await translateOnDevice(t) { return }
+            model.busy = false
             model.error = (error as? APIError) == .offline
                 ? "Couldn't reach your coach. Your sentence is kept, so retry when you're back online."
                 : error.localizedDescription
             model.draft = t; typing = true
         }
+    }
+
+    /// Offline: a short translation from Apple's on-device model, marked as such on the card. False when it can't help.
+    private func translateOnDevice(_ t: String) async -> Bool {
+        guard OnDeviceTranslator.isEnabled, OnDeviceTranslator.isReady(for: app.lang.code) else { return false }
+        model.busy = true
+        defer { model.busy = false }
+        guard let r = try? await OnDeviceTranslator.translate(t, language: app.lang.name, variety: app.variety.label) else { return false }
+        model.results.append(SayModel.Item(result: r, offline: true))
+        model.draft = ""; model.pendingText = ""; model.pendingSource = ""
+        if VoiceSettings.autoSpeak && !stopRequested && !(app.skills.mode("try_first") && r.intent == .toTarget) {
+            app.speaker.queue(r.close, voice: r.intent == .toTarget ? app.tts : "en-US")
+        }
+        return true
     }
 }
 
@@ -273,8 +290,19 @@ struct ResultCard: View {
                     }
                     if let e = item.echo { score(e) }
                 }
+            } else if result.alignment.isEmpty {
+                // Offline answers have no word by word alignment: the sentence and its translation.
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(result.source).font(.lcSource).foregroundStyle(LC.Color.textSecondary)
+                    Text(result.close).font(result.intent == .toTarget ? .lcTarget : .lcBody)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 InterlinearLine(pairs: result.alignment, bottomIsEnglish: result.intent == .toNative)
+            }
+            if item.offline {
+                Label("Translated on this iPhone while offline. Ask your coach again later for a closer version.", systemImage: "wifi.slash")
+                    .font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
             }
             if app.skills.mode("less_english"), let share = result.targetShare {
                 VStack(alignment: .leading, spacing: 4) {
