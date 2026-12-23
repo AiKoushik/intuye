@@ -1,6 +1,6 @@
 # Intuye Privacy Policy
 
-Effective 22 December 2026
+Effective 23 December 2026
 
 Intuye helps you say things in a new language, close to your own words. This policy explains what Intuye keeps, why, for how long, and what you can do about it. It covers the Intuye iPhone app, the Intuye service it talks to, and the Intuye connector for AI assistants such as Claude and ChatGPT.
 
@@ -34,6 +34,7 @@ Intuye is free software. If someone runs their own copy of the Intuye server, th
 
 * Audio. Hold to talk, capture and pronunciation practice all turn speech into text on the phone.
 * Your location and your never record places. They're used on the phone only, to pause capture where you asked it not to listen.
+* Your voiceprint, if you teach Intuye your voice. It's a short summary of how your voice sounds, used on the phone only so capture keeps your sentences and skips other voices. It isn't included in backups, and it's deleted when you tap Delete my voice, sign out or delete your account. Sentences it skips stay on the phone until midnight and are only sent if you tap That was me.
 * Your saved phrasebook.
 
 ## The shared scene library

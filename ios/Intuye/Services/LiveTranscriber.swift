@@ -1,5 +1,7 @@
 import AVFoundation
+import CoreMedia
 import Foundation
+import IntuyeKit
 import Speech
 
 enum CaptureError: LocalizedError {
@@ -22,8 +24,9 @@ final class LiveTranscriber {
     private(set) var isRunning = false
     private(set) var level: Float = 0
 
-    /// Called for each finalised segment (ambient capture turns these into moments).
-    var onFinal: ((String) -> Void)?
+    /// Called for each finalised segment with where it sits in the audio, in seconds from the start
+    /// (ambient capture turns these into moments, and the own-voice filter checks who said them).
+    var onFinal: ((_ text: String, _ start: Double, _ end: Double) -> Void)?
 
     private let engine = AVAudioEngine()
     private var analyzer: SpeechAnalyzer?
@@ -31,7 +34,8 @@ final class LiveTranscriber {
     private var resultsTask: Task<Void, Never>?
     private var finalized = ""
 
-    func start(locale: Locale, continuous: Bool = false) async throws {
+    /// `voice`, when given, also receives the audio as 16 kHz samples for the own-voice filter (H6).
+    func start(locale: Locale, continuous: Bool = false, voice: VoiceFrameSink? = nil) async throws {
         guard !isRunning else { return }
         guard await AVAudioApplication.requestRecordPermission() else { throw CaptureError.micDenied }
         guard let supported = await SpeechTranscriber.supportedLocale(equivalentTo: locale) else { throw CaptureError.unsupportedLocale }
@@ -54,8 +58,13 @@ final class LiveTranscriber {
         let node = engine.inputNode
         let inputFormat = node.outputFormat(forBus: 0)
         guard let converter = AVAudioConverter(from: inputFormat, to: format) else { throw CaptureError.noAudioFormat }
+        let voiceTap = voice.flatMap { sink -> VoiceTap? in
+            guard let f = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: VoiceFeatureExtractor.sampleRate, channels: 1, interleaved: false),
+                  let c = AVAudioConverter(from: inputFormat, to: f) else { return nil }
+            return VoiceTap(sink: sink, converter: c, format: f)
+        }
         node.installTap(onBus: 0, bufferSize: 4096, format: inputFormat,
-                        block: Self.makeTap(converter: converter, outFormat: format, continuation: continuation) { [weak self] level in
+                        block: Self.makeTap(converter: converter, outFormat: format, continuation: continuation, voice: voiceTap) { [weak self] level in
                             Task { @MainActor in self?.level = level }
                         })
         engine.prepare()
@@ -75,7 +84,10 @@ final class LiveTranscriber {
                         self.finalized += chunk
                         self.text = self.finalized
                         let trimmed = chunk.trimmingCharacters(in: .whitespacesAndNewlines)
-                        if !trimmed.isEmpty { self.onFinal?(trimmed) }
+                        let start = result.range.start.seconds, end = result.range.end.seconds
+                        if !trimmed.isEmpty {
+                            self.onFinal?(trimmed, start.isFinite ? start : 0, end.isFinite ? end : 0)
+                        }
                     } else {
                         self.text = self.finalized + chunk
                     }
@@ -101,9 +113,17 @@ final class LiveTranscriber {
         return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// The own-voice filter's copy of the audio: converted to 16 kHz mono and summarised by the sink.
+    struct VoiceTap {
+        let sink: VoiceFrameSink
+        let converter: AVAudioConverter
+        let format: AVAudioFormat
+    }
+
     /// Built outside the main actor: the tap runs on the audio thread.
     nonisolated private static func makeTap(converter: AVAudioConverter, outFormat: AVAudioFormat,
                                             continuation: AsyncStream<AnalyzerInput>.Continuation,
+                                            voice: VoiceTap?,
                                             level: @escaping @Sendable (Float) -> Void) -> AVAudioNodeTapBlock {
         { buffer, _ in
             if let data = buffer.floatChannelData?[0] {
@@ -112,18 +132,28 @@ final class LiveTranscriber {
                 for i in 0..<n { sum += data[i] * data[i] }
                 level(min(1, sqrt(sum / Float(max(n, 1))) * 8))
             }
-            let ratio = outFormat.sampleRate / buffer.format.sampleRate
-            let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 1
-            guard let out = AVAudioPCMBuffer(pcmFormat: outFormat, frameCapacity: capacity) else { return }
-            var consumed = false
-            var error: NSError?
-            converter.convert(to: out, error: &error) { _, status in
-                if consumed { status.pointee = .noDataNow; return nil }
-                consumed = true
-                status.pointee = .haveData
-                return buffer
+            if let out = convert(buffer, with: converter, to: outFormat) {
+                continuation.yield(AnalyzerInput(buffer: out))
             }
-            if error == nil, out.frameLength > 0 { continuation.yield(AnalyzerInput(buffer: out)) }
+            if let voice, let out = convert(buffer, with: voice.converter, to: voice.format), let data = out.floatChannelData?[0] {
+                voice.sink.append(Array(UnsafeBufferPointer(start: data, count: Int(out.frameLength))))
+            }
         }
+    }
+
+    nonisolated private static func convert(_ buffer: AVAudioPCMBuffer, with converter: AVAudioConverter,
+                                            to format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        let ratio = format.sampleRate / buffer.format.sampleRate
+        let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 1
+        guard let out = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return nil }
+        var consumed = false
+        var error: NSError?
+        converter.convert(to: out, error: &error) { _, status in
+            if consumed { status.pointee = .noDataNow; return nil }
+            consumed = true
+            status.pointee = .haveData
+            return buffer
+        }
+        return error == nil && out.frameLength > 0 ? out : nil
     }
 }

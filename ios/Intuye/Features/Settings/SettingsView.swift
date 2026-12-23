@@ -146,6 +146,7 @@ struct SettingsView: View {
         do {
             try await app.api.deleteAccount()
             KeychainStore.setString(nil, for: "attestKeyId")
+            app.ownVoice.delete()
             app.signedOut()
             dismiss()
         } catch { self.error = error.localizedDescription }

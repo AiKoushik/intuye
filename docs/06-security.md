@@ -16,6 +16,7 @@ device), carries the minimum data, and can only touch that user's rows. Audit ta
 | Data exposure | Logs leaking transcripts | No request bodies in logs; request IDs only; transcripts encrypted at rest by the database volume |
 | Privacy overreach | Audio uploaded | Architecture: audio never leaves the phone; only text is sent |
 | Capture in sensitive places | Sentences captured at a clinic or office | Never-record places: on-device geofences (CLMonitor) pause capture; the places and the phone's location never leave the device |
+| Other people's speech | A TV, a podcast or a colleague's sentences stored as the learner's | Own-voice filter (H6): a voiceprint learned from 30 seconds of reading, kept only on the phone (Application Support, left out of backups, protected until first unlock), deleted with "Delete my voice", signing out or deleting the account. Skipped sentences stay on the phone until midnight and are never uploaded unless the learner taps "That was me" |
 
 ## Step by step
 
