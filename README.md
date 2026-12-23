@@ -1,6 +1,7 @@
 # Intuye
 
 [![CI](https://github.com/AiKoushik/intuye/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/AiKoushik/intuye/actions/workflows/ci.yml)
+[![iPhone](https://github.com/AiKoushik/intuye/actions/workflows/ios.yml/badge.svg?branch=develop)](https://github.com/AiKoushik/intuye/actions/workflows/ios.yml)
 [![Licence AGPL-3.0-or-later](https://img.shields.io/badge/licence-AGPL--3.0--or--later-3A55B1)](LICENSE)
 
 **Sense it. Say it.**
@@ -19,19 +20,31 @@ Spanish is the first language. Everything specific to a language lives in a lang
 
 ## What it does
 
+Six things are at the heart of Intuye.
+
 | | |
 |---|---|
-| **Say it your way** | Type or speak English, the target language, or a mix of both. You get one short line back, aligned word by word, with new words marked. Questions about the language get an answer of three sentences at most. |
+| **Say it your way** | Tap the mic and speak English, the target language, or a mix of both (or type it). You get one short line back, aligned word by word, with new words marked, and it's spoken back to you as it arrives. Hands-free keeps the conversation going, you can cut in while it speaks, and you choose how fast it talks. Questions about the language get an answer of three sentences at most. |
 | **Scenes** | Tell it what's coming up (the dentist on Thursday, a parent teacher meeting) or let it find events in your calendar. It prepares the phrases you'll want to say, the ones you'll hear, and rescue phrases for when you get stuck. |
-| **Shared scene library** | Scenes you create are shared with other learners, anonymously unless you choose otherwise, when nothing similar exists yet. The library is searchable by meaning, by text or by voice. |
 | **Rehearse** | Role play the scene with a partner who answers in the target language. Answer in English when you're stuck and get it back in the target language. |
 | **Words that matter to you** | Every day, 5 to 10 words picked from what you said and what's coming up, each with the reason it was picked, scheduled with FSRS. |
+| **Progress** | A calm weekly reflection, how much English is left in your target language week by week, confidence by scene, and a rough level you can adopt. No streaks. |
+| **Skills and perks** | Five skills (Say, Scenes, Words, Sounds, Grammar) level up as you use them, shown quietly on Progress. Every level gives a perk point to spend in a skill tree on a new way to practise, like Try it first, Curveball, Speed round or Minimal pairs. Nothing basic is locked and nothing is ever lost. See [`docs/17-skills.md`](docs/17-skills.md). |
+
+And around them
+
+| | |
+|---|---|
+| **Shared scene library** | Scenes you create are shared with other learners, anonymously unless you choose otherwise, when nothing similar exists yet. The library is searchable by meaning, by text or by voice. |
 | **Pronunciation** | Drills and shadowing scored sound by sound, with one tip for the sound you missed. |
 | **Grammar on demand** | When your own sentences need a pattern, a 60 second lesson with three examples and one check. |
-| **Capture** | Optional listening during windows you choose. Audio stays on the phone and only text is sent. Pause any time, forget the last 10 minutes, or delete any sentence. |
-| **Progress** | A calm weekly reflection, how much English is left in your target language week by week, confidence by scene, and a rough level you can adopt. No streaks. |
+| **Capture** | Optional listening during windows you choose. Audio stays on the phone and only text is sent. Pause any time, mark places where it never listens, forget the last 10 minutes, or delete any sentence. |
 | **Reminders** | At most a few a day, never in quiet hours or within an hour of each other, and each one says why it's there. |
 | **Siri and Shortcuts** | Ask "How do I say something in Intuye" and hear the answer without opening the app. |
+
+## In Claude and ChatGPT
+
+A smaller Intuye works inside Claude, ChatGPT and other assistants that support MCP. It shows translations on Intuye's word by word card, opens grammar lessons and prepares scenes from the shared library. The assistant does the writing with its own model, so the connector costs nothing to run per use. Rehearsal, daily words, pronunciation and progress stay in the app. How to add it, and the plugin that comes with it, are in [`docs/16-connector.md`](docs/16-connector.md).
 
 ## How it's built
 
@@ -40,6 +53,7 @@ Spanish is the first language. Everything specific to a language lives in a lang
 | iPhone app | SwiftUI for iOS 26, an `IntuyeKit` Swift package (models, API client, offline queues), App Intents. Speech is recognised on the device. |
 | Backend | Python 3.11+, FastAPI, SQLAlchemy (SQLite for development, Postgres for real use). Every model call runs through a [LangChain Deep Agents](https://github.com/langchain-ai/deepagents) agent on LangGraph. |
 | Web test build | A browser copy of the iPhone screens, served by the backend in development, for trying everything without a Mac. |
+| Connector | A read-only MCP server in the backend with one MCP App card, and a plugin package for Claude and ChatGPT. |
 | Design | An OKLCH colour system generated into Swift, CSS and an asset catalog, with every text and background pair checked for contrast. |
 
 The agents are a translator, an explainer, an ingest analyst for captured sentences, a scene builder that searches the shared library and delegates to a phrase writer, a rehearsal partner and a summariser. They work with any model that supports tool calling, local or hosted. Security covers Sign in with Apple, rotating sessions, App Attest on every call, rate limits, and prompts that treat learner text as data. The details are in [`docs/`](docs/).
@@ -49,10 +63,12 @@ The agents are a translator, an explainer, an ingest analyst for captured senten
 | Part | State |
 |---|---|
 | Backend | Built. The tests pass (`pytest`) and run in CI on every pull request. |
-| Web test build | Complete for testing. An end to end browser test (`scripts/e2e.sh`) covers every screen and runs in CI. |
-| iPhone app | All screens written. Not compiled yet, so expect a round of build fixes on the first build in Xcode. |
+| Web test build | Complete for testing. An end to end browser test (`scripts/e2e.sh`) covers every screen, checks accessibility with axe-core and runs in CI, also against the container with Postgres. |
+| iPhone app | All screens written, with widgets, the own-voice filter, the lifeline, offline translation and pendant support. Builds in CI on a Mac runner for every pull request that touches `ios/`. Not yet run on a device. |
+| Connector | Built and tested, and checked with the official MCP client. Ready to host with `deploy/`, not yet in Claude's or ChatGPT's directory. |
+| Self-hosting | A container image and compose file with Postgres, tested in CI ([`docs/20-self-hosting.md`](docs/20-self-hosting.md)). |
 
-The feature by feature status is in [`docs/02-feature-list.md`](docs/02-feature-list.md).
+The feature by feature status is in [`docs/02-feature-list.md`](docs/02-feature-list.md), and what changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Try it
 
@@ -95,14 +111,14 @@ The model needs tool calling, since the agents use tools for structured output a
 
 ## Build the iPhone app
 
-You need a Mac with Xcode 26 or later.
+You need a Mac with Xcode 26 or later to run it. Without a Mac, the `iPhone` workflow builds it on GitHub and can upload it to TestFlight, as described in [`docs/15-testflight.md`](docs/15-testflight.md). Without the paid Apple Developer Program, install the unsigned build with a free Apple ID and point it at the backend on your computer, as in [`docs/18-sideloading.md`](docs/18-sideloading.md).
 
 ```bash
 brew install xcodegen
 cd ios && xcodegen generate && open Intuye.xcodeproj
 ```
 
-1. Set your Team ID in `ios/project.yml` (`DEVELOPMENT_TEAM`) and a real bundle id, and set `APPLE_TEAM_ID` and `APPLE_BUNDLE_ID` in `backend/.env` to match.
+1. Set your Team ID (`DEVELOPMENT_TEAM`) and a real bundle id (`INTUYE_BUNDLE_ID`) in `ios/project.yml`, and set `APPLE_TEAM_ID` and `APPLE_BUNDLE_ID` in `backend/.env` to match.
 2. Turn on Sign in with Apple and App Attest for the App ID in the Apple Developer portal.
 3. The Simulator can't attest, so run the backend with `APP_ATTEST_MODE=report` or `off`. On a device, point `LC_API_BASE_URL` in `project.yml` at your computer's address on the network, for example `http://192.168.1.20:8000`, and switch to `enforce` once the first registration succeeds.
 
@@ -116,13 +132,20 @@ cd ios && xcodegen generate && open Intuye.xcodeproj
 |---|---|
 | [`backend/`](backend/) | API, agents, language packs, curation, tests |
 | [`web/`](web/) | The web test build |
-| [`ios/`](ios/) | XcodeGen project, `IntuyeKit` package and the SwiftUI app |
+| [`deploy/`](deploy/) | Container image and compose file for running your own server ([`docs/20-self-hosting.md`](docs/20-self-hosting.md)) |
+| [`ios/`](ios/) | XcodeGen project, `IntuyeKit` package, the SwiftUI app and its widget extension (`Widgets`, with `Shared` code used by both) |
 | [`design/`](design/) | Colour source, token generator and the clickable prototype |
-| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages |
+| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, TestFlight, connector, skills and perks, sideloading, lifeline, self-hosting, pendant |
+| [`docs/research/`](docs/research/) | Studies behind the product, one folder each: [demand](docs/research/demand/README.md), [UI and UX](docs/research/ux/README.md), [own voice](docs/research/own-voice/README.md) and [accessibility](docs/research/accessibility/README.md) |
 | [`scripts/`](scripts/) | Run scripts for Windows, macOS and Linux, the end to end test runner and the GitHub setup script |
+| [`integrations/`](integrations/) | The plugin for Claude and ChatGPT, with the connector's address and its skill |
 | [`.github/`](.github/) | CI, Dependabot, branch rulesets, code owners, and pull request and issue templates |
 
 Design tokens are rebuilt with `python design/tokens/generate.py --check`, which fails if any colour pair misses its contrast target.
+
+## Privacy
+
+Audio and location stay on the phone, sentences are deleted after the period you choose, and usage analytics are first-party and anonymous. The full policy is in [PRIVACY.md](PRIVACY.md), and what the apps send is listed in [`docs/13-analytics-and-privacy.md`](docs/13-analytics-and-privacy.md).
 
 ## Contributing
 
@@ -138,10 +161,12 @@ Both `main` and `develop` are protected. Every change goes through a pull reques
 
 Found a security problem? Please report it privately as described in [SECURITY.md](SECURITY.md), not in an issue.
 
-Contributions are accepted under the same licence as the project.
+Contributions are accepted under the [Contributor License Agreement](CLA.md), which you agree to by ticking a box in the pull request.
 
 ## Licence
 
 Intuye is free software under the [GNU Affero General Public License v3.0 or later](LICENSE). If you run a modified version of the backend for other people over a network, the licence asks you to offer them its source. The apps link to the source from Settings, and the API serves the link at `GET /about`.
+
+The maintainer can also offer Intuye under other terms, such as a commercial licence or a paid edition, which is why contributors agree to the [Contributor License Agreement](CLA.md). The name, slogan, logo and app icon are not part of the code licence. See [TRADEMARKS.md](TRADEMARKS.md).
 
 Copyright © 2026 Ahsan Iqbal.

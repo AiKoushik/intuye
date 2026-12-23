@@ -35,7 +35,7 @@ struct SceneDetailView: View {
                         VStack(alignment: .leading, spacing: Space.s) {
                             ForEach(p.rescue) { r in targetButton(r.target) }
                         }
-                        .lcCard(wash: .rose)
+                        .lcCard()
                         NavigationLink { PracticeView(scene: s, mode: .drill) } label: {
                             Label("Drill these until they're automatic", systemImage: "bolt")
                         }
@@ -49,7 +49,7 @@ struct SceneDetailView: View {
                                 }
                             }
                         }
-                        .lcCard(wash: .sea)
+                        .lcCard()
                     }
                     NavigationLink("Rehearse") { RehearseView(scene: s) }
                         .buttonStyle(.lcPrimary)
@@ -63,7 +63,7 @@ struct SceneDetailView: View {
             .padding(.horizontal, Space.margin)
             .padding(.bottom, Space.xxl)
         }
-        .background(AmbientBackground(.sand, .sea))
+        .background(LC.Color.canvas)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
     }
@@ -83,8 +83,8 @@ struct SceneDetailView: View {
     }
 
     private func targetButton(_ text: String) -> some View {
-        Button { app.speaker.say(es, voice: app.tts, slow: true) } label: {
-            Text(es).font(.lcTarget).foregroundStyle(LC.Color.textPrimary).frame(maxWidth: .infinity, alignment: .leading)
+        Button { app.speaker.say(text, voice: app.tts, slow: true) } label: {
+            Text(text).font(.lcTarget).foregroundStyle(LC.Color.textPrimary).frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(.plain)
         .accessibilityHint("Plays it slowly")

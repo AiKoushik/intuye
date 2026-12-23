@@ -49,15 +49,48 @@ final class RehearseModel {
 /// its English; say anything in English to get it back in the target language.
 struct RehearseView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let scene: ScenarioDTO
     @State private var model = RehearseModel()
     @State private var englishMode = false
     @State private var shown: Set<UUID> = []
+    @AppStorage("voice.handsFree") private var handsFree = false
+    @State private var visible = false
+    @State private var speaking = false
+
+    private var micMode: MicMode {
+        if app.transcriber.isRunning { return .listening }
+        if model.busy { return .thinking }
+        if speaking { return .speaking }
+        return .idle
+    }
+
+    private func start() async {
+        await model.start(scene: scene, api: app.api, speak: speak)
+        if model.rehearsalId != nil { app.analytics.track("rehearsal_started") }
+        await afterSpeaking()
+    }
+
+    private func end() async {
+        await model.end(api: app.api)
+        if model.ending != nil { app.analytics.track("rehearsal_finished") }
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: Space.s) {
+                    let perks = ["curveball", "role_swap", "no_subtitles"].filter { app.skills.mode($0) }
+                    if !perks.isEmpty {
+                        FlowLayout(spacing: 8, lineSpacing: 8) {
+                            ForEach(perks, id: \.self) { id in
+                                Label(app.skills.state?.perks.first { $0.id == id }?.name ?? id, systemImage: perkSymbol[id] ?? "star")
+                                    .font(.caption).padding(.horizontal, 10).padding(.vertical, 4)
+                                    .foregroundStyle(LC.Color.textSecondary).background(LC.Color.sunken, in: Capsule())
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     ForEach(model.bubbles) { b in bubble(b).id(b.id) }
                     if model.busy { ProgressView().padding() }
                     if let e = model.error { ErrorBanner(message: e) }
@@ -66,10 +99,10 @@ struct RehearseView: View {
                 .padding(.vertical, Space.m)
             }
             .onChange(of: model.bubbles.count) { _, _ in
-                if let last = model.bubbles.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
+                if let last = model.bubbles.last { withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(last.id, anchor: .bottom) } }
             }
         }
-        .background(AmbientBackground(.sage, .sand))
+        .background(LC.Color.canvas)
         .navigationTitle(scene.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -78,14 +111,16 @@ struct RehearseView: View {
                     Picker("Difficulty", selection: $model.difficulty) {
                         Text("Gentle").tag("gentle"); Text("Real").tag("real"); Text("Fast").tag("fast")
                     }
-                    Button("Restart") { Task { await model.start(scene: scene, api: app.api, speak: speak) } }
-                    Button("End rehearsal") { Task { await model.end(api: app.api) } }
+                    Button("Restart") { Task { await start() } }
+                    Button("End rehearsal") { Task { await end() } }
                 } label: { Image(systemName: "slider.horizontal.3").accessibilityLabel("Rehearsal options") }
             }
         }
         .safeAreaInset(edge: .bottom) { controls }
-        .task { if model.rehearsalId == nil { await model.start(scene: scene, api: app.api, speak: speak) } }
-        .onChange(of: model.done) { _, done in if done { Task { await model.end(api: app.api) } } }
+        .onAppear { visible = true }
+        .onDisappear { visible = false; app.speaker.stop(); app.listening = false }
+        .task { if model.rehearsalId == nil { await start() } }
+        .onChange(of: model.done) { _, done in if done { Task { await end() } } }
         .sheet(item: $model.ending) { ending in
             RehearsalSummary(scene: scene, end: ending.end)
         }
@@ -95,8 +130,12 @@ struct RehearseView: View {
         HStack {
             if !b.coach { Spacer(minLength: 48) }
             VStack(alignment: .leading, spacing: 4) {
-                Text(b.text).font(b.coach ? .lcTarget : .lcBody)
-                if b.coach, shown.contains(b.id), let en = b.en {
+                if b.coach && app.skills.mode("no_subtitles") && !shown.contains(b.id) {
+                    Label("Tap to read", systemImage: "waveform").font(.lcBody.weight(.semibold)).foregroundStyle(LC.Color.textSecondary)
+                } else {
+                    Text(b.text).font(b.coach ? .lcTarget : .lcBody)
+                }
+                if b.coach, shown.contains(b.id), !app.skills.mode("no_subtitles"), let en = b.en {
                     Text(en).font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
                 }
                 if let native = b.native {
@@ -109,23 +148,61 @@ struct RehearseView: View {
                         in: UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: b.coach ? 6 : 20,
                                                    bottomTrailingRadius: b.coach ? 20 : 6, topTrailingRadius: 20, style: .continuous))
             .onTapGesture { if b.coach { if shown.contains(b.id) { shown.remove(b.id) } else { shown.insert(b.id) } } }
-            .accessibilityHint(b.coach ? "Double-tap for English" : "")
+            .contextMenu { if b.coach { Button("Play again") { app.speaker.say(b.text, voice: app.tts, slow: model.difficulty == "gentle") } } }
+            .accessibilityHint(b.coach ? (app.skills.mode("no_subtitles") ? "Double-tap to read it" : "Double-tap for English") : "")
+            .accessibilityAddTraits(b.coach ? .isButton : [])
+            .accessibilityAction(named: "Play again") { if b.coach { app.speaker.say(b.text, voice: app.tts, slow: model.difficulty == "gentle") } }
             if b.coach { Spacer(minLength: 48) }
         }
     }
 
     private var controls: some View {
-        HStack(spacing: Space.m) {
-            Button("Hint") { hint() }.buttonStyle(.lcSubtle).frame(width: 96)
-            HoldToTalkButton(isRecording: app.transcriber.isRunning, level: app.transcriber.level,
-                             onBegin: { Task { await begin() } }, onEnd: { Task { await end() } })
-            Button(englishMode ? app.lang.name : "In English") { englishMode.toggle() }
-                .buttonStyle(.lcSubtle).frame(width: 96)
+        HStack {
+            VStack(alignment: .leading, spacing: 6) {
+                VoiceChip(symbol: "lightbulb", text: "Hint") { hint() }
+                VoiceChip(symbol: handsFree ? "infinity" : "hand.raised", text: "Hands-free", on: handsFree) {
+                    handsFree.toggle()
+                }
+                .accessibilityHint("Listens again after each line")
+            }
+            Spacer()
+            BigMicButton(mode: micMode, level: app.transcriber.level,
+                         onTap: { Task { await micTapped() } },
+                         onHoldBegin: { Task { await talkBegan() } },
+                         onHoldEnd: { Task { await talkEnded() } })
+            Spacer()
+            VoiceChip(symbol: "globe", text: englishMode ? "English" : app.lang.name, on: englishMode) { englishMode.toggle() }
                 .accessibilityHint("Switches what language the mic listens for")
         }
-        .padding(.horizontal, Space.margin).padding(.vertical, Space.s)
-        .background(LC.Color.canvas)
-        .disabled(model.busy || model.done)
+        .padding(.horizontal, Space.margin).padding(.vertical, Space.m)
+        .background(LC.Color.canvas.opacity(0.96))
+        .overlay(alignment: .top) { Rectangle().fill(LC.Color.hairline).frame(height: 1) }
+        .disabled(model.done)
+    }
+
+    private func micTapped() async {
+        switch micMode {
+        case .listening: app.listening = false
+        case .thinking: break
+        case .speaking, .idle:
+            app.speaker.stop(); speaking = false
+            let heard = (try? await app.listenOnce(target: !englishMode)) ?? ""
+            await send(heard)
+        }
+    }
+
+    private func send(_ text: String) async {
+        guard !text.isEmpty else { return }
+        await model.say(text, api: app.api, speak: speak)
+        await afterSpeaking()
+    }
+
+    /// Hands-free: once the partner has finished talking, listen for the reply.
+    private func afterSpeaking() async {
+        guard speaking else { return }
+        await app.speaker.waitUntilIdle(limit: .seconds(30))
+        speaking = false
+        if handsFree && visible && !model.done && micMode == .idle { await micTapped() }
     }
 
     private func hint() {
@@ -135,9 +212,14 @@ struct RehearseView: View {
         model.bubbles.append(.init(coach: false, text: "Try: \(p.target)", en: nil, native: nil))
     }
 
-    private func speak(_ text: String) { app.speaker.say(text, voice: app.tts, slow: model.difficulty == "gentle") }
+    private func speak(_ text: String) {
+        guard VoiceSettings.autoSpeak || app.skills.mode("no_subtitles") else { return }
+        app.speaker.say(text, voice: app.tts, slow: model.difficulty == "gentle")
+        speaking = true
+    }
 
-    private func begin() async {
+    private func talkBegan() async {
+        app.speaker.stop(); speaking = false
         await app.holdToTalkBegan()
         let locale = app.sttLocale(target: !englishMode)
         do { try await app.transcriber.start(locale: locale) } catch {
@@ -145,10 +227,10 @@ struct RehearseView: View {
         }
     }
 
-    private func end() async {
+    private func talkEnded() async {
         let text = await app.transcriber.stop()
         await app.holdToTalkEnded()
-        await model.say(text, api: app.api, speak: speak)
+        await send(text)
     }
 }
 

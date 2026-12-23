@@ -3,55 +3,52 @@ import SwiftUI
 
 // MARK: Card
 
+/// A card one layer above the page: the neutral surface with a hairline. What a card is about shows in its chip or
+/// tile, never in a tinted background (docs/research/ux).
 struct LCCard: ViewModifier {
     var padding: CGFloat = Space.l
-    var wash: Tint? = nil
     func body(content: Content) -> some View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(wash?.wash ?? LC.Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                .strokeBorder(wash.map { $0.fg.opacity(0.14) } ?? LC.Color.hairline, lineWidth: 1))
+            .background(LC.Color.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(LC.Color.hairline, lineWidth: 1))
     }
 }
 
 extension View {
-    /// A card one layer above the page; `wash` tints it by what it holds.
-    func lcCard(padding: CGFloat = Space.l, wash: Tint? = nil) -> some View { modifier(LCCard(padding: padding, wash: wash)) }
+    func lcCard(padding: CGFloat = Space.l) -> some View { modifier(LCCard(padding: padding)) }
 
     /// Grouped lists and forms on our page colour instead of the system's black or white.
-    func lcGroupedBackground(_ leading: Tint? = nil, _ trailing: Tint? = nil) -> some View {
-        scrollContentBackground(.hidden)
-            .background {
-                if let leading, let trailing { AmbientBackground(leading, trailing) } else { LC.Color.canvas.ignoresSafeArea() }
-            }
+    func lcGroupedBackground() -> some View {
+        scrollContentBackground(.hidden).background { LC.Color.canvas.ignoresSafeArea() }
     }
 }
 
 // MARK: Buttons
 
+/// Flat buttons: the accent fill for the one main action, the subtle fill for the rest.
 struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(LC.Color.onAccent)
-            .background(LC.Color.accentFill.opacity(isEnabled ? 1 : 0.4),
-                        in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-    }
+    func makeBody(configuration: Configuration) -> some View { FlatButton(configuration: configuration, fill: LC.Color.accentFill, text: LC.Color.onAccent) }
 }
 
 struct SubtleButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
+    func makeBody(configuration: Configuration) -> some View { FlatButton(configuration: configuration, fill: LC.Color.accentSubtle, text: LC.Color.accent) }
+}
+
+/// A view (not the style) reads the environment, so disabled buttons dim.
+private struct FlatButton: View {
+    let configuration: ButtonStyleConfiguration
+    let fill: Color
+    let text: Color
+    @Environment(\.isEnabled) private var isEnabled
+    var body: some View {
         configuration.label
             .font(.headline)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(LC.Color.accent)
-            .background(LC.Color.accentSubtle, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .foregroundStyle(text)
+            .background(fill, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4)
     }
 }
 

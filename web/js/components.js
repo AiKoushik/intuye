@@ -5,10 +5,11 @@ import { h, icon } from "./dom.js";
 export function interlinear(pairs, { toNative = false, language = "" } = {}) {
   const el = h("div", { class: `il${toNative ? " to-native" : ""}`, role: "group" });
   pairs.forEach((p) => {
-    const g = h("button", {
-      class: `g${p.new ? " new" : ""}`, type: "button",
-      "aria-label": `${p.src}, ${toNative ? "English" : language}: ${p.tgt}${p.new ? ", new word" : ""}`,
-    }, h("span", { class: "s" }, p.src), h("span", { class: "t" }, p.tgt));
+    // The name comes from what's shown, with short screen reader joins, so it always contains the visible words.
+    const other = toNative ? "English" : language;
+    const g = h("button", { class: `g${p.new ? " new" : ""}`, type: "button" },
+      h("span", { class: "s" }, p.src), h("span", { class: "sr-only" }, other ? `, ${other}: ` : ", "),
+      h("span", { class: "t" }, p.tgt), p.new ? h("span", { class: "sr-only" }, ", new word") : null);
     g.addEventListener("click", () => {
       const was = g.classList.contains("on");
       el.querySelectorAll(".g").forEach((x) => x.classList.remove("on"));
@@ -97,6 +98,22 @@ export function holdToTalk({ onBegin, onEnd, label = "Hold to talk" }) {
   btn.addEventListener("pointercancel", end);
   btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); active ? end() : begin(); } });
   btn.begin = begin; btn.end = end;
+  return btn;
+}
+
+/** Tap: listen until you pause. Hold: listen until you let go. Tap while it's talking: it stops and listens. */
+export function micButton({ onTap, onHoldStart, onHoldEnd }) {
+  const btn = h("button", { class: "mic big", type: "button", "aria-label": "Talk" }, icon("mic"));
+  let timer = null, held = false;
+  btn.addEventListener("pointerdown", (e) => {
+    btn.setPointerCapture?.(e.pointerId);
+    held = false;
+    timer = setTimeout(() => { held = true; onHoldStart(); }, 280);
+  });
+  const up = () => { clearTimeout(timer); if (held) { held = false; onHoldEnd(); } else if (timer) onTap(); timer = null; };
+  btn.addEventListener("pointerup", up);
+  btn.addEventListener("pointercancel", () => { clearTimeout(timer); timer = null; if (held) { held = false; onHoldEnd(); } });
+  btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } });
   return btn;
 }
 

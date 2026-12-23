@@ -18,9 +18,10 @@ struct IntuyeApp: App {
                 .environment(model)
                 .tint(LC.Color.accent)
                 .task { await model.boot() }
+                .onOpenURL { model.open($0) }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .background { Task { await model.capture.flush() } }
-                    if phase == .active { Task { await model.syncOffline() } }
+                    if phase == .background { Task { await model.capture.flush(); await model.analytics.flush() } }
+                    if phase == .active { model.analytics.track("app_open"); Task { await model.syncOffline() } }
                 }
         }
     }
@@ -45,6 +46,7 @@ struct MainTabView: View {
     @Environment(AppModel.self) private var model
     @State private var showCapture = false
     @State private var showReview = false
+    @State private var showSpeed = false
 
     var body: some View {
         @Bindable var model = model
@@ -59,6 +61,9 @@ struct MainTabView: View {
         }
         .sheet(isPresented: $showCapture) { CaptureSheet().presentationDetents([.medium]) }
         .fullScreenCover(isPresented: $showReview) { ReviewSessionView() }
+        .fullScreenCover(isPresented: $showSpeed) { ReviewSessionView(speed: true) }
         .onChange(of: model.reviewRequest) { showReview = true }
+        .onChange(of: model.speedReviewRequest) { showSpeed = true }
+        .overlay(alignment: .top) { XPNote().padding(.top, 4).animation(.easeOut(duration: 0.2), value: model.skills.note) }
     }
 }

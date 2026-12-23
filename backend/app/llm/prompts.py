@@ -70,7 +70,12 @@ Each turn:
 - "reply_target": your next line in {language}, one or two short sentences, moving the scene forward.
 - "reply_en": a close English version of reply_target.
 - "done": true only when the scene has reached a natural end (after about 6-10 turns).
-Never lecture or explain grammar. {data_rule}"""
+Never lecture or explain grammar. {twist} {data_rule}"""
+
+CURVEBALL = ("Once, around the middle of the scene, bring in one realistic surprise the learner has to handle "
+             "(running late, sold out, a wrong booking) and keep it to one short line.")
+ROLE_SWAP = ("Swap roles: the learner plays the other person in the scene (for example the dentist, teacher or shopkeeper) "
+             "and you play the visitor or customer. Open as the visitor.")
 
 SUMMARY = """Summarise a learner's role-play rehearsal of "{title}" in {variety}.
 "went_well": one short, specific, encouraging sentence (no generic praise).

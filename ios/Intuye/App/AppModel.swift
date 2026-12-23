@@ -17,15 +17,29 @@ final class AppModel {
     var talkRequest = 0
     /// Bumped by Siri or a control: the review session opens.
     var reviewRequest = 0
+    /// Opens a 60 second review (the Speed round perk's "Try it").
+    var speedReviewRequest = 0
+    /// Opens the lifeline and starts it (Siri, Shortcuts, the Action Button).
+    var lifelineRequest = 0
+    /// The live lifeline (R4): "how do I say ..." answered in your earbuds.
+    @ObservationIgnored lazy var lifeline = Lifeline(app: self)
+    private var pendingLink: URL?
 
     let api: APIClient
     let attest: AttestService
     let transcriber = LiveTranscriber()
+    /// The own-voice filter's voiceprint and settings (H6). Stays on this iPhone.
+    let ownVoice = OwnVoice()
+    /// A pendant microphone over Bluetooth, when one is connected (H10).
+    let pendant = PendantMic()
     let capture: AmbientCapture
+    let neverRecord = NeverRecordPlaces()
     let speaker = Speaker()
     let calendar = CalendarService()
     var notifications = NotificationScheduler()
     let reviewQueue: ReviewQueue
+    let analytics: Analytics
+    let skills = SkillStore()
 
     /// The server's languages (cached for offline). Screens read the learner's language and variety from here.
     var languages: LanguageCatalog? = LanguageCatalog.cached()
@@ -43,20 +57,27 @@ final class AppModel {
     var firstName: String? { me?.user.displayName?.split(separator: " ").first.map(String.init) }
 
     init() {
-        let raw = Bundle.main.object(forInfoDictionaryKey: "LCAPIBaseURL") as? String ?? "http://localhost:8000"
-        let baseURL = URL(string: raw) ?? URL(string: "http://localhost:8000")!
+        let baseURL = ServerConfig.current  // the built-in server, or the one chosen in Server (ServerSheet)
         attest = AttestService(baseURL: baseURL)
         api = APIClient(baseURL: baseURL, tokens: KeychainStore(), signer: attest)
-        capture = AmbientCapture(transcriber: transcriber, api: api)
+        capture = AmbientCapture(transcriber: transcriber, api: api, ownVoice: ownVoice, pendant: pendant)
+        analytics = Analytics(api: api)
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         reviewQueue = ReviewQueue(fileURL: support.appendingPathComponent("review-queue.json"))
+        // Capture never listens inside a never-record place, and re-checks when you enter or leave one.
+        let places = self.neverRecord, capture = self.capture
+        capture.placeCheck = { [weak places] in places?.current }
+        places.onChange = { [weak capture] in Task { await capture?.reconcile() } }
+        // Switch microphones when a pendant starts or stops streaming.
+        pendant.onChange = { [weak capture] in Task { await capture?.restart() } }
     }
 
     /// On launch and whenever the app comes back: replay offline reviews, then refresh the notification plan.
     func syncOffline() async {
         guard phase == .signedIn else { return }
         let sent = await reviewQueue.flush { r in _ = try await self.api.replay(r) }
+        await analytics.flush()
         if sent > 0 { refreshToken += 1 }
         await syncNotifications()
     }
@@ -69,12 +90,30 @@ final class AppModel {
 
     func boot() async {
         await api.onSignedOut { Task { @MainActor in self.signedOut() } }
+        await api.onXP { award in Task { @MainActor in self.skills.received(award, api: self.api) } }
         await loadLanguages()
         guard await api.isSignedIn else { phase = .onboarding; return }
         phase = .signedIn
         await loadMe()
+        await skills.load(api)
+        await neverRecord.start()
+        pendant.resume()
         capture.startTicker()
         await syncOffline()
+        if let url = pendingLink { pendingLink = nil; open(url) }
+    }
+
+    /// intuye:// links from the widgets, controls and Live Activity (ios/Shared/WidgetSnapshot.swift).
+    func open(_ url: URL) {
+        guard let link = IntuyeLink(url: url) else { return }
+        guard phase == .signedIn else { pendingLink = url; return }  // opened cold: handled once boot has signed in
+        switch link {
+        case .talk: selectedTab = .say; talkRequest += 1
+        case .review: reviewRequest += 1
+        case .today: selectedTab = .today
+        case .captureOn: if capture.mode == .off { capture.mode = .windows }
+        case .captureOff: capture.mode = .off
+        }
     }
 
     func loadMe() async {
@@ -84,8 +123,11 @@ final class AppModel {
     }
 
     func didSignIn() async {
+        await skills.load(api)
+        analytics.track("onboarding_done")
         phase = .signedIn
         await loadMe()
+        await neverRecord.start()
         capture.startTicker()
         await syncOffline()
     }
@@ -98,6 +140,7 @@ final class AppModel {
 
     func signOut() async {
         await api.signOut()
+        ownVoice.delete()  // the next person to sign in on this iPhone shouldn't inherit a voiceprint
         signedOut()
     }
 
@@ -111,6 +154,27 @@ final class AppModel {
         capture.isPausedForHoldToTalk = false
         await capture.reconcile()
     }
+
+    /// Tap to talk: listens until the speaker pauses for a moment, then gives back the sentence.
+    func listenOnce(target: Bool) async throws -> String {
+        await holdToTalkBegan()
+        defer { Task { await self.holdToTalkEnded() } }
+        if transcriber.isRunning { _ = await transcriber.stop() }
+        try await transcriber.start(locale: sttLocale(target: target))
+        let clock = ContinuousClock(), start = clock.now
+        var last = "", changed = clock.now
+        listening = true
+        defer { listening = false }
+        while transcriber.isRunning && listening && clock.now - start < .seconds(20) {
+            try? await Task.sleep(for: .milliseconds(150))
+            if transcriber.text != last { last = transcriber.text; changed = clock.now }
+            if !last.isEmpty && clock.now - changed > .milliseconds(1300) { break }  // a pause: they're done
+        }
+        return await transcriber.stop().trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Ends a tap-to-talk early (tapping the mic again).
+    var listening = false
 }
 
 enum AppTab: Hashable { case today, say, scenes, progress }

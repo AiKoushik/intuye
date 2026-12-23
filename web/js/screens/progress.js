@@ -2,6 +2,7 @@ import { h, icon, pct, svg } from "../dom.js";
 import { spinner, tile, tintChip, topicTile } from "../components.js";
 import { Screen } from "./base.js";
 import { LessonScreen } from "./lesson.js";
+import { SoundGym, characterCard } from "../skills.js";
 
 export const LEVELS = ["Just starting", "Beginner", "I get by", "Intermediate", "Conversational", "Fluent"];
 
@@ -23,14 +24,17 @@ export function reflectionCard(r, language) {
 }
 
 export class ProgressScreen extends Screen {
-  ambient() { return ["plum", "sea"]; }
   constructor(app) { super(app); this.title = "Progress"; this.data = null; this.lessons = []; }
-  async load() { [this.data, this.lessons] = await Promise.all([this.api.progress(), this.api.lessons()]); }
+  async load() { [this.data, this.lessons] = await Promise.all([this.api.progress(), this.api.lessons(), this.app.skills.load()]); }
 
   content() {
     const d = this.data;
     if (!d) return this.loaded ? [] : [spinner()];
-    return [reflectionCard(d.reflection, this.app.lang.name), this.spanglish(d.spanglish_ratio), this.level(d.level_estimate), this.confidence(d.confidence),
+    const gym = this.app.skills.mode("minimal_pairs") || this.app.skills.mode("twisters");
+    return [characterCard(this.app),
+      gym ? h("button", { class: "card tap k-sounds", type: "button", onclick: () => this.app.push(new SoundGym(this.app)) },
+        h("div", { class: "lead" }, tile("rose", "ear"), h("div", {}, h("h3", {}, "Sound gym")))) : null,
+      reflectionCard(d.reflection, this.app.lang.name), this.spanglish(d.spanglish_ratio), this.level(d.level_estimate), this.confidence(d.confidence),
       this.words(d.words), this.lessonList()];
   }
 
@@ -38,7 +42,7 @@ export class ProgressScreen extends Screen {
     const last = weeks[weeks.length - 1];
     if (!last) {
       return h("div", { class: "card" }, h("h3", {}, `English in your ${this.app.lang.name}`),
-        h("p", { class: "meta", style: "margin-top:6px" }, `Try saying things in ${this.app.lang.name}, even mixed with English. This shows how much English is left in them, week by week.`));
+        h("p", { class: "meta", style: "margin-top:6px" }, `Speak ${this.app.lang.name}, even mixed, to see this.`));
     }
     const prev = weeks.length > 1 ? weeks[weeks.length - 2].ratio : null;
     const W = 300, H = 90, pad = 8;
@@ -62,7 +66,7 @@ export class ProgressScreen extends Screen {
       rows.length ? rows.map((r) => h("div", { class: "conf-row", "aria-label": `${r.title}: ${r.before ?? "not rated"} before, ${r.after ?? "not rated"} after` },
         topicTile(null, r.title), h("span", { class: "grow" }, r.title), h("span", { class: "secondary" }, r.before ?? "–"), icon("arrow", "chev"),
         h("span", { class: (r.after ?? 0) > (r.before ?? 0) ? "up" : "" }, r.after ?? "–")))
-        : h("p", { class: "meta" }, "Rate how ready you feel before and after rehearsing a scene."));
+        : h("p", { class: "meta" }, "Rate a scene before and after rehearsing."));
   }
 
   words(w) {
@@ -86,7 +90,7 @@ export class ProgressScreen extends Screen {
       h("p", { class: "meta", style: "margin-top:4px" }, `From ${why}.`),
       same ? h("p", { class: "meta", style: "margin-top:6px" }, "Matches your setting.")
         : h("button", { class: "btn subtle", type: "button", style: "margin-top:10px", onclick: () => this.useLevel(est.level) },
-          `Use this level (you're set to ${LEVELS[est.current_setting]})`));
+          "Use this level"));
   }
 
   async useLevel(level) {
@@ -98,7 +102,7 @@ export class ProgressScreen extends Screen {
     if (!this.lessons.length) return null;
     return [h("p", { class: "section-label" }, "Grammar from your sentences"),
       h("div", { class: "group" }, this.lessons.map((l) => h("button", { class: "row tap", type: "button",
-        "aria-label": `${l.title}. ${l.pattern}`, onclick: () => this.app.push(new LessonScreen(this.app, l.id, { youSaid: l.you_said })) },
+        onclick: () => this.app.push(new LessonScreen(this.app, l.id, { youSaid: l.you_said })) },
         tile("plum", "sparkles"), h("span", { class: "grow" }, h("span", { style: "display:block" }, l.title), h("span", { class: "meta tgt" }, l.pattern)),
         icon("chevron", "chev"))))];
   }

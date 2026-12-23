@@ -4,13 +4,36 @@
 const { chromium } = require('playwright');
 const S = process.argv[2] || null;
 const BASE = process.env.BASE_URL || 'http://localhost:8766';
+let page = null;
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1100, height: 920 } });
+  // Reduced motion, so the audit never measures a note or sheet halfway through a fade.
+  const p = await b.newPage({ viewport: { width: 1100, height: 920 }, reducedMotion: 'reduce' });
+  page = p;
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
-  const shot = async (n) => { await p.waitForTimeout(500); if (S) await p.screenshot({ path: `${S}/w-${n}.png` }); };
+  // Accessibility (P8): axe-core checks every screen the flow photographs against WCAG 2.2 A and AA.
+  // Serious and critical problems fail the run (docs/research/accessibility).
+  const axeSource = require('axe-core').source;
+  const a11y = [], a11yMinor = new Set();
+  const audit = async (n) => {
+    if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ content: axeSource });
+    const r = await p.evaluate(() => window.axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'], preload: false,
+    }));
+    for (const v of r.violations) {
+      const where = v.nodes.slice(0, 3).map((x) => x.target.join(' ')).join(' | ');
+      if (v.impact === 'serious' || v.impact === 'critical') a11y.push(`${n} ${v.id} (${v.impact}): ${where}`);
+      else a11yMinor.add(`${v.id} (${v.impact}): ${where}`);
+    }
+  };
+  const shot = async (n) => { await p.waitForTimeout(500); await audit(n); if (S) await p.screenshot({ path: `${S}/w-${n}.png` }); };
+  // XP shows as a small note that never blocks anything (docs/research/ux). Count the notes the flow sees.
+  const notes = [];
+  await p.exposeFunction('lcSawNote', (t) => notes.push(t));
+  await p.addInitScript(() => new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('xp-note')) window.lcSawNote(n.textContent); })
+    .observe(document, { childList: true, subtree: true }));
   await p.goto(BASE + '/');
   await shot('01-welcome');
   await p.click('text=Continue'); await p.click('text=Mexico'); await p.click('text=Continue');
@@ -54,7 +77,7 @@ const BASE = process.env.BASE_URL || 'http://localhost:8766';
   await p.click('.navbtn:has-text("End")'); await p.waitForSelector('text=Keep these'); await p.click('.sheet .ready-dots button >> nth=3'); await shot('08-summary');
   await p.click('.sheet .navbtn:has-text("Done")');
   // today + review
-  await p.click('.tab:has-text("Today")'); await p.waitForSelector('text=/words ready|Your words/'); await shot('09-today');
+  await p.click('.tab:has-text("Today")'); await p.waitForSelector('text=/words ready|Today.s words/'); await shot('09-today');
   await p.click('button.btn.subtle'); await p.waitForSelector('.rcard'); await shot('10-review-front');
   await p.click('.rcard'); await p.waitForSelector('.ratings:not(.hidden)'); await shot('11-review-back');
   // offline: rate one card with the network off, then come back online and check it synced
@@ -67,7 +90,22 @@ const BASE = process.env.BASE_URL || 'http://localhost:8766';
   await p.click('.tab:has-text("Progress")'); await p.waitForSelector('text=Confidence by scene'); await p.waitForSelector('text=Your week');
   await p.waitForSelector('text=Your level, roughly'); await shot('13-progress');
   await p.click('.row:has-text("Wanting someone else")'); await p.waitForSelector('.lesson-opt');
-  await p.click('.lesson-opt:has-text("Quiero que me llames.")'); await p.waitForSelector('text=That\'s the one.'); await shot('13a-lesson');
+  await p.click('.lesson-opt:has-text("Quiero que me llames.")'); await p.waitForSelector('.lesson-opt.right'); await p.waitForSelector('text=Right.'); await shot('13a-lesson');
+  await p.click('.navbtn.back');
+  // skills: the character sheet, the skill tree, and spending the perk point the flow has earned
+  await p.waitForSelector('.skill-rows'); await shot('13c-character');
+  await p.click('button.btn:has-text("Skill tree")'); await p.waitForSelector('.tree svg');
+  const tree = await p.evaluate(async () => (await window.lcApp.api.skills()));
+  if (tree.character.level < 2 || tree.character.perk_points < 1) throw new Error('expected a perk point by now: ' + JSON.stringify(tree.character));
+  const ready = tree.perks.find((x) => x.state === 'available');
+  if (!ready) throw new Error('expected a perk ready to unlock: ' + JSON.stringify(tree.skills.map((k) => [k.id, k.level])));
+  const skillName = tree.skills.find((k) => k.id === ready.skill).name;
+  await p.click(`.segmented.skills button:has-text("${skillName}")`); await shot('13d-skill-tree');
+  await p.click(`.perk-row:has-text("${ready.name}")`); await p.click('.sheet button.btn:has-text("Unlock")');
+  await p.waitForSelector('.sheet .switch'); await shot('13e-perk');
+  await p.click('.sheet .navbtn:has-text("Done")');
+  const unlocked = await p.evaluate(async () => (await window.lcApp.api.skills()));
+  if (!unlocked.modes[ready.id]) throw new Error('perk did not unlock');
   await p.click('.navbtn.back');
   await p.click('.tab:has-text("Today")'); await p.click('.section-head .link:has-text("See all")'); await p.waitForSelector('.row.moment');
   const before = await p.$$eval('.row.moment', (r) => r.length);
@@ -85,9 +123,25 @@ const BASE = process.env.BASE_URL || 'http://localhost:8766';
   await p.evaluate(() => document.querySelector('.sheet .scroll').scrollTo(0, 600)); await shot('14b-coming-up');
   await p.click('.sheet .navbtn:has-text("Done")');
   await p.click('#theme-toggle'); await p.click('.tab:has-text("Say")'); await shot('15-say-dark');
+  // anonymous analytics reached the server (scripts/e2e.sh sets ANALYTICS_TOKEN=e2e)
+  await p.evaluate(() => dispatchEvent(new Event('pagehide'))); await p.waitForTimeout(800);
+  const sum = await p.evaluate(async (base) => (await fetch(base + '/v1/analytics/summary', { headers: { 'X-Analytics-Token': 'e2e' } })).json(), BASE);
+  for (const step of ['onboarding_done', 'say_used', 'scene_created', 'rehearsal_finished']) {
+    if (!(sum.funnel?.[step] >= 1)) throw new Error('analytics missing ' + step + ': ' + JSON.stringify(sum.funnel));
+  }
+  console.log('minor accessibility notes:', JSON.stringify([...a11yMinor]));
+  if (a11y.length) throw new Error(`${a11y.length} accessibility problems:\n` + a11y.join('\n'));
+  if (!notes.length) throw new Error('no XP note was shown');
+  if (!notes.some((t) => /level/i.test(t))) throw new Error('no level-up note: ' + JSON.stringify(notes));
   const real = errs.filter((e) => e.startsWith('PAGEERROR'));
   console.log('console errors:', JSON.stringify(errs));
   if (real.length) throw new Error('page errors: ' + real.join(' | '));
   console.log('E2E OK');
-  await b.close();
-})().catch(e => { console.error('E2E FAIL', e.message); process.exit(1); });
+  // Exit even if the browser is slow to close (it kept the CI container job waiting once).
+  await Promise.race([b.close(), new Promise((r) => setTimeout(r, 5000))]);
+  process.exit(0);
+})().catch(async (e) => {
+  console.error('E2E FAIL', e.message);
+  if (S && page) { try { await page.screenshot({ path: `${S}/w-fail.png` }); } catch {} }
+  process.exit(1);
+});

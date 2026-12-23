@@ -46,7 +46,11 @@ public struct AlignedPair: Codable, Hashable, Sendable, Identifiable {
 public struct CoachRequest: Codable, Sendable {
     public let text: String
     public let direction: CoachDirection
-    public init(text: String, direction: CoachDirection = .auto) { self.text = text; self.direction = direction }
+    /// "say", or "lifeline" for a phrase asked for in a real conversation (R4).
+    public let source: String
+    public init(text: String, direction: CoachDirection = .auto, source: String = "say") {
+        self.text = text; self.direction = direction; self.source = source
+    }
 }
 
 public struct CoachResult: Codable, Hashable, Sendable, Identifiable {
@@ -57,7 +61,16 @@ public struct CoachResult: Codable, Hashable, Sendable, Identifiable {
     public let alignment: [AlignedPair]
     public let answer: String?
     public let utteranceId: String?
+    public let lessons: [LessonLink]?     // grammar patterns in what you said (Pattern spotter perk)
+    public let targetShare: Double?       // how much was already the language you're learning (Less English perk)
     public var id: String { utteranceId ?? (source + close + (answer ?? "")) }
+
+    /// For answers made on the phone (the offline translator), which have no alignment or saved utterance.
+    public init(intent: CoachIntent, source: String, close: String, natural: String? = nil, alignment: [AlignedPair] = [],
+                answer: String? = nil, utteranceId: String? = nil, lessons: [LessonLink]? = nil, targetShare: Double? = nil) {
+        self.intent = intent; self.source = source; self.close = close; self.natural = natural; self.alignment = alignment
+        self.answer = answer; self.utteranceId = utteranceId; self.lessons = lessons; self.targetShare = targetShare
+    }
 }
 
 // MARK: Capture
@@ -131,6 +144,19 @@ public struct ReviewResult: Codable, Sendable {
     public let replayed: Bool?
 }
 
+// MARK: Analytics (anonymous; the server keeps only listed events and never the account)
+
+public struct AnalyticsEventIn: Codable, Sendable, Hashable {
+    public let name: String; public let detail: String?; public let at: String
+    public init(name: String, detail: String?, at: String) { self.name = name; self.detail = detail; self.at = at }
+}
+public struct AnalyticsBatch: Codable, Sendable {
+    public let installId: String; public let platform: String; public let appVersion: String?; public let events: [AnalyticsEventIn]
+    public init(installId: String, platform: String, appVersion: String?, events: [AnalyticsEventIn]) {
+        self.installId = installId; self.platform = platform; self.appVersion = appVersion; self.events = events
+    }
+}
+
 // MARK: Notifications
 
 public struct PlannedNotification: Codable, Sendable, Hashable, Identifiable {
@@ -144,7 +170,7 @@ public struct NotificationPlan: Codable, Sendable {
 }
 
 public struct PronunciationRequest: Codable, Sendable { public let lexemeId: String; public let expected: String; public let heard: String }
-public struct PronunciationResult: Codable, Sendable { public let score: Double; public let ok: Bool }
+public struct PronunciationResult: Codable, Sendable { public let score: Double; public let ok: Bool; public let threshold: Double? }
 
 // MARK: Scenarios & rehearsal
 
@@ -306,6 +332,7 @@ public struct TodayDTO: Codable, Sendable {
     public let suggestedScenarios: Int
     public let wordsReady: WordsReady
     public let recent: [RecentSentence]
+    public let quiz: PopQuiz?
 }
 
 // MARK: Dates

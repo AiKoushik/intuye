@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import skills
 from app.db import get_session
 from app.errors import APIError
 from app.models import Readiness, Scenario, ScenarioPhrase, User, utcnow
@@ -89,7 +90,9 @@ async def create(body: ScenarioIn, request: Request, user: User = Depends(curren
     pack, card, ctx = await _build(request, db, s)
     shared = await library.share(db, request.app.state.library, user, s, card, pack, ctx.dialect, ctx.level, body.share,
                                  body.credit, request.app.state.settings.library_similar_threshold)
-    return await serialise(db, s, with_phrases=True) | {"library": shared}
+    xp = await skills.award(db, user.id, "scene_created")
+    await db.commit()
+    return await serialise(db, s, with_phrases=True) | {"library": shared, "xp": xp}
 
 
 @router.post("/calendar", dependencies=[limit("coach", "coach_rate_limit_per_minute")])
@@ -109,7 +112,11 @@ async def from_calendar(body: CalendarIn, request: Request, user: User = Depends
         await db.commit()
         await _build(request, db, s)  # calendar scenes are never shared
         created.append(await serialise(db, s))
-    return {"created": created}
+    xp = None
+    for _ in created:
+        xp = await skills.award(db, user.id, "scene_created") or xp
+    await db.commit()
+    return {"created": created, "xp": xp}
 
 
 @router.get("/{scenario_id}")
@@ -134,5 +141,6 @@ async def rate(scenario_id: str, body: ReadinessIn, user: User = Depends(current
                db: AsyncSession = Depends(get_session)) -> dict:
     s = await _owned(db, user.id, scenario_id)
     db.add(Readiness(user_id=user.id, scenario_id=s.id, value=body.value, phase=body.phase))
+    xp = await skills.award(db, user.id, "readiness", detail=f"{s.id}:{body.phase}", once_per_day=True)
     await db.commit()
-    return (await serialise(db, s))["readiness"]
+    return (await serialise(db, s))["readiness"] | {"xp": xp}

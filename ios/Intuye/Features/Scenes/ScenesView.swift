@@ -35,12 +35,10 @@ struct ScenesView: View {
                     Button { newTitle = NewSceneRequest(title: q) } label: { Label("Build “\(q)”", systemImage: "plus") }
                 } header: {
                     Text(results.isEmpty ? "Nothing like this in the library yet" : "In the library")
-                } footer: {
-                    Text("Matched by meaning, so “going to the dentist's” finds “At the dentist”.")
                 }
             } else if let list {
                 if list.upcoming.isEmpty && list.recurring.isEmpty && list.mine.isEmpty {
-                    Text("Search for something coming up — a dentist visit, a meeting, dinner with friends — or build your own and get the \(app.lang.name) for it.")
+                    Text("Search for something coming up, or build your own.")
                         .foregroundStyle(LC.Color.textSecondary)
                 }
                 section("Coming up", list.upcoming)
@@ -54,10 +52,10 @@ struct ScenesView: View {
                         Label(importing ? "Reading your calendar…" : "Use my calendar", systemImage: "calendar")
                     }
                     .disabled(importing)
-                } footer: { Text("Only event titles and times for the next two weeks are sent, and calendar scenes are never shared.") }
+                } footer: { Text("Only titles and times for the next two weeks are sent. Calendar scenes are never shared.") }
             }
         }
-        .lcGroupedBackground(.sage, .sea)
+        .lcGroupedBackground()
         .navigationTitle("Scenes")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -99,6 +97,7 @@ struct ScenesView: View {
         guard !q.isEmpty else { results = nil; return }
         do {
             let found = try await app.api.library(q)
+            app.analytics.track("library_searched")
             if q == query.trimmingCharacters(in: .whitespacesAndNewlines) { results = found }
         } catch { self.error = error.localizedDescription }
     }
@@ -141,6 +140,7 @@ struct ScenesView: View {
         do {
             let events = try await app.calendar.upcomingEvents()
             let created = try await app.api.importCalendar(events)
+            for _ in created { app.analytics.track("scene_created", "upcoming") }
             if !created.isEmpty {
                 _ = await app.notifications.requestPermission()
                 await app.syncNotifications()
@@ -230,6 +230,7 @@ struct NewSceneSheet: View {
             let s = try await app.api.createScenario(NewScenario(title: title, details: trimmed.isEmpty ? nil : trimmed,
                                                                  startsAt: hasDate ? date : nil, kind: "manual",
                                                                  share: share, showName: showName))
+            app.analytics.track("scene_created", "manual")
             if hasDate {
                 _ = await app.notifications.requestPermission()
                 await app.syncNotifications()

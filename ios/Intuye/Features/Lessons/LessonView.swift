@@ -14,6 +14,8 @@ struct LessonView: View {
     @State private var lesson: Lesson?
     @State private var picked: Int?
     @State private var error: String?
+    @State private var typed = ""
+    @State private var free: PracticeResult?
 
     var body: some View {
         ScrollView {
@@ -24,7 +26,7 @@ struct LessonView: View {
             .padding(.horizontal, Space.margin)
             .padding(.bottom, Space.xxl)
         }
-        .background(AmbientBackground(.plum, .sand))
+        .background(LC.Color.canvas)
         .navigationTitle("Lesson")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { if asSheet { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } } }
@@ -43,7 +45,7 @@ struct LessonView: View {
                 Text(said).font(.lcSource).foregroundStyle(LC.Color.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .lcCard(wash: .sand)
+            .lcCard()
         }
         VStack(spacing: 0) {
             ForEach(Array(l.examples.enumerated()), id: \.offset) { i, x in
@@ -65,7 +67,39 @@ struct LessonView: View {
         }
         .lcCard()
         Text("Your turn").font(.lcCaption).foregroundStyle(LC.Color.textSecondary).padding(.top, Space.s)
-        check(l.check).lcCard(wash: .plum)
+        if app.skills.mode("no_choices") { freeCheck(l.check).lcCard() } else { check(l.check).lcCard() }
+    }
+
+    /// No choices perk: say or type the answer; it counts when it sounds like the right one.
+    private func freeCheck(_ c: LessonCheck) -> some View {
+        let right = c.options[c.answer]
+        return VStack(alignment: .leading, spacing: Space.s) {
+            Text("Say or type it").font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
+            Text(c.prompt).font(.lcHeadline)
+            if let f = free {
+                HStack(spacing: Space.s) {
+                    Text("\(Int(f.score * 100))%").font(.subheadline.weight(.semibold)).monospacedDigit()
+                        .padding(.horizontal, 10).padding(.vertical, 4).background(LC.Color.sunken, in: Capsule())
+                    Text(f.score >= 0.8 ? "Right." : "Close. It's “\(right)”.").font(.lcBody)
+                }
+            }
+            HStack(spacing: Space.m) {
+                TextField("Type it", text: $typed).submitLabel(.done)
+                    .onSubmit { Task { await judge(right, typed) } }
+                    .padding(.horizontal, Space.m).padding(.vertical, 11)
+                    .background(LC.Color.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                HoldToTalkButton(isRecording: app.transcriber.isRunning, level: app.transcriber.level,
+                                 onBegin: { Task { await app.holdToTalkBegan(); try? await app.transcriber.start(locale: app.sttLocale(target: true)) } },
+                                 onEnd: { Task { let t = await app.transcriber.stop(); await app.holdToTalkEnded(); await judge(right, t) } })
+            }
+        }
+    }
+
+    private func judge(_ right: String, _ heard: String) async {
+        guard !heard.trimmingCharacters(in: .whitespaces).isEmpty, let r = try? await app.api.practiceCompare(expected: right, heard: heard) else { return }
+        free = r
+        try? await app.api.lessonCheck(ref.id, correct: r.score >= 0.8)
+        if r.score >= 0.8 { app.speaker.say(right, voice: app.tts) }
     }
 
     private func check(_ c: LessonCheck) -> some View {
@@ -78,6 +112,7 @@ struct LessonView: View {
                     guard picked == nil else { return }
                     picked = i
                     if i == c.answer { app.speaker.say(option, voice: app.tts) }
+                    Task { try? await app.api.lessonCheck(ref.id, correct: i == c.answer) }
                 } label: {
                     HStack {
                         Text(option).font(.system(.body, design: .serif)).foregroundStyle(LC.Color.textPrimary)
@@ -96,13 +131,13 @@ struct LessonView: View {
             }
             .sensoryFeedback(trigger: picked) { _, new in new == c.answer ? .success : .error }
             if let p = picked {
-                Text(p == c.answer ? "That's the one." : "Not quite. The green one follows the pattern above.")
+                Text(p == c.answer ? "Right." : "Not quite.")
                     .font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
             }
         }
     }
 
     private func load() async {
-        do { lesson = try await app.api.lesson(ref.id); error = nil } catch { self.error = error.localizedDescription }
+        do { lesson = try await app.api.lesson(ref.id); error = nil; app.analytics.track("lesson_opened") } catch { self.error = error.localizedDescription }
     }
 }

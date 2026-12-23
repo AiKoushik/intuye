@@ -8,9 +8,11 @@
 #   scripts/run-backend.sh --test             # run tests first
 #   scripts/run-backend.sh --update           # reinstall/upgrade dependencies
 #   scripts/run-backend.sh --host 0.0.0.0     # reachable from your iPhone on the same Wi-Fi
+#   scripts/run-backend.sh --phone            # for a sideloaded iPhone build: same Wi-Fi, test sign-in on,
+#                                             # and prints the address to type into the app (docs/18-sideloading.md)
 set -euo pipefail
 
-ENV_NAME="intuye"; PORT=8000; HOST="127.0.0.1"; MODEL=""; UPDATE=0; TEST=0; RELOAD=1
+ENV_NAME="intuye"; PORT=8000; HOST="127.0.0.1"; MODEL=""; UPDATE=0; TEST=0; RELOAD=1; PHONE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --env) ENV_NAME="$2"; shift 2 ;;
@@ -20,7 +22,8 @@ while [[ $# -gt 0 ]]; do
     --update) UPDATE=1; shift ;;
     --test) TEST=1; shift ;;
     --no-reload) RELOAD=0; shift ;;
-    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+    --phone) PHONE=1; HOST="0.0.0.0"; shift ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -82,6 +85,13 @@ if [[ "$TEST" == 1 ]]; then step "Running tests"; "$PY" -m pytest; fi
 # 6. Start the server.
 if command -v lsof >/dev/null && lsof -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   echo "Port $PORT is already in use (a model server, or another backend?). Try --port 8080." >&2; exit 1
+fi
+if [[ $PHONE == 1 ]]; then
+  # A sideloaded build can't use Sign in with Apple or App Attest, so the phone signs in with a name instead.
+  export DEV_LOGIN_ENABLED=true APP_ATTEST_MODE=off
+  for ip in $( (ipconfig getifaddr en0; ipconfig getifaddr en1; hostname -I) 2>/dev/null | tr ' ' '\n' | grep -E '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)' | sort -u ); do
+    printf '\033[32m    On your iPhone, open Intuye, tap Server and enter:  %s:%s\033[0m\n' "$ip" "$PORT"
+  done
 fi
 step "Starting backend on http://$HOST:$PORT"
 note "web test build: http://localhost:$PORT/web/"

@@ -18,6 +18,7 @@ struct HowDoISayIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        app.analytics.track("siri_used", "how_do_i_say")
         let r = try await app.api.coach(phrase, direction: .toTarget)
         app.speaker.say(r.close, voice: app.tts)
         return .result(value: r.close, dialog: IntentDialog(stringLiteral: r.close))
@@ -37,6 +38,7 @@ struct WhatDoesItMeanIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        app.analytics.track("siri_used", "what_does_it_mean")
         let r = try await app.api.coach(phrase, direction: .toNative)
         return .result(value: r.close, dialog: IntentDialog(stringLiteral: r.close))
     }
@@ -52,6 +54,7 @@ struct TalkNowIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        app.analytics.track("siri_used", "talk_now")
         app.selectedTab = .say
         app.talkRequest += 1
         return .result()
@@ -71,6 +74,7 @@ struct SetCaptureIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        app.analytics.track("siri_used", "capture")
         app.capture.mode = mode.mode
         return .result(dialog: IntentDialog(stringLiteral: mode == .off ? "Capture is off." : "Capture is on."))
     }
@@ -95,7 +99,25 @@ struct ReviewWordsIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        app.analytics.track("siri_used", "review")
         app.reviewRequest += 1
+        return .result()
+    }
+}
+
+/// Starts the live lifeline: whisper "how do I say ..." in a conversation and hear it in your earbuds (R4).
+struct LifelineIntent: AppIntent {
+    static let title: LocalizedStringResource = "Start the lifeline"
+    static let description = IntentDescription("Listen for \"how do I say…\" and answer in your earbuds.")
+    static let openAppWhenRun = true
+
+    @Dependency var app: AppModel
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        app.analytics.track("siri_used", "lifeline")
+        app.selectedTab = .say
+        app.lifelineRequest += 1
         return .result()
     }
 }
@@ -114,5 +136,7 @@ struct IntuyeShortcuts: AppShortcutsProvider {
                     shortTitle: "Capture", systemImageName: "waveform")
         AppShortcut(intent: ReviewWordsIntent(), phrases: ["Review my words in \(.applicationName)"],
                     shortTitle: "Review words", systemImageName: "rectangle.stack")
+        AppShortcut(intent: LifelineIntent(), phrases: ["Start the lifeline in \(.applicationName)", "\(.applicationName) lifeline"],
+                    shortTitle: "Lifeline", systemImageName: "airpods")
     }
 }

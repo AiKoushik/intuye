@@ -4,7 +4,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, TypeDecorator, UniqueConstraint
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, TypeDecorator, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -99,7 +99,7 @@ class Utterance(Base):
     user_id: Mapped[str] = UserFK()
     text: Mapped[str] = mapped_column(Text)
     lang_mix: Mapped[float] = mapped_column(Float, default=0.0)  # share of English tokens
-    source: Mapped[str] = mapped_column(String(16))  # say | ambient | rehearsal
+    source: Mapped[str] = mapped_column(String(16))  # say | ambient | rehearsal | lifeline
     topic: Mapped[str | None] = mapped_column(String(64), index=True)
     lang: Mapped[str] = mapped_column(String(8), default="es", server_default="es")  # target language when spoken
     # Database column names predate language packs ("es"); attributes are language-neutral.
@@ -274,3 +274,44 @@ class PronunciationAttempt(Base):
     heard: Mapped[str] = mapped_column(String(300))
     score: Mapped[float] = mapped_column(Float)
     at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+
+
+class XpEvent(Base):
+    """XP earned for one action. Skill levels, the character level, daily caps and usage counts all come from here
+    (app/skills). Kept until the account is deleted."""
+
+    __tablename__ = "xp_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = UserFK()
+    action: Mapped[str] = mapped_column(String(32), index=True)
+    skill: Mapped[str] = mapped_column(String(16), index=True)
+    xp: Mapped[int] = mapped_column(Integer)
+    detail: Mapped[str | None] = mapped_column(String(64))  # e.g. the lesson id, never anything the learner wrote
+    at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow, index=True)
+
+
+class PerkUnlock(Base):
+    """A perk the learner unlocked in a skill tree, and whether its practice mode is on."""
+
+    __tablename__ = "perk_unlocks"
+    __table_args__ = (UniqueConstraint("user_id", "perk_id"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = UserFK()
+    perk_id: Mapped[str] = mapped_column(String(32))
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+
+
+class AnalyticsEvent(Base):
+    """Anonymous product events. Deliberately not linked to an account: no user id is stored, only a random id
+    the app makes on first launch and keeps on the device. See docs/13-analytics-and-privacy.md."""
+
+    __tablename__ = "analytics_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    install_id: Mapped[str] = mapped_column(String(36), index=True)
+    name: Mapped[str] = mapped_column(String(40), index=True)
+    detail: Mapped[str | None] = mapped_column(String(40))
+    platform: Mapped[str] = mapped_column(String(8))  # ios | web | mcp (the connector)
+    app_version: Mapped[str | None] = mapped_column(String(16))
+    lang: Mapped[str | None] = mapped_column(String(8))  # target language code
+    at: Mapped[datetime] = mapped_column(TZDateTime(), index=True)  # truncated to the hour

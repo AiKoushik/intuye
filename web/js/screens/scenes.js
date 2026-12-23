@@ -9,7 +9,6 @@ const usedLabel = (n) => (n === 1 ? "1 use" : `${n} uses`);
 const topicLabel = (tint) => ({ sage: "Health and body", sea: "Work and study", sand: "Home and family", rose: "Food and friends", plum: "Travel and errands" })[tint];
 
 export class Scenes extends Screen {
-  ambient() { return ["sage", "sea"]; }
   constructor(app) { super(app); this.title = "Scenes"; this.list = null; this.q = ""; this.results = null; this.popular = []; this.listening = false; }
   async load() { [this.list, this.popular] = await Promise.all([this.api.scenarios(), this.api.library("", 5)]); }
   navRight() { return [navButton("", () => this.newScene(""), { iconName: "plus", aria: "Something coming up" })]; }
@@ -58,6 +57,7 @@ export class Scenes extends Screen {
     if (!q) { this.results = null; this.update(); return; }
     try {
       const res = await this.api.library(q);
+      this.app.track("library_searched");
       if (q !== this.q.trim()) return;
       const typing = document.activeElement === this.input;
       this.results = res; this.update();
@@ -80,13 +80,12 @@ export class Scenes extends Screen {
       const q = this.q.trim();
       out.push(h("p", { class: "group-title" }, this.results.length ? "In the library" : "Nothing like this in the library yet"),
         h("div", { class: "group" }, this.results.map((t) => this.libraryRow(t)),
-          h("button", { class: "row build", type: "button", onclick: () => this.newScene(q) }, icon("plus"), h("span", { class: "grow" }, `Build “${q}”`))),
-        h("p", { class: "group-footer" }, "Matched by meaning, so “going to the dentist's” finds “At the dentist”."));
+          h("button", { class: "row build", type: "button", onclick: () => this.newScene(q) }, icon("plus"), h("span", { class: "grow" }, `Build “${q}”`))));
       return out;
     }
     const { upcoming, recurring, mine } = this.list;
     if (!upcoming.length && !recurring.length && !mine.length) {
-      out.push(h("p", { class: "empty", style: "margin:14px 4px 0" }, `Search for something coming up — a dentist visit, a meeting, dinner with friends — or build your own and get the ${this.app.lang.name} for it.`));
+      out.push(h("p", { class: "empty", style: "margin:14px 4px 0" }, "Search for something coming up, or build your own."));
     }
     for (const [label, items] of [["Coming up", upcoming], ["From your conversations", recurring], ["Yours", mine]]) {
       if (!items.length) continue;
@@ -98,7 +97,7 @@ export class Scenes extends Screen {
     out.push(h("p", { class: "group-title" }, " "),
       h("div", { class: "group" }, h("button", { class: "row action", type: "button", onclick: () => this.app.present(new CalendarSheet(this.app, () => this.created(null))) },
         icon("calendar"), h("span", { class: "grow" }, "Use my calendar"))),
-      h("p", { class: "group-footer" }, "Only event titles and times for the next two weeks are sent, and calendar scenes are never shared. The web build lets you type test events."));
+      h("p", { class: "group-footer" }, "Only titles and times for the next two weeks are sent. Calendar scenes are never shared."));
     return out;
   }
 
@@ -117,7 +116,6 @@ export class Scenes extends Screen {
 }
 
 export class SceneDetail extends Screen {
-  ambient() { return ["sand", "sea"]; }
   constructor(app, id) { super(app); this.id = id; this.title = ""; this.large = false; this.scene = null; }
   async load() { this.scene = await this.api.scenario(this.id); this.title = this.scene.title; }
 
@@ -132,7 +130,7 @@ export class SceneDetail extends Screen {
         readyDots(s.readiness.current, (v) => this.rate(v), topicTint(s.topic, s.title))),
       h("p", { class: "section-label" }, "Key phrases"),
       h("div", { class: "card" }, p.key.map((ph) => h("div", { class: "phrase-row" },
-        interlinear(ph.alignment.map((a) => ({ src: a.src, tgt: a.tgt }))),
+        interlinear(ph.alignment.map((a) => ({ src: a.src, tgt: a.tgt })), { language: this.app.lang.name }),
         h("button", { class: "iconbtn", type: "button", "aria-label": `Play ${ph.target}`, onclick: () => speak(ph.target, this.app.tts) }, icon("speaker"))))),
       h("button", { class: "btn quiet", type: "button", onclick: () => this.app.push(new Practice(this.app, s, "shadow")) }, icon("speaker"), "Shadow these: hear them, say them back"),
       h("p", { class: "section-label" }, "If you get stuck"),
@@ -165,7 +163,6 @@ export class SceneDetail extends Screen {
 
 /** A library scene before you add it: what it covers, who shared it, its phrases. */
 export class LibraryScene extends Screen {
-  ambient() { return ["sage", "plum"]; }
   constructor(app, id, onUsed) { super(app); this.id = id; this.onUsed = onUsed; this.title = ""; this.large = false; this.t = null; }
   async load() { this.t = await this.api.libraryScene(this.id); this.title = this.t.title; this.renderNav(); }
 
@@ -181,7 +178,7 @@ export class LibraryScene extends Screen {
       h("button", { class: "btn", type: "button", onclick: () => this.use() }, "Use this scene"),
       h("p", { class: "section-label" }, "Key phrases"),
       h("div", { class: "card" }, p.key.map((ph) => h("div", { class: "phrase-row" },
-        interlinear((ph.alignment || []).map((a) => ({ src: a.src, tgt: a.tgt }))),
+        interlinear((ph.alignment || []).map((a) => ({ src: a.src, tgt: a.tgt })), { language: this.app.lang.name }),
         h("button", { class: "iconbtn", type: "button", "aria-label": `Play ${ph.target}`, onclick: () => speak(ph.target, this.app.tts) }, icon("speaker"))))),
       h("button", { class: "btn quiet", type: "button", onclick: () => this.app.push(new Practice(this.app, s, "shadow")) }, icon("speaker"), "Shadow these: hear them, say them back"),
       h("p", { class: "section-label" }, "If you get stuck"),
@@ -193,6 +190,7 @@ export class LibraryScene extends Screen {
   async use() {
     try {
       const scene = await this.api.useLibraryScene(this.id);
+      this.app.track("scene_created", "library");
       this.app.pop();
       this.onUsed?.(scene);
       this.app.toast("Added to your scenes");
@@ -233,7 +231,7 @@ class NewSceneSheet extends Screen {
   content() {
     const tomorrow = new Date(Date.now() + 86400000); tomorrow.setMinutes(0, 0, 0);
     const local = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    this.dateInput ??= h("input", { type: "datetime-local", class: "input", value: local, style: "text-align:right;width:auto" });
+    this.dateInput ??= h("input", { type: "datetime-local", class: "input", "aria-label": "When", value: local, style: "text-align:right;width:auto" });
     this.detailsInput ??= h("textarea", { class: "input", rows: "3", placeholder: `Anything that changes what you'll say, e.g. the teacher only speaks ${this.app.lang.name}`,
       maxlength: "600", oninput: (e) => { this.details = e.target.value; } });
     const toggle = (label, checked, onchange, disabled = false) => h("label", { class: "row" }, h("span", { class: "grow" }, label),
@@ -262,6 +260,7 @@ class NewSceneSheet extends Screen {
       const startsAt = this.hasDate ? new Date(this.dateInput.value).toISOString() : null;
       const scene = await this.api.createScenario(this.name.trim(), startsAt, "manual",
         { details: this.details.trim() || null, share: this.share, credit: this.share && this.showName ? "name" : "anonymous" });
+      this.app.track("scene_created", "manual");
       this.app.dismiss(this);
       this.onCreated?.(scene);
       const lib = scene.library;
@@ -287,6 +286,7 @@ class CalendarSheet extends Screen {
       .map(([title, ...rest]) => ({ title: title.trim(), starts_at: new Date(rest.join(",").trim().replace(" ", "T")).toISOString() }));
     try {
       const created = await this.api.importCalendar(events);
+      created.forEach(() => this.app.track("scene_created", "upcoming"));
       this.app.dismiss(this); this.onDone?.();
       this.app.toast(created.length === 1 ? "1 scene prepared" : `${created.length} scenes prepared`);
     } catch (e) { this.error = e.message; this.update(); }

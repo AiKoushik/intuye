@@ -53,6 +53,8 @@ mispronounced, which is what the curation ranker reads.
 | `rehearsals` | `id`, `user_id`, `scenario_id`, `difficulty`, `started_at`, `ended_at`, `summary` | Rehearsal partner's checkpointer `thread_id` = `id` |
 | `rehearsal_turns` | `id`, `rehearsal_id`, `role` (`coach`/`user`), `text`, `en`, `native`, `at` | |
 | `pronunciation_attempts` | `id`, `user_id`, `lexeme_id`, `expected`, `heard`, `score` (0–1), `at` | |
+| `xp_events` | `id`, `user_id`, `action`, `skill`, `xp`, `detail` (a lesson or scene id, never text), `at` | Levels, daily cap and usage all come from this log (17-skills.md) |
+| `perk_unlocks` | `id`, `user_id`, `perk`, `enabled`, `at`, unique(`user_id`,`perk`) | One perk point each |
 
 ## Static data
 

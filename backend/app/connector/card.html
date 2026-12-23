@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intuye</title>
+<style>
+/*TOKENS*/
+:root {
+  --ui: var(--font-sans, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif);
+  --tgt: "New York", ui-serif, "Newsreader", Georgia, serif;
+}
+/* Calm and neutral (docs/research/ux): the host's font, plain surfaces, and the skill's colour only as a small dot.
+   Say sea, Grammar sage, Scenes plum. */
+.k-say { --k: var(--lc-sea, #006071); }
+.k-grammar { --k: var(--lc-sage, #09672E); }
+.k-scenes { --k: var(--lc-plum, #723C7E); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--color-background-primary, transparent); }
+body { font-family: var(--ui); color: var(--lc-text-primary, #1C232E); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--lc-focus-ring, #4F6DCC); outline-offset: 2px; border-radius: 8px; }
+#root { padding: 14px 16px 12px; }
+.muted { color: var(--lc-text-secondary, #4F5763); }
+.small { font-size: 13px; line-height: 18px; }
+.tag { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; line-height: 18px; color: var(--lc-text-secondary, #4F5763); }
+.tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--k); }
+.said { font-size: 15px; line-height: 21px; margin-bottom: 12px; }
+.il { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 12px; }
+.g { display: flex; flex-direction: column; }
+.g .s { font-size: 14px; line-height: 19px; color: var(--lc-text-secondary, #4F5763); }
+.g .t { font-family: var(--tgt); font-size: 21px; line-height: 27px; }
+.to_native .g .s { font-family: var(--tgt); font-size: 16px; color: var(--lc-text-primary, #1C232E); }
+.to_native .g .t { font-family: var(--ui); font-size: 15px; color: var(--lc-text-secondary, #4F5763); }
+.g.new .t { background: linear-gradient(transparent 64%, var(--lc-highlight, #F4D397) 64%); }
+.to_native .g.new .s { background: linear-gradient(transparent 64%, var(--lc-highlight, #F4D397) 64%); }
+.note { margin-top: 12px; font-size: 14px; line-height: 20px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pill { font-size: 13px; line-height: 18px; padding: 5px 12px; border-radius: 999px; background: var(--lc-sunken, #E2E8EF); color: var(--lc-text-primary, #1C232E); }
+.pill b { font-family: var(--tgt); font-weight: 400; font-size: 14px; }
+h1 { font-size: 17px; line-height: 23px; font-weight: 600; }
+.pattern { font-family: var(--tgt); font-size: 19px; line-height: 25px; color: var(--k); margin-top: 2px; }
+.rule { font-size: 15px; line-height: 22px; margin-top: 10px; }
+h2 { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--lc-text-secondary, #4F5763); margin: 16px 0 4px; }
+.rows { border-top: 1px solid var(--lc-hairline, #D2D8E1); }
+.row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 0; border-bottom: 1px solid var(--lc-hairline, #D2D8E1); }
+.row .txt { flex: 1; min-width: 0; }
+.row .t { font-family: var(--tgt); font-size: 18px; line-height: 24px; display: block; }
+.row .e { font-size: 13px; line-height: 18px; color: var(--lc-text-secondary, #4F5763); display: block; }
+.say { flex: none; width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--lc-accent, #3655CD); }
+.say svg { width: 18px; height: 18px; }
+.check { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: var(--lc-sunken, #E2E8EF); }
+.check .q { font-size: 15px; line-height: 21px; margin-bottom: 8px; }
+.opt { display: block; width: 100%; font-family: var(--tgt); font-size: 17px; line-height: 23px; padding: 8px 12px; margin-top: 6px; border-radius: 10px;
+  background: var(--lc-surface, #FAFCFE); border: 1px solid var(--lc-hairline, #D2D8E1); }
+.opt.right { border-color: var(--lc-sage, #09672E); background: var(--lc-sage-wash, #E8FCEB); }
+.opt.wrong { border-color: var(--lc-rose, #8B3343); background: var(--lc-rose-wash, #FFF2F3); }
+.verdict { font-size: 13px; line-height: 18px; margin-top: 8px; }
+.verdict.ok { color: var(--lc-success, #345F2A); } .verdict.no { color: var(--lc-danger, #A53332); }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.foot .grow { flex: 1; }
+.brand { font-size: 12px; line-height: 16px; color: var(--lc-text-tertiary, #69717C); text-decoration: none; }
+.brand b { color: var(--lc-text-secondary, #4F5763); font-weight: 600; }
+.back { font-size: 13px; color: var(--lc-accent, #3655CD); margin-bottom: 10px; }
+@media (prefers-reduced-motion: no-preference) { .opt { transition: border-color .15s ease-out; } }
+</style>
+</head>
+<body>
+<div id="root" aria-live="polite"></div>
+<script>
+(() => {
+  "use strict";
+  const root = document.getElementById("root");
+  const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function";
+  const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  let history = [];
+  let current = null;
+
+  // MCP Apps bridge: JSON-RPC 2.0 over postMessage with the host.
+  let nextId = 1;
+  const pending = new Map();
+  const post = (msg) => window.parent.postMessage(msg, "*");
+  const notify = (method, params) => post({ jsonrpc: "2.0", method, params });
+  const request = (method, params) => new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, { resolve, reject });
+    post({ jsonrpc: "2.0", id, method, params });
+    setTimeout(() => { if (pending.delete(id)) reject(new Error("timeout")); }, 20000);
+  });
+
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent) return;
+    const m = event.data;
+    if (!m || m.jsonrpc !== "2.0") return;
+    if (m.id != null && !m.method) {
+      const p = pending.get(m.id);
+      if (p) { pending.delete(m.id); m.error ? p.reject(m.error) : p.resolve(m.result); }
+      return;
+    }
+    if (m.method === "ui/notifications/tool-result") show(m.params && m.params.structuredContent, true);
+    else if (m.method === "ui/notifications/host-context-changed") applyContext(m.params || {});
+    if (m.id != null && m.method) post({ jsonrpc: "2.0", id: m.id, result: {} });  // ping, teardown
+  });
+
+  function applyContext(ctx) {
+    if (ctx.theme === "light" || ctx.theme === "dark") document.documentElement.dataset.theme = ctx.theme;
+    const vars = (ctx.styles && ctx.styles.variables) || {};
+    for (const [k, v] of Object.entries(vars)) if (k.startsWith("--") && typeof v === "string") document.documentElement.style.setProperty(k, v);
+    const fonts = ctx.styles && ctx.styles.css && ctx.styles.css.fonts;
+    if (fonts) { const s = document.createElement("style"); s.textContent = fonts; document.head.appendChild(s); }
+  }
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function speakButton(text, voice) {
+    const b = el("button", "say");
+    b.innerHTML = SPEAKER;
+    b.setAttribute("aria-label", "Listen: " + text);
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = voice || "";
+      u.rate = 0.9;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    });
+    return b;
+  }
+
+  const KINDS = { translation: ["say", "Say it my way"], lesson: ["grammar", "Grammar"], scene: ["scenes", "Scene"] };
+
+  function tag(d) {
+    const [, label] = KINDS[d.kind] || KINDS.translation;
+    const t = el("div", "tag");
+    t.append(el("i"), el("span", null, d.kind === "translation" && d.direction === "to_native" ? "What it means" : label));
+    t.firstChild.setAttribute("aria-hidden", "true");
+    return t;
+  }
+
+  function phraseRow(p, voice) {
+    const row = el("div", "row");
+    const txt = el("div", "txt");
+    txt.append(el("span", "t", p.target), el("span", "e", p.en));
+    row.append(txt);
+    if (canSpeak) row.append(speakButton(p.target, voice));
+    return row;
+  }
+
+  function footer(d) {
+    const f = el("div", "foot");
+    if (canSpeak && d.kind === "translation") {
+      f.append(speakButton(d.direction === "to_native" ? d.original : d.translation, d.voice));
+    }
+    f.append(el("span", "grow"));
+    if (d.more_url) {
+      const a = el("a", "brand");
+      a.href = d.more_url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.append("Made with ", el("b", null, "Intuye"));
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        request("ui/open-link", { url: d.more_url }).catch(() => window.open(d.more_url, "_blank", "noopener"));
+      });
+      f.append(a);
+    }
+    return f;
+  }
+
+  function translation(d) {
+    const frag = document.createDocumentFragment();
+    frag.append(el("p", "said muted", d.direction === "to_native" ? d.translation : d.original));
+    const il = el("div", "il " + d.direction);
+    il.setAttribute("aria-label", d.translation);
+    for (const p of d.pairs || []) {
+      const g = el("div", "g" + (p.new ? " new" : ""));
+      g.append(el("span", "s", p.source), el("span", "t", p.target));
+      il.append(g);
+    }
+    frag.append(il);
+    if (d.new_words && d.new_words.length) {
+      frag.append(el("p", "small muted note", "New: " + d.new_words.join(", ")));
+    }
+    if (d.note) frag.append(el("p", "note", d.note));
+    if (d.lessons && d.lessons.length) {
+      const pills = el("div", "pills");
+      for (const l of d.lessons) {
+        const b = el("button", "pill");
+        b.append("Lesson ", el("b", null, l.pattern));
+        b.setAttribute("aria-label", "Open lesson: " + l.title);
+        b.addEventListener("click", () => openLesson(d.language, l.id));
+        pills.append(b);
+      }
+      frag.append(pills);
+    }
+    return frag;
+  }
+
+  function lesson(d) {
+    const frag = document.createDocumentFragment();
+    frag.append(el("h1", null, d.title), el("p", "pattern", d.pattern), el("p", "rule", d.rule));
+    frag.append(el("h2", null, "Examples"));
+    const rows = el("div", "rows");
+    for (const x of d.examples || []) rows.append(phraseRow(x, d.voice));
+    frag.append(rows);
+    if (d.check) {
+      const box = el("div", "check");
+      box.append(el("p", "q", "How would you say \u201c" + d.check.prompt + "\u201d?"));
+      const verdict = el("p", "verdict");
+      d.check.options.forEach((o, i) => {
+        const b = el("button", "opt", o);
+        b.addEventListener("click", () => {
+          const right = i === d.check.answer;
+          box.querySelectorAll(".opt").forEach((x, j) => {
+            x.classList.toggle("right", j === d.check.answer);
+            x.classList.toggle("wrong", j === i && !right);
+          });
+          verdict.className = "verdict " + (right ? "ok" : "no");
+          verdict.textContent = right ? "Right." : "Not quite. It's " + d.check.options[d.check.answer];
+        });
+        box.append(b);
+      });
+      box.append(verdict);
+      frag.append(box);
+    }
+    return frag;
+  }
+
+  function scene(d) {
+    const frag = document.createDocumentFragment();
+    frag.append(el("h1", null, d.title));
+    if (d.situation) frag.append(el("p", "small muted", d.situation));
+    const section = (name, items) => {
+      if (!items || !items.length) return;
+      frag.append(el("h2", null, name));
+      const rows = el("div", "rows");
+      for (const p of items) rows.append(phraseRow(p, d.voice));
+      frag.append(rows);
+    };
+    section("To say", d.say);
+    section("You\u2019ll hear", d.hear);
+    section("If you get stuck", d.stuck);
+    return frag;
+  }
+
+  function show(d, fresh) {
+    if (!d || !d.kind || d.kind === "none") return;
+    if (fresh) history = [];
+    current = d;
+    root.replaceChildren();
+    root.className = "k-" + (KINDS[d.kind] || KINDS.translation)[0];
+    if (history.length) {
+      const b = el("button", "back", "\u2190 Back");
+      b.addEventListener("click", () => show(history.pop(), false));
+      root.append(b);
+    }
+    root.append(tag(d), d.kind === "translation" ? translation(d) : d.kind === "lesson" ? lesson(d) : scene(d), footer(d));
+  }
+
+  function openLesson(language, id) {
+    request("tools/call", { name: "grammar_lesson", arguments: { language, lesson_id: id } })
+      .then((r) => { if (r && r.structuredContent) { history.push(current); show(r.structuredContent, false); } })
+      .catch(() => {});
+  }
+
+  let lastHeight = 0;
+  new ResizeObserver(() => {
+    const height = Math.ceil(root.getBoundingClientRect().height);
+    if (height === lastHeight) return;
+    lastHeight = height;
+    notify("ui/notifications/size-changed", { width: Math.ceil(root.getBoundingClientRect().width), height });
+  }).observe(root);
+
+  request("ui/initialize", {
+    appInfo: { name: "intuye-card", version: "1.0.0" },
+    appCapabilities: { availableDisplayModes: ["inline"] },
+    protocolVersion: "2026-01-26",
+  }).then((r) => applyContext((r && r.hostContext) || {})).catch(() => {}).finally(() => {
+    notify("ui/notifications/initialized", {});
+    if (!current && window.openai && window.openai.toolOutput) show(window.openai.toolOutput, true);  // older ChatGPT
+  });
+})();
+</script>
+</body>
+</html>

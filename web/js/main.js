@@ -1,6 +1,7 @@
 // Intuye web test build: the iPhone app's screens running against the local backend.
 import { API } from "./api.js";
 import { h, icon } from "./dom.js";
+import { Analytics } from "./analytics.js";
 import { Languages } from "./language.js";
 import { NATIVE_LOCALE, Recognizer } from "./speech.js";
 import { Onboarding } from "./screens/onboarding.js";
@@ -9,6 +10,8 @@ import { Say } from "./screens/say.js";
 import { Scenes } from "./screens/scenes.js";
 import { ProgressScreen } from "./screens/progress.js";
 import { CaptureSheet } from "./screens/settings.js";
+import { ReviewCover } from "./screens/review.js";
+import { SkillStore, SkillTree, SoundGym, noteXp } from "./skills.js";
 
 const TABS = [
   { id: "today", label: "Today", icon: "today", make: (app) => new Today(app) },
@@ -36,6 +39,7 @@ class Capture {
 
   setMode(mode) {
     this.mode = mode;
+    if (mode !== "off") this.app.track("capture_on", mode);
     localStorage.setItem("lc.captureMode", mode);
     this.reconcile();
   }
@@ -105,6 +109,9 @@ class App {
     this.recognizer = new Recognizer();
     this.capture = new Capture(this);
     this.languages = new Languages();
+    this.analytics = new Analytics(this.api);
+    this.skills = new SkillStore(this);
+    this.api.onXp = (xp) => noteXp(this, xp);
     this.me = null;
     this.tab = "today";
     this.stacks = {};
@@ -125,11 +132,15 @@ class App {
     await this.languages.load(this.api);
     document.title = `Intuye: ${this.lang.name} in your own words`;
     if (!this.api.session) return this.showOnboarding();
-    await this.loadMe();
+    await Promise.all([this.loadMe(), this.skills.load()]);
     this.showTabs();
     this.capture.reconcile();
     this.syncReviews();
+    this.track("app_open");
   }
+
+  /** Anonymous usage event (only listed names reach the database; see docs/13-analytics-and-privacy.md). */
+  track(name, detail = null) { this.analytics.track(name, detail); }
 
   /** Sends reviews done offline, then tells the learner once they're in. */
   async syncReviews() {
@@ -149,7 +160,8 @@ class App {
   }
 
   async didSignIn() {
-    await this.loadMe();
+    this.track("onboarding_done");
+    await Promise.all([this.loadMe(), this.skills.load()]);
     this.tab = "say";
     this.showTabs();
   }
@@ -197,7 +209,7 @@ class App {
       h("span", {}, on ? "Listening" : "Capture off"),
       h("span", { class: "count" }, `${this.capture.count} sentences today`),
     );
-    this.accessory.setAttribute("aria-label", on ? `Capture on, ${this.capture.count} sentences today` : "Capture off");
+    this.accessory.setAttribute("aria-description", "Opens capture controls");
   }
 
   render(anim = null) {
@@ -258,6 +270,40 @@ class App {
     this.capture.paused = false;
     this.capture.reconcile();
     return text;
+  }
+
+  /** Tap to talk: listens until the speaker pauses, then gives back the sentence. */
+  async listenOnce(lang) {
+    this.capture.paused = true;
+    if (this.capture.listening) { this.capture.listening = false; await this.recognizer.stop(); }
+    if (this.recognizer.running) await this.recognizer.stop();
+    try {
+      this.recognizer.start(lang, { single: true });
+      return ((await this.recognizer.ended) || "").trim();
+    } finally {
+      this.capture.paused = false;
+      this.capture.reconcile();
+    }
+  }
+
+  // ---------- skills
+  /** Opens the skill tree on the current tab, at a skill if given. */
+  openSkillTree(skill = null) {
+    this.dismissAll();
+    this.push(new SkillTree(this, skill));
+  }
+
+  /** Where an unlocked perk is used, for the perk sheet's "Try it now". */
+  perkPlace(id) {
+    const say = () => this.selectTab("say"), scenes = () => this.selectTab("scenes"), progress = () => this.selectTab("progress");
+    const review = (opts = {}) => () => this.presentCover(new ReviewCover(this, null, opts));
+    return {
+      try_first: say, echo: say, less_english: say, pattern_spotter: say,
+      curveball: scenes, no_subtitles: scenes, role_swap: scenes,
+      bigger_batch: review(), cloze: review(), speed_round: review({ speed: true }), strict_ear: review(),
+      minimal_pairs: () => this.push(new SoundGym(this, "pairs")), twisters: () => this.push(new SoundGym(this, "twisters")),
+      pop_quiz: () => this.selectTab("today"), no_choices: progress,
+    }[id] || null;
   }
 }
 

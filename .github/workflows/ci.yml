@@ -53,10 +53,13 @@ jobs:
         run: python design/tokens/generate.py --check
       - name: Generated files are committed
         run: git diff --exit-code
+      - name: Accessibility lint for the iPhone app
+        run: python scripts/a11y_lint.py
 
   e2e:
     name: Web end to end
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [backend, web]
     steps:
       - uses: actions/checkout@v4
@@ -80,4 +83,43 @@ jobs:
         with:
           name: e2e-screenshots
           path: e2e-shots
+          retention-days: 7
+
+  container:
+    name: Container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [backend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test settings
+        run: cp deploy/ci.env deploy/.env
+      - name: Build the image and start it with Postgres
+        working-directory: deploy
+        run: docker compose -f docker-compose.yml -f compose.ci.yml up -d --build --wait --wait-timeout 240
+      - name: The server answers
+        run: |
+          curl -sf http://localhost:8080/health
+          curl -sf http://localhost:8080/about
+          docker compose -f deploy/docker-compose.yml -f deploy/compose.ci.yml exec -T api python -m app.manage check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/e2e/package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: web/e2e
+      - name: Web end to end against the container and Postgres
+        working-directory: web/e2e
+        env:
+          BASE_URL: http://localhost:8080
+        run: mkdir -p ../../container-shots && node flow.js ../../container-shots
+      - name: Server logs
+        if: failure()
+        run: docker compose -f deploy/docker-compose.yml -f deploy/compose.ci.yml logs --no-color api db | tail -300
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: container-screenshots
+          path: container-shots
           retention-days: 7

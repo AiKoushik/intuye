@@ -16,8 +16,8 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `textTertiary` | `#69717C` (oklch(0.545 0.020 258)) | `#8E949E` (oklch(0.665 0.016 258)) | `#464E58` (oklch(0.420 0.020 258)) | `#B9BEC6` (oklch(0.800 0.012 258)) |
 | `hairline` | `#D2D8E1` (oklch(0.880 0.014 258)) | `#303741` (oklch(0.335 0.020 258)) | `#808791` (oklch(0.620 0.018 258)) | `#6F757E` (oklch(0.560 0.016 258)) |
 | `borderStrong` | `#727B88` (oklch(0.580 0.022 258)) | `#737B86` (oklch(0.580 0.020 258)) | `#414853` (oklch(0.400 0.020 258)) | `#B5BBC4` (oklch(0.790 0.014 258)) |
-| `accent` | `#3A55B1` (oklch(0.480 0.150 268)) | `#A3BCFC` (oklch(0.800 0.095 268)) | `#203596` (oklch(0.380 0.160 268)) | `#C7D7FF` (oklch(0.880 0.070 268)) |
-| `accentFill` | `#3A55B1` (oklch(0.480 0.150 268)) | `#93AEF8` (oklch(0.760 0.110 268)) | `#203596` (oklch(0.380 0.160 268)) | `#B4C9FF` (oklch(0.840 0.080 268)) |
+| `accent` | `#3655CD` (oklch(0.500 0.190 268)) | `#A2BCFF` (oklch(0.800 0.120 268)) | `#1D30A0` (oklch(0.380 0.180 268)) | `#C7D7FF` (oklch(0.880 0.080 268)) |
+| `accentFill` | `#3959DA` (oklch(0.520 0.200 268)) | `#90AEFF` (oklch(0.760 0.135 268)) | `#1D30A0` (oklch(0.380 0.180 268)) | `#B4C9FF` (oklch(0.840 0.090 268)) |
 | `onAccent` | `#FAFCFF` (oklch(0.990 0.004 268)) | `#101524` (oklch(0.200 0.030 268)) | `#FFFFFF` (#FFFFFF) | `#04050D` (oklch(0.120 0.020 268)) |
 | `accentSubtle` | `#D6E2FE` (oklch(0.912 0.040 268)) | `#283350` (oklch(0.325 0.055 268)) | `#D3DEFA` (oklch(0.900 0.040 268)) | `#1E2842` (oklch(0.280 0.050 268)) |
 | `highlight` | `#F4D397` (oklch(0.880 0.085 82)) | `#644B18` (oklch(0.430 0.075 82)) | `#EBC57D` (oklch(0.840 0.100 82)) | `#684E15` (oklch(0.440 0.080 82)) |
@@ -25,27 +25,23 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `success` | `#345F2A` (oklch(0.440 0.095 140)) | `#A2D098` (oklch(0.810 0.090 140)) | `#1A4311` (oklch(0.340 0.090 140)) | `#C0E3B8` (oklch(0.880 0.070 140)) |
 | `warning` | `#755010` (oklch(0.460 0.090 75)) | `#E6C183` (oklch(0.830 0.090 80)) | `#543600` (oklch(0.360 0.080 75)) | `#F7DAAA` (oklch(0.900 0.070 80)) |
 | `danger` | `#A53332` (oklch(0.490 0.150 25)) | `#F19E97` (oklch(0.780 0.100 25)) | `#861118` (oklch(0.400 0.150 25)) | `#FFBEB8` (oklch(0.860 0.080 25)) |
+| `onTint` | `#FFFFFF` (#FFFFFF) | `#0D1624` (oklch(0.200 0.030 258)) | `#FFFFFF` (#FFFFFF) | `#03060D` (oklch(0.120 0.020 258)) |
 | `focusRing` | `#4F6DCC` (oklch(0.560 0.150 268)) | `#99B5FE` (oklch(0.780 0.110 268)) | `#203596` (oklch(0.380 0.160 268)) | `#C7D7FF` (oklch(0.880 0.070 268)) |
-| `sage` | `#325B3B` (oklch(0.43 0.07 150)) | `#ACD3B3` (oklch(0.83 0.06 150)) | `#163F21` (oklch(0.33 0.07 150)) | `#C8E8CD` (oklch(0.9 0.05 150)) |
-| `sageSubtle` | `#CFEAD4` (oklch(0.912 0.042 150)) | `#243E29` (oklch(0.335 0.048 150)) | `#CCE6D0` (oklch(0.9 0.04 150)) | `#1C3422` (oklch(0.3 0.045 150)) |
-| `sageWash` | `#ECF9ED` (oklch(0.968 0.02 150)) | `#1C2B1F` (oklch(0.272 0.03 150)) | `#F6FCF7` (oklch(0.985 0.01 150)) | `#121C14` (oklch(0.215 0.022 150)) |
-| `sageAmbient` | `#C5E9CB` (oklch(0.9 0.055 150)) | `#1E3422` (oklch(0.3 0.042 150)) | `#E1F5E4` (oklch(0.95 0.03 150)) | `#102214` (oklch(0.23 0.035 150)) |
-| `sea` | `#115968` (oklch(0.43 0.07 215)) | `#9BD2E0` (oklch(0.83 0.06 215)) | `#003D48` (oklch(0.33 0.07 215)) | `#B9E7F3` (oklch(0.9 0.05 215)) |
-| `seaSubtle` | `#C3EAF4` (oklch(0.912 0.042 215)) | `#133D46` (oklch(0.335 0.048 215)) | `#C1E5EF` (oklch(0.9 0.04 215)) | `#0C333C` (oklch(0.3 0.045 215)) |
-| `seaWash` | `#E6F8FD` (oklch(0.968 0.02 215)) | `#142B30` (oklch(0.272 0.03 215)) | `#F3FCFE` (oklch(0.985 0.01 215)) | `#0D1C20` (oklch(0.215 0.022 215)) |
-| `seaAmbient` | `#B5E8F5` (oklch(0.9 0.055 215)) | `#10333B` (oklch(0.3 0.042 215)) | `#D9F4FB` (oklch(0.95 0.03 215)) | `#052127` (oklch(0.23 0.035 215)) |
-| `sand` | `#654B1E` (oklch(0.43 0.07 78)) | `#DDC39C` (oklch(0.83 0.06 78)) | `#483000` (oklch(0.33 0.07 78)) | `#F1DBBA` (oklch(0.9 0.05 78)) |
-| `sandSubtle` | `#F2DFC3` (oklch(0.912 0.042 78)) | `#443318` (oklch(0.335 0.048 78)) | `#EDDBC1` (oklch(0.9 0.04 78)) | `#3A2B12` (oklch(0.3 0.045 78)) |
-| `sandWash` | `#FCF3E6` (oklch(0.968 0.02 78)) | `#2F2516` (oklch(0.272 0.03 78)) | `#FEF9F3` (oklch(0.985 0.01 78)) | `#1F180E` (oklch(0.215 0.022 78)) |
-| `sandAmbient` | `#F3DAB6` (oklch(0.9 0.055 78)) | `#392B14` (oklch(0.3 0.042 78)) | `#FAEDD9` (oklch(0.95 0.03 78)) | `#261B08` (oklch(0.23 0.035 78)) |
-| `rose` | `#713F45` (oklch(0.43 0.07 12)) | `#ECB8BD` (oklch(0.83 0.06 12)) | `#53242C` (oklch(0.33 0.07 12)) | `#FDD1D5` (oklch(0.9 0.05 12)) |
-| `roseSubtle` | `#FDD7DA` (oklch(0.912 0.042 12)) | `#4C2C30` (oklch(0.335 0.048 12)) | `#F7D4D7` (oklch(0.9 0.04 12)) | `#412428` (oklch(0.3 0.045 12)) |
-| `roseWash` | `#FFF0F1` (oklch(0.968 0.02 12)) | `#342123` (oklch(0.272 0.03 12)) | `#FFF8F9` (oklch(0.985 0.01 12)) | `#231517` (oklch(0.215 0.022 12)) |
-| `roseAmbient` | `#FFD0D5` (oklch(0.9 0.055 12)) | `#402528` (oklch(0.3 0.042 12)) | `#FFE8EA` (oklch(0.95 0.03 12)) | `#2B1618` (oklch(0.23 0.035 12)) |
-| `plum` | `#614368` (oklch(0.43 0.07 320)) | `#D9BBE0` (oklch(0.83 0.06 320)) | `#45284C` (oklch(0.33 0.07 320)) | `#EDD4F3` (oklch(0.9 0.05 320)) |
-| `plumSubtle` | `#EFD9F4` (oklch(0.912 0.042 320)) | `#422E46` (oklch(0.335 0.048 320)) | `#EAD6EF` (oklch(0.9 0.04 320)) | `#38263C` (oklch(0.3 0.045 320)) |
-| `plumWash` | `#FBF0FD` (oklch(0.968 0.02 320)) | `#2E2230` (oklch(0.272 0.03 320)) | `#FDF8FE` (oklch(0.985 0.01 320)) | `#1E1620` (oklch(0.215 0.022 320)) |
-| `plumAmbient` | `#EFD3F5` (oklch(0.9 0.055 320)) | `#37273B` (oklch(0.3 0.042 320)) | `#F8E8FB` (oklch(0.95 0.03 320)) | `#241727` (oklch(0.23 0.035 320)) |
+| `sage` | `#09672E` (oklch(0.45 0.12 150)) | `#9BDDA8` (oklch(0.84 0.1 150)) | `#00451B` (oklch(0.34 0.11 150)) | `#C1EFC9` (oklch(0.91 0.07 150)) |
+| `sageSubtle` | `#C4F2CC` (oklch(0.92 0.07 150)) | `#114320` (oklch(0.34 0.08 150)) | `#C3EAC9` (oklch(0.9 0.06 150)) | `#0D371A` (oklch(0.3 0.07 150)) |
+| `sageWash` | `#E8FCEB` (oklch(0.972 0.03 150)) | `#162E1C` (oklch(0.275 0.045 150)) | `#F3FDF5` (oklch(0.985 0.015 150)) | `#0F1D12` (oklch(0.215 0.03 150)) |
+| `sea` | `#006071` (oklch(0.45 0.12 215)) | `#76DBF3` (oklch(0.84 0.1 215)) | `#003F4B` (oklch(0.34 0.11 215)) | `#ABEEFF` (oklch(0.91 0.07 215)) |
+| `seaSubtle` | `#B5F0FF` (oklch(0.92 0.07 215)) | `#003F4B` (oklch(0.34 0.08 215)) | `#B1E9F7` (oklch(0.9 0.06 215)) | `#00343E` (oklch(0.3 0.07 215)) |
+| `seaWash` | `#E6FAFF` (oklch(0.972 0.03 215)) | `#052D35` (oklch(0.275 0.045 215)) | `#F2FCFF` (oklch(0.985 0.015 215)) | `#061D22` (oklch(0.215 0.03 215)) |
+| `sand` | `#714D00` (oklch(0.45 0.12 78)) | `#EFC37E` (oklch(0.84 0.1 78)) | `#4C3200` (oklch(0.34 0.11 78)) | `#FBDCAD` (oklch(0.91 0.07 78)) |
+| `sandSubtle` | `#FFE0B0` (oklch(0.92 0.07 78)) | `#4C3200` (oklch(0.34 0.08 78)) | `#F4DAB2` (oklch(0.9 0.06 78)) | `#3F2900` (oklch(0.3 0.07 78)) |
+| `sandWash` | `#FFF4E4` (oklch(0.972 0.03 78)) | `#34250B` (oklch(0.275 0.045 78)) | `#FFF9F1` (oklch(0.985 0.015 78)) | `#211809` (oklch(0.215 0.03 78)) |
+| `rose` | `#8B3343` (oklch(0.45 0.12 12)) | `#FFB3BB` (oklch(0.84 0.1 12)) | `#641628` (oklch(0.34 0.11 12)) | `#FFD5D9` (oklch(0.91 0.07 12)) |
+| `roseSubtle` | `#FFDADD` (oklch(0.92 0.07 12)) | `#5A242D` (oklch(0.34 0.08 12)) | `#FFD0D5` (oklch(0.9 0.06 12)) | `#4B1D24` (oklch(0.3 0.07 12)) |
+| `roseWash` | `#FFF2F3` (oklch(0.972 0.03 12)) | `#3B1E22` (oklch(0.275 0.045 12)) | `#FFF8F9` (oklch(0.985 0.015 12)) | `#261416` (oklch(0.215 0.03 12)) |
+| `plum` | `#723C7E` (oklch(0.45 0.12 320)) | `#E8B6F3` (oklch(0.84 0.1 320)) | `#50205A` (oklch(0.34 0.11 320)) | `#F7D3FF` (oklch(0.91 0.07 320)) |
+| `plumSubtle` | `#F8D8FF` (oklch(0.92 0.07 320)) | `#4A2951` (oklch(0.34 0.08 320)) | `#F0D2F7` (oklch(0.9 0.06 320)) | `#3D2143` (oklch(0.3 0.07 320)) |
+| `plumWash` | `#FDF1FF` (oklch(0.972 0.03 320)) | `#312035` (oklch(0.275 0.045 320)) | `#FEF8FF` (oklch(0.985 0.015 320)) | `#201522` (oklch(0.215 0.03 320)) |
 
 ## Pairs
 
@@ -83,17 +79,17 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `borderStrong` | `surface` | dark | ui | 3.61 | 3.0 | pass |
 | `borderStrong` | `surface` | lightHC | ui | 9.21 | 4.5 | pass |
 | `borderStrong` | `surface` | darkHC | ui | 9.27 | 4.5 | pass |
-| `accent` | `canvas` | light | text | 5.88 | 4.5 | pass |
+| `accent` | `canvas` | light | text | 5.49 | 4.5 | pass |
 | `accent` | `canvas` | dark | text | 9.3 | 4.5 | pass |
-| `accent` | `canvas` | lightHC | text | 10.03 | 7.0 | pass |
+| `accent` | `canvas` | lightHC | text | 10.16 | 7.0 | pass |
 | `accent` | `canvas` | darkHC | text | 13.66 | 7.0 | pass |
-| `accent` | `surface` | light | text | 6.57 | 4.5 | pass |
+| `accent` | `surface` | light | text | 6.13 | 4.5 | pass |
 | `accent` | `surface` | dark | text | 8.2 | 4.5 | pass |
-| `accent` | `surface` | lightHC | text | 10.47 | 7.0 | pass |
+| `accent` | `surface` | lightHC | text | 10.61 | 7.0 | pass |
 | `accent` | `surface` | darkHC | text | 12.44 | 7.0 | pass |
-| `onAccent` | `accentFill` | light | text | 6.56 | 4.5 | pass |
-| `onAccent` | `accentFill` | dark | text | 8.36 | 4.5 | pass |
-| `onAccent` | `accentFill` | lightHC | text | 10.47 | 7.0 | pass |
+| `onAccent` | `accentFill` | light | text | 5.65 | 4.5 | pass |
+| `onAccent` | `accentFill` | dark | text | 8.34 | 4.5 | pass |
+| `onAccent` | `accentFill` | lightHC | text | 10.61 | 7.0 | pass |
 | `onAccent` | `accentFill` | darkHC | text | 12.37 | 7.0 | pass |
 | `onHighlight` | `highlight` | light | text | 10.94 | 4.5 | pass |
 | `onHighlight` | `highlight` | dark | text | 7.27 | 4.5 | pass |
@@ -123,6 +119,10 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `danger` | `surface` | dark | text | 7.41 | 4.5 | pass |
 | `danger` | `surface` | lightHC | text | 9.94 | 7.0 | pass |
 | `danger` | `surface` | darkHC | text | 11.38 | 7.0 | pass |
+| `onTint` | `sea` | light | largeText | 7.22 | 3.0 | pass |
+| `onTint` | `sea` | dark | largeText | 11.42 | 3.0 | pass |
+| `onTint` | `sea` | lightHC | largeText | 11.51 | 4.5 | pass |
+| `onTint` | `sea` | darkHC | largeText | 15.85 | 4.5 | pass |
 | `focusRing` | `canvas` | light | ui | 4.16 | 3.0 | pass |
 | `focusRing` | `canvas` | dark | ui | 8.66 | 3.0 | pass |
 | `focusRing` | `canvas` | lightHC | ui | 10.03 | 4.5 | pass |
@@ -131,9 +131,9 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `focusRing` | `surface` | dark | ui | 7.64 | 3.0 | pass |
 | `focusRing` | `surface` | lightHC | ui | 10.47 | 4.5 | pass |
 | `focusRing` | `surface` | darkHC | ui | 12.44 | 4.5 | pass |
-| `accent` | `accentSubtle` | light | text | 5.19 | 4.5 | pass |
-| `accent` | `accentSubtle` | dark | text | 6.66 | 4.5 | pass |
-| `accent` | `accentSubtle` | lightHC | text | 7.76 | 7.0 | pass |
+| `accent` | `accentSubtle` | light | text | 4.85 | 4.5 | pass |
+| `accent` | `accentSubtle` | dark | text | 6.65 | 4.5 | pass |
+| `accent` | `accentSubtle` | lightHC | text | 7.86 | 7.0 | pass |
 | `accent` | `accentSubtle` | darkHC | text | 10.19 | 7.0 | pass |
 | `textPrimary` | `accentSubtle` | light | text | 12.12 | 4.5 | pass |
 | `textPrimary` | `accentSubtle` | dark | text | 10.35 | 4.5 | pass |
@@ -155,9 +155,9 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `textSecondary` | `surfaceRaised` | dark | text | 6.7 | 4.5 | pass |
 | `textSecondary` | `surfaceRaised` | lightHC | text | 12.21 | 7.0 | pass |
 | `textSecondary` | `surfaceRaised` | darkHC | text | 11.31 | 7.0 | pass |
-| `accent` | `surfaceRaised` | light | text | 6.7 | 4.5 | pass |
+| `accent` | `surfaceRaised` | light | text | 6.26 | 4.5 | pass |
 | `accent` | `surfaceRaised` | dark | text | 7.24 | 4.5 | pass |
-| `accent` | `surfaceRaised` | lightHC | text | 10.47 | 7.0 | pass |
+| `accent` | `surfaceRaised` | lightHC | text | 10.61 | 7.0 | pass |
 | `accent` | `surfaceRaised` | darkHC | text | 11.27 | 7.0 | pass |
 | `borderStrong` | `surfaceRaised` | light | ui | 4.24 | 3.0 | pass |
 | `borderStrong` | `surfaceRaised` | dark | ui | 3.18 | 3.0 | pass |
@@ -175,223 +175,223 @@ Text needs 4.5:1 (7:1 in high contrast); large text and UI 3:1 (4.5:1 in high co
 | `warning` | `surface` | dark | text | 9.08 | 4.5 | pass |
 | `warning` | `surface` | lightHC | text | 11.0 | 7.0 | pass |
 | `warning` | `surface` | darkHC | text | 13.24 | 7.0 | pass |
-| `sage` | `sageSubtle` | light | text | 6.13 | 4.5 | pass |
-| `sage` | `sageSubtle` | dark | text | 7.11 | 4.5 | pass |
-| `sage` | `sageSubtle` | lightHC | text | 8.93 | 7.0 | pass |
-| `sage` | `sageSubtle` | darkHC | text | 10.12 | 7.0 | pass |
-| `sage` | `sageWash` | light | text | 7.2 | 4.5 | pass |
-| `sage` | `sageWash` | dark | text | 8.97 | 4.5 | pass |
-| `sage` | `sageWash` | lightHC | text | 11.4 | 7.0 | pass |
-| `sage` | `sageWash` | darkHC | text | 13.15 | 7.0 | pass |
-| `sage` | `surface` | light | text | 7.62 | 4.5 | pass |
-| `sage` | `surface` | dark | text | 9.35 | 4.5 | pass |
-| `sage` | `surface` | lightHC | text | 11.86 | 7.0 | pass |
-| `sage` | `surface` | darkHC | text | 13.53 | 7.0 | pass |
-| `sage` | `canvas` | light | text | 6.82 | 4.5 | pass |
-| `sage` | `canvas` | dark | text | 10.61 | 4.5 | pass |
-| `sage` | `canvas` | lightHC | text | 11.36 | 7.0 | pass |
-| `sage` | `canvas` | darkHC | text | 14.86 | 7.0 | pass |
-| `textPrimary` | `sageSubtle` | light | text | 12.32 | 4.5 | pass |
-| `textPrimary` | `sageSubtle` | dark | text | 9.7 | 4.5 | pass |
-| `textPrimary` | `sageSubtle` | lightHC | text | 14.81 | 7.0 | pass |
-| `textPrimary` | `sageSubtle` | darkHC | text | 12.83 | 7.0 | pass |
-| `textPrimary` | `sageWash` | light | text | 14.47 | 4.5 | pass |
-| `textPrimary` | `sageWash` | dark | text | 12.24 | 4.5 | pass |
-| `textPrimary` | `sageWash` | lightHC | text | 18.91 | 7.0 | pass |
-| `textPrimary` | `sageWash` | darkHC | text | 16.68 | 7.0 | pass |
-| `textPrimary` | `sageAmbient` | light | text | 11.93 | 4.5 | pass |
-| `textPrimary` | `sageAmbient` | dark | text | 11.08 | 4.5 | pass |
-| `textPrimary` | `sageAmbient` | lightHC | text | 17.18 | 7.0 | pass |
-| `textPrimary` | `sageAmbient` | darkHC | text | 16.02 | 7.0 | pass |
-| `textSecondary` | `sageWash` | light | text | 6.68 | 4.5 | pass |
-| `textSecondary` | `sageWash` | dark | text | 7.28 | 4.5 | pass |
-| `textSecondary` | `sageWash` | lightHC | text | 11.73 | 7.0 | pass |
-| `textSecondary` | `sageWash` | darkHC | text | 12.14 | 7.0 | pass |
-| `textSecondary` | `sageAmbient` | light | text | 5.5 | 4.5 | pass |
-| `textSecondary` | `sageAmbient` | dark | text | 6.59 | 4.5 | pass |
-| `textSecondary` | `sageAmbient` | lightHC | text | 10.66 | 7.0 | pass |
-| `textSecondary` | `sageAmbient` | darkHC | text | 11.65 | 7.0 | pass |
-| `accent` | `sageWash` | light | text | 6.2 | 4.5 | pass |
-| `accent` | `sageWash` | dark | text | 7.87 | 4.5 | pass |
-| `accent` | `sageWash` | lightHC | text | 10.07 | 7.0 | pass |
-| `accent` | `sageWash` | darkHC | text | 12.1 | 7.0 | pass |
-| `borderStrong` | `sageWash` | light | ui | 3.93 | 3.0 | pass |
-| `borderStrong` | `sageWash` | dark | ui | 3.46 | 3.0 | pass |
-| `borderStrong` | `sageWash` | lightHC | ui | 8.85 | 4.5 | pass |
-| `borderStrong` | `sageWash` | darkHC | ui | 9.01 | 4.5 | pass |
-| `sea` | `seaSubtle` | light | text | 6.15 | 4.5 | pass |
-| `sea` | `seaSubtle` | dark | text | 7.11 | 4.5 | pass |
-| `sea` | `seaSubtle` | lightHC | text | 8.99 | 7.0 | pass |
-| `sea` | `seaSubtle` | darkHC | text | 10.12 | 7.0 | pass |
-| `sea` | `seaWash` | light | text | 7.24 | 4.5 | pass |
-| `sea` | `seaWash` | dark | text | 8.96 | 4.5 | pass |
-| `sea` | `seaWash` | lightHC | text | 11.51 | 7.0 | pass |
-| `sea` | `seaWash` | darkHC | text | 13.13 | 7.0 | pass |
-| `sea` | `surface` | light | text | 7.67 | 4.5 | pass |
-| `sea` | `surface` | dark | text | 9.31 | 4.5 | pass |
-| `sea` | `surface` | lightHC | text | 11.98 | 7.0 | pass |
-| `sea` | `surface` | darkHC | text | 13.48 | 7.0 | pass |
-| `sea` | `canvas` | light | text | 6.86 | 4.5 | pass |
-| `sea` | `canvas` | dark | text | 10.57 | 4.5 | pass |
-| `sea` | `canvas` | lightHC | text | 11.48 | 7.0 | pass |
-| `sea` | `canvas` | darkHC | text | 14.81 | 7.0 | pass |
-| `textPrimary` | `seaSubtle` | light | text | 12.29 | 4.5 | pass |
-| `textPrimary` | `seaSubtle` | dark | text | 9.74 | 4.5 | pass |
-| `textPrimary` | `seaSubtle` | lightHC | text | 14.77 | 7.0 | pass |
-| `textPrimary` | `seaSubtle` | darkHC | text | 12.88 | 7.0 | pass |
-| `textPrimary` | `seaWash` | light | text | 14.45 | 4.5 | pass |
-| `textPrimary` | `seaWash` | dark | text | 12.27 | 4.5 | pass |
+| `sage` | `sageSubtle` | light | text | 5.69 | 4.5 | pass |
+| `sage` | `sageSubtle` | dark | text | 7.22 | 4.5 | pass |
+| `sage` | `sageSubtle` | lightHC | text | 8.57 | 7.0 | pass |
+| `sage` | `sageSubtle` | darkHC | text | 10.41 | 7.0 | pass |
+| `sage` | `sageWash` | light | text | 6.56 | 4.5 | pass |
+| `sage` | `sageWash` | dark | text | 9.27 | 4.5 | pass |
+| `sage` | `sageWash` | lightHC | text | 10.88 | 7.0 | pass |
+| `sage` | `sageWash` | darkHC | text | 13.63 | 7.0 | pass |
+| `sage` | `surface` | light | text | 6.84 | 4.5 | pass |
+| `sage` | `surface` | dark | text | 9.81 | 4.5 | pass |
+| `sage` | `surface` | lightHC | text | 11.3 | 7.0 | pass |
+| `sage` | `surface` | darkHC | text | 14.05 | 7.0 | pass |
+| `sage` | `canvas` | light | text | 6.12 | 4.5 | pass |
+| `sage` | `canvas` | dark | text | 11.12 | 4.5 | pass |
+| `sage` | `canvas` | lightHC | text | 10.83 | 7.0 | pass |
+| `sage` | `canvas` | darkHC | text | 15.43 | 7.0 | pass |
+| `textPrimary` | `sageSubtle` | light | text | 12.75 | 4.5 | pass |
+| `textPrimary` | `sageSubtle` | dark | text | 9.39 | 4.5 | pass |
+| `textPrimary` | `sageSubtle` | lightHC | text | 14.91 | 7.0 | pass |
+| `textPrimary` | `sageSubtle` | darkHC | text | 12.71 | 7.0 | pass |
+| `textPrimary` | `sageWash` | light | text | 14.69 | 4.5 | pass |
+| `textPrimary` | `sageWash` | dark | text | 12.06 | 4.5 | pass |
+| `textPrimary` | `sageWash` | lightHC | text | 18.94 | 7.0 | pass |
+| `textPrimary` | `sageWash` | darkHC | text | 16.65 | 7.0 | pass |
+| `textSecondary` | `sageWash` | light | text | 6.78 | 4.5 | pass |
+| `textSecondary` | `sageWash` | dark | text | 7.17 | 4.5 | pass |
+| `textSecondary` | `sageWash` | lightHC | text | 11.75 | 7.0 | pass |
+| `textSecondary` | `sageWash` | darkHC | text | 12.12 | 7.0 | pass |
+| `accent` | `sageWash` | light | text | 5.88 | 4.5 | pass |
+| `accent` | `sageWash` | dark | text | 7.75 | 4.5 | pass |
+| `accent` | `sageWash` | lightHC | text | 10.21 | 7.0 | pass |
+| `accent` | `sageWash` | darkHC | text | 12.07 | 7.0 | pass |
+| `borderStrong` | `sageWash` | light | ui | 3.99 | 3.0 | pass |
+| `borderStrong` | `sageWash` | dark | ui | 3.41 | 3.0 | pass |
+| `borderStrong` | `sageWash` | lightHC | ui | 8.86 | 4.5 | pass |
+| `borderStrong` | `sageWash` | darkHC | ui | 8.99 | 4.5 | pass |
+| `onTint` | `sage` | light | largeText | 7.04 | 3.0 | pass |
+| `onTint` | `sage` | dark | largeText | 11.5 | 3.0 | pass |
+| `onTint` | `sage` | lightHC | largeText | 11.3 | 4.5 | pass |
+| `onTint` | `sage` | darkHC | largeText | 15.92 | 4.5 | pass |
+| `sage` | `sunken` | light | ui | 5.69 | 3.0 | pass |
+| `sage` | `sunken` | dark | ui | 11.77 | 3.0 | pass |
+| `sage` | `sunken` | lightHC | ui | 9.34 | 4.5 | pass |
+| `sage` | `sunken` | darkHC | ui | 15.92 | 4.5 | pass |
+| `sea` | `seaSubtle` | light | text | 5.8 | 4.5 | pass |
+| `sea` | `seaSubtle` | dark | text | 7.26 | 4.5 | pass |
+| `sea` | `seaSubtle` | lightHC | text | 8.69 | 7.0 | pass |
+| `sea` | `seaSubtle` | darkHC | text | 10.47 | 7.0 | pass |
+| `sea` | `seaWash` | light | text | 6.7 | 4.5 | pass |
+| `sea` | `seaWash` | dark | text | 9.23 | 4.5 | pass |
+| `sea` | `seaWash` | lightHC | text | 11.06 | 7.0 | pass |
+| `sea` | `seaWash` | darkHC | text | 13.59 | 7.0 | pass |
+| `sea` | `surface` | light | text | 7.01 | 4.5 | pass |
+| `sea` | `surface` | dark | text | 9.74 | 4.5 | pass |
+| `sea` | `surface` | lightHC | text | 11.51 | 7.0 | pass |
+| `sea` | `surface` | darkHC | text | 13.98 | 7.0 | pass |
+| `sea` | `canvas` | light | text | 6.28 | 4.5 | pass |
+| `sea` | `canvas` | dark | text | 11.04 | 4.5 | pass |
+| `sea` | `canvas` | lightHC | text | 11.03 | 7.0 | pass |
+| `sea` | `canvas` | darkHC | text | 15.36 | 7.0 | pass |
+| `textPrimary` | `seaSubtle` | light | text | 12.67 | 4.5 | pass |
+| `textPrimary` | `seaSubtle` | dark | text | 9.51 | 4.5 | pass |
+| `textPrimary` | `seaSubtle` | lightHC | text | 14.85 | 7.0 | pass |
+| `textPrimary` | `seaSubtle` | darkHC | text | 12.85 | 7.0 | pass |
+| `textPrimary` | `seaWash` | light | text | 14.63 | 4.5 | pass |
+| `textPrimary` | `seaWash` | dark | text | 12.1 | 4.5 | pass |
 | `textPrimary` | `seaWash` | lightHC | text | 18.9 | 7.0 | pass |
-| `textPrimary` | `seaWash` | darkHC | text | 16.7 | 7.0 | pass |
-| `textPrimary` | `seaAmbient` | light | text | 11.89 | 4.5 | pass |
-| `textPrimary` | `seaAmbient` | dark | text | 11.12 | 4.5 | pass |
-| `textPrimary` | `seaAmbient` | lightHC | text | 17.15 | 7.0 | pass |
-| `textPrimary` | `seaAmbient` | darkHC | text | 16.05 | 7.0 | pass |
-| `textSecondary` | `seaWash` | light | text | 6.67 | 4.5 | pass |
-| `textSecondary` | `seaWash` | dark | text | 7.29 | 4.5 | pass |
+| `textPrimary` | `seaWash` | darkHC | text | 16.68 | 7.0 | pass |
+| `textSecondary` | `seaWash` | light | text | 6.75 | 4.5 | pass |
+| `textSecondary` | `seaWash` | dark | text | 7.19 | 4.5 | pass |
 | `textSecondary` | `seaWash` | lightHC | text | 11.73 | 7.0 | pass |
-| `textSecondary` | `seaWash` | darkHC | text | 12.15 | 7.0 | pass |
-| `textSecondary` | `seaAmbient` | light | text | 5.48 | 4.5 | pass |
-| `textSecondary` | `seaAmbient` | dark | text | 6.61 | 4.5 | pass |
-| `textSecondary` | `seaAmbient` | lightHC | text | 10.64 | 7.0 | pass |
-| `textSecondary` | `seaAmbient` | darkHC | text | 11.68 | 7.0 | pass |
-| `accent` | `seaWash` | light | text | 6.19 | 4.5 | pass |
-| `accent` | `seaWash` | dark | text | 7.89 | 4.5 | pass |
-| `accent` | `seaWash` | lightHC | text | 10.06 | 7.0 | pass |
-| `accent` | `seaWash` | darkHC | text | 12.11 | 7.0 | pass |
-| `borderStrong` | `seaWash` | light | ui | 3.92 | 3.0 | pass |
-| `borderStrong` | `seaWash` | dark | ui | 3.47 | 3.0 | pass |
+| `textSecondary` | `seaWash` | darkHC | text | 12.13 | 7.0 | pass |
+| `accent` | `seaWash` | light | text | 5.86 | 4.5 | pass |
+| `accent` | `seaWash` | dark | text | 7.77 | 4.5 | pass |
+| `accent` | `seaWash` | lightHC | text | 10.19 | 7.0 | pass |
+| `accent` | `seaWash` | darkHC | text | 12.09 | 7.0 | pass |
+| `borderStrong` | `seaWash` | light | ui | 3.97 | 3.0 | pass |
+| `borderStrong` | `seaWash` | dark | ui | 3.42 | 3.0 | pass |
 | `borderStrong` | `seaWash` | lightHC | ui | 8.84 | 4.5 | pass |
-| `borderStrong` | `seaWash` | darkHC | ui | 9.02 | 4.5 | pass |
-| `sand` | `sandSubtle` | light | text | 6.29 | 4.5 | pass |
-| `sand` | `sandSubtle` | dark | text | 7.1 | 4.5 | pass |
-| `sand` | `sandSubtle` | lightHC | text | 9.13 | 7.0 | pass |
-| `sand` | `sandSubtle` | darkHC | text | 10.13 | 7.0 | pass |
-| `sand` | `sandWash` | light | text | 7.45 | 4.5 | pass |
-| `sand` | `sandWash` | dark | text | 8.85 | 4.5 | pass |
-| `sand` | `sandWash` | lightHC | text | 11.8 | 7.0 | pass |
-| `sand` | `sandWash` | darkHC | text | 12.97 | 7.0 | pass |
-| `sand` | `surface` | light | text | 7.95 | 4.5 | pass |
-| `sand` | `surface` | dark | text | 9.1 | 4.5 | pass |
-| `sand` | `surface` | lightHC | text | 12.33 | 7.0 | pass |
-| `sand` | `surface` | darkHC | text | 13.25 | 7.0 | pass |
-| `sand` | `canvas` | light | text | 7.12 | 4.5 | pass |
-| `sand` | `canvas` | dark | text | 10.32 | 4.5 | pass |
-| `sand` | `canvas` | lightHC | text | 11.81 | 7.0 | pass |
-| `sand` | `canvas` | darkHC | text | 14.55 | 7.0 | pass |
-| `textPrimary` | `sandSubtle` | light | text | 12.11 | 4.5 | pass |
-| `textPrimary` | `sandSubtle` | dark | text | 9.96 | 4.5 | pass |
-| `textPrimary` | `sandSubtle` | lightHC | text | 14.56 | 7.0 | pass |
-| `textPrimary` | `sandSubtle` | darkHC | text | 13.12 | 7.0 | pass |
-| `textPrimary` | `sandWash` | light | text | 14.36 | 4.5 | pass |
-| `textPrimary` | `sandWash` | dark | text | 12.4 | 4.5 | pass |
+| `borderStrong` | `seaWash` | darkHC | ui | 9.01 | 4.5 | pass |
+| `onTint` | `sea` | light | largeText | 7.22 | 3.0 | pass |
+| `onTint` | `sea` | dark | largeText | 11.42 | 3.0 | pass |
+| `onTint` | `sea` | lightHC | largeText | 11.51 | 4.5 | pass |
+| `onTint` | `sea` | darkHC | largeText | 15.85 | 4.5 | pass |
+| `sea` | `sunken` | light | ui | 5.84 | 3.0 | pass |
+| `sea` | `sunken` | dark | ui | 11.69 | 3.0 | pass |
+| `sea` | `sunken` | lightHC | ui | 9.51 | 4.5 | pass |
+| `sea` | `sunken` | darkHC | ui | 15.85 | 4.5 | pass |
+| `sand` | `sandSubtle` | light | text | 5.93 | 4.5 | pass |
+| `sand` | `sandSubtle` | dark | text | 7.2 | 4.5 | pass |
+| `sand` | `sandSubtle` | lightHC | text | 8.77 | 7.0 | pass |
+| `sand` | `sandSubtle` | darkHC | text | 10.47 | 7.0 | pass |
+| `sand` | `sandWash` | light | text | 6.95 | 4.5 | pass |
+| `sand` | `sandWash` | dark | text | 9.04 | 4.5 | pass |
+| `sand` | `sandWash` | lightHC | text | 11.37 | 7.0 | pass |
+| `sand` | `sandWash` | darkHC | text | 13.37 | 7.0 | pass |
+| `sand` | `surface` | light | text | 7.33 | 4.5 | pass |
+| `sand` | `surface` | dark | text | 9.37 | 4.5 | pass |
+| `sand` | `surface` | lightHC | text | 11.87 | 7.0 | pass |
+| `sand` | `surface` | darkHC | text | 13.64 | 7.0 | pass |
+| `sand` | `canvas` | light | text | 6.56 | 4.5 | pass |
+| `sand` | `canvas` | dark | text | 10.63 | 4.5 | pass |
+| `sand` | `canvas` | lightHC | text | 11.37 | 7.0 | pass |
+| `sand` | `canvas` | darkHC | text | 14.98 | 7.0 | pass |
+| `textPrimary` | `sandSubtle` | light | text | 12.38 | 4.5 | pass |
+| `textPrimary` | `sandSubtle` | dark | text | 9.81 | 4.5 | pass |
+| `textPrimary` | `sandSubtle` | lightHC | text | 14.54 | 7.0 | pass |
+| `textPrimary` | `sandSubtle` | darkHC | text | 13.17 | 7.0 | pass |
+| `textPrimary` | `sandWash` | light | text | 14.52 | 4.5 | pass |
+| `textPrimary` | `sandWash` | dark | text | 12.31 | 4.5 | pass |
 | `textPrimary` | `sandWash` | lightHC | text | 18.83 | 7.0 | pass |
-| `textPrimary` | `sandWash` | darkHC | text | 16.8 | 7.0 | pass |
-| `textPrimary` | `sandAmbient` | light | text | 11.66 | 4.5 | pass |
-| `textPrimary` | `sandAmbient` | dark | text | 11.32 | 4.5 | pass |
-| `textPrimary` | `sandAmbient` | lightHC | text | 16.97 | 7.0 | pass |
-| `textPrimary` | `sandAmbient` | darkHC | text | 16.22 | 7.0 | pass |
-| `textSecondary` | `sandWash` | light | text | 6.63 | 4.5 | pass |
-| `textSecondary` | `sandWash` | dark | text | 7.37 | 4.5 | pass |
+| `textPrimary` | `sandWash` | darkHC | text | 16.82 | 7.0 | pass |
+| `textSecondary` | `sandWash` | light | text | 6.7 | 4.5 | pass |
+| `textSecondary` | `sandWash` | dark | text | 7.32 | 4.5 | pass |
 | `textSecondary` | `sandWash` | lightHC | text | 11.69 | 7.0 | pass |
 | `textSecondary` | `sandWash` | darkHC | text | 12.23 | 7.0 | pass |
-| `textSecondary` | `sandAmbient` | light | text | 5.38 | 4.5 | pass |
-| `textSecondary` | `sandAmbient` | dark | text | 6.73 | 4.5 | pass |
-| `textSecondary` | `sandAmbient` | lightHC | text | 10.54 | 7.0 | pass |
-| `textSecondary` | `sandAmbient` | darkHC | text | 11.8 | 7.0 | pass |
-| `accent` | `sandWash` | light | text | 6.15 | 4.5 | pass |
-| `accent` | `sandWash` | dark | text | 7.97 | 4.5 | pass |
-| `accent` | `sandWash` | lightHC | text | 10.03 | 7.0 | pass |
-| `accent` | `sandWash` | darkHC | text | 12.18 | 7.0 | pass |
-| `borderStrong` | `sandWash` | light | ui | 3.9 | 3.0 | pass |
-| `borderStrong` | `sandWash` | dark | ui | 3.51 | 3.0 | pass |
+| `accent` | `sandWash` | light | text | 5.81 | 4.5 | pass |
+| `accent` | `sandWash` | dark | text | 7.91 | 4.5 | pass |
+| `accent` | `sandWash` | lightHC | text | 10.15 | 7.0 | pass |
+| `accent` | `sandWash` | darkHC | text | 12.19 | 7.0 | pass |
+| `borderStrong` | `sandWash` | light | ui | 3.94 | 3.0 | pass |
+| `borderStrong` | `sandWash` | dark | ui | 3.48 | 3.0 | pass |
 | `borderStrong` | `sandWash` | lightHC | ui | 8.81 | 4.5 | pass |
 | `borderStrong` | `sandWash` | darkHC | ui | 9.08 | 4.5 | pass |
-| `rose` | `roseSubtle` | light | text | 6.38 | 4.5 | pass |
-| `rose` | `roseSubtle` | dark | text | 7.09 | 4.5 | pass |
-| `rose` | `roseSubtle` | lightHC | text | 9.23 | 7.0 | pass |
-| `rose` | `roseSubtle` | darkHC | text | 10.12 | 7.0 | pass |
-| `rose` | `roseWash` | light | text | 7.63 | 4.5 | pass |
-| `rose` | `roseWash` | dark | text | 8.75 | 4.5 | pass |
-| `rose` | `roseWash` | lightHC | text | 12.06 | 7.0 | pass |
-| `rose` | `roseWash` | darkHC | text | 12.83 | 7.0 | pass |
-| `rose` | `surface` | light | text | 8.18 | 4.5 | pass |
-| `rose` | `surface` | dark | text | 8.92 | 4.5 | pass |
-| `rose` | `surface` | lightHC | text | 12.63 | 7.0 | pass |
-| `rose` | `surface` | darkHC | text | 13.03 | 7.0 | pass |
-| `rose` | `canvas` | light | text | 7.32 | 4.5 | pass |
-| `rose` | `canvas` | dark | text | 10.12 | 4.5 | pass |
-| `rose` | `canvas` | lightHC | text | 12.1 | 7.0 | pass |
-| `rose` | `canvas` | darkHC | text | 14.32 | 7.0 | pass |
-| `textPrimary` | `roseSubtle` | light | text | 11.95 | 4.5 | pass |
-| `textPrimary` | `roseSubtle` | dark | text | 10.13 | 4.5 | pass |
-| `textPrimary` | `roseSubtle` | lightHC | text | 14.37 | 7.0 | pass |
-| `textPrimary` | `roseSubtle` | darkHC | text | 13.32 | 7.0 | pass |
-| `textPrimary` | `roseWash` | light | text | 14.29 | 4.5 | pass |
-| `textPrimary` | `roseWash` | dark | text | 12.52 | 4.5 | pass |
+| `onTint` | `sand` | light | largeText | 7.55 | 3.0 | pass |
+| `onTint` | `sand` | dark | largeText | 10.99 | 3.0 | pass |
+| `onTint` | `sand` | lightHC | largeText | 11.87 | 4.5 | pass |
+| `onTint` | `sand` | darkHC | largeText | 15.46 | 4.5 | pass |
+| `sand` | `sunken` | light | ui | 6.11 | 3.0 | pass |
+| `sand` | `sunken` | dark | ui | 11.24 | 3.0 | pass |
+| `sand` | `sunken` | lightHC | ui | 9.81 | 4.5 | pass |
+| `sand` | `sunken` | darkHC | ui | 15.46 | 4.5 | pass |
+| `rose` | `roseSubtle` | light | text | 6.17 | 4.5 | pass |
+| `rose` | `roseSubtle` | dark | text | 7.21 | 4.5 | pass |
+| `rose` | `roseSubtle` | lightHC | text | 9.02 | 7.0 | pass |
+| `rose` | `roseSubtle` | darkHC | text | 10.57 | 7.0 | pass |
+| `rose` | `roseWash` | light | text | 7.29 | 4.5 | pass |
+| `rose` | `roseWash` | dark | text | 8.91 | 4.5 | pass |
+| `rose` | `roseWash` | lightHC | text | 11.85 | 7.0 | pass |
+| `rose` | `roseWash` | darkHC | text | 13.28 | 7.0 | pass |
+| `rose` | `surface` | light | text | 7.72 | 4.5 | pass |
+| `rose` | `surface` | dark | text | 9.11 | 4.5 | pass |
+| `rose` | `surface` | lightHC | text | 12.41 | 7.0 | pass |
+| `rose` | `surface` | darkHC | text | 13.46 | 7.0 | pass |
+| `rose` | `canvas` | light | text | 6.91 | 4.5 | pass |
+| `rose` | `canvas` | dark | text | 10.33 | 4.5 | pass |
+| `rose` | `canvas` | lightHC | text | 11.88 | 7.0 | pass |
+| `rose` | `canvas` | darkHC | text | 14.79 | 7.0 | pass |
+| `textPrimary` | `roseSubtle` | light | text | 12.25 | 4.5 | pass |
+| `textPrimary` | `roseSubtle` | dark | text | 10.1 | 4.5 | pass |
+| `textPrimary` | `roseSubtle` | lightHC | text | 14.3 | 7.0 | pass |
+| `textPrimary` | `roseSubtle` | darkHC | text | 13.47 | 7.0 | pass |
+| `textPrimary` | `roseWash` | light | text | 14.47 | 4.5 | pass |
+| `textPrimary` | `roseWash` | dark | text | 12.47 | 4.5 | pass |
 | `textPrimary` | `roseWash` | lightHC | text | 18.79 | 7.0 | pass |
-| `textPrimary` | `roseWash` | darkHC | text | 16.89 | 7.0 | pass |
-| `textPrimary` | `roseAmbient` | light | text | 11.46 | 4.5 | pass |
-| `textPrimary` | `roseAmbient` | dark | text | 11.48 | 4.5 | pass |
-| `textPrimary` | `roseAmbient` | lightHC | text | 16.85 | 7.0 | pass |
-| `textPrimary` | `roseAmbient` | darkHC | text | 16.36 | 7.0 | pass |
-| `textSecondary` | `roseWash` | light | text | 6.59 | 4.5 | pass |
-| `textSecondary` | `roseWash` | dark | text | 7.44 | 4.5 | pass |
+| `textPrimary` | `roseWash` | darkHC | text | 16.92 | 7.0 | pass |
+| `textSecondary` | `roseWash` | light | text | 6.68 | 4.5 | pass |
+| `textSecondary` | `roseWash` | dark | text | 7.42 | 4.5 | pass |
 | `textSecondary` | `roseWash` | lightHC | text | 11.66 | 7.0 | pass |
-| `textSecondary` | `roseWash` | darkHC | text | 12.29 | 7.0 | pass |
-| `textSecondary` | `roseAmbient` | light | text | 5.29 | 4.5 | pass |
-| `textSecondary` | `roseAmbient` | dark | text | 6.82 | 4.5 | pass |
-| `textSecondary` | `roseAmbient` | lightHC | text | 10.46 | 7.0 | pass |
-| `textSecondary` | `roseAmbient` | darkHC | text | 11.9 | 7.0 | pass |
-| `accent` | `roseWash` | light | text | 6.12 | 4.5 | pass |
-| `accent` | `roseWash` | dark | text | 8.05 | 4.5 | pass |
-| `accent` | `roseWash` | lightHC | text | 10.0 | 7.0 | pass |
-| `accent` | `roseWash` | darkHC | text | 12.24 | 7.0 | pass |
-| `borderStrong` | `roseWash` | light | ui | 3.88 | 3.0 | pass |
-| `borderStrong` | `roseWash` | dark | ui | 3.54 | 3.0 | pass |
+| `textSecondary` | `roseWash` | darkHC | text | 12.31 | 7.0 | pass |
+| `accent` | `roseWash` | light | text | 5.79 | 4.5 | pass |
+| `accent` | `roseWash` | dark | text | 8.01 | 4.5 | pass |
+| `accent` | `roseWash` | lightHC | text | 10.13 | 7.0 | pass |
+| `accent` | `roseWash` | darkHC | text | 12.27 | 7.0 | pass |
+| `borderStrong` | `roseWash` | light | ui | 3.93 | 3.0 | pass |
+| `borderStrong` | `roseWash` | dark | ui | 3.53 | 3.0 | pass |
 | `borderStrong` | `roseWash` | lightHC | ui | 8.79 | 4.5 | pass |
-| `borderStrong` | `roseWash` | darkHC | ui | 9.12 | 4.5 | pass |
-| `plum` | `plumSubtle` | light | text | 6.37 | 4.5 | pass |
-| `plum` | `plumSubtle` | dark | text | 7.09 | 4.5 | pass |
-| `plum` | `plumSubtle` | lightHC | text | 9.22 | 7.0 | pass |
-| `plum` | `plumSubtle` | darkHC | text | 10.13 | 7.0 | pass |
-| `plum` | `plumWash` | light | text | 7.6 | 4.5 | pass |
-| `plum` | `plumWash` | dark | text | 8.77 | 4.5 | pass |
-| `plum` | `plumWash` | lightHC | text | 12.04 | 7.0 | pass |
-| `plum` | `plumWash` | darkHC | text | 12.85 | 7.0 | pass |
-| `plum` | `surface` | light | text | 8.15 | 4.5 | pass |
-| `plum` | `surface` | dark | text | 8.95 | 4.5 | pass |
-| `plum` | `surface` | lightHC | text | 12.6 | 7.0 | pass |
-| `plum` | `surface` | darkHC | text | 13.06 | 7.0 | pass |
-| `plum` | `canvas` | light | text | 7.3 | 4.5 | pass |
-| `plum` | `canvas` | dark | text | 10.15 | 4.5 | pass |
-| `plum` | `canvas` | lightHC | text | 12.07 | 7.0 | pass |
-| `plum` | `canvas` | darkHC | text | 14.35 | 7.0 | pass |
-| `textPrimary` | `plumSubtle` | light | text | 11.97 | 4.5 | pass |
-| `textPrimary` | `plumSubtle` | dark | text | 10.11 | 4.5 | pass |
-| `textPrimary` | `plumSubtle` | lightHC | text | 14.4 | 7.0 | pass |
-| `textPrimary` | `plumSubtle` | darkHC | text | 13.3 | 7.0 | pass |
-| `textPrimary` | `plumWash` | light | text | 14.28 | 4.5 | pass |
-| `textPrimary` | `plumWash` | dark | text | 12.5 | 4.5 | pass |
-| `textPrimary` | `plumWash` | lightHC | text | 18.79 | 7.0 | pass |
-| `textPrimary` | `plumWash` | darkHC | text | 16.87 | 7.0 | pass |
-| `textPrimary` | `plumAmbient` | light | text | 11.48 | 4.5 | pass |
-| `textPrimary` | `plumAmbient` | dark | text | 11.45 | 4.5 | pass |
-| `textPrimary` | `plumAmbient` | lightHC | text | 16.84 | 7.0 | pass |
-| `textPrimary` | `plumAmbient` | darkHC | text | 16.34 | 7.0 | pass |
-| `textSecondary` | `plumWash` | light | text | 6.59 | 4.5 | pass |
-| `textSecondary` | `plumWash` | dark | text | 7.43 | 4.5 | pass |
-| `textSecondary` | `plumWash` | lightHC | text | 11.66 | 7.0 | pass |
-| `textSecondary` | `plumWash` | darkHC | text | 12.28 | 7.0 | pass |
-| `textSecondary` | `plumAmbient` | light | text | 5.3 | 4.5 | pass |
-| `textSecondary` | `plumAmbient` | dark | text | 6.81 | 4.5 | pass |
-| `textSecondary` | `plumAmbient` | lightHC | text | 10.45 | 7.0 | pass |
-| `textSecondary` | `plumAmbient` | darkHC | text | 11.89 | 7.0 | pass |
-| `accent` | `plumWash` | light | text | 6.12 | 4.5 | pass |
-| `accent` | `plumWash` | dark | text | 8.04 | 4.5 | pass |
-| `accent` | `plumWash` | lightHC | text | 10.0 | 7.0 | pass |
-| `accent` | `plumWash` | darkHC | text | 12.24 | 7.0 | pass |
-| `borderStrong` | `plumWash` | light | ui | 3.88 | 3.0 | pass |
-| `borderStrong` | `plumWash` | dark | ui | 3.54 | 3.0 | pass |
+| `borderStrong` | `roseWash` | darkHC | ui | 9.14 | 4.5 | pass |
+| `onTint` | `rose` | light | largeText | 7.94 | 3.0 | pass |
+| `onTint` | `rose` | dark | largeText | 10.68 | 3.0 | pass |
+| `onTint` | `rose` | lightHC | largeText | 12.41 | 4.5 | pass |
+| `onTint` | `rose` | darkHC | largeText | 15.26 | 4.5 | pass |
+| `rose` | `sunken` | light | ui | 6.43 | 3.0 | pass |
+| `rose` | `sunken` | dark | ui | 10.94 | 3.0 | pass |
+| `rose` | `sunken` | lightHC | ui | 10.25 | 4.5 | pass |
+| `rose` | `sunken` | darkHC | ui | 15.26 | 4.5 | pass |
+| `plum` | `plumSubtle` | light | text | 6.12 | 4.5 | pass |
+| `plum` | `plumSubtle` | dark | text | 7.19 | 4.5 | pass |
+| `plum` | `plumSubtle` | lightHC | text | 9.01 | 7.0 | pass |
+| `plum` | `plumSubtle` | darkHC | text | 10.49 | 7.0 | pass |
+| `plum` | `plumWash` | light | text | 7.26 | 4.5 | pass |
+| `plum` | `plumWash` | dark | text | 8.89 | 4.5 | pass |
+| `plum` | `plumWash` | lightHC | text | 11.83 | 7.0 | pass |
+| `plum` | `plumWash` | darkHC | text | 13.19 | 7.0 | pass |
+| `plum` | `surface` | light | text | 7.7 | 4.5 | pass |
+| `plum` | `surface` | dark | text | 9.11 | 4.5 | pass |
+| `plum` | `surface` | lightHC | text | 12.39 | 7.0 | pass |
+| `plum` | `surface` | darkHC | text | 13.38 | 7.0 | pass |
+| `plum` | `canvas` | light | text | 6.89 | 4.5 | pass |
+| `plum` | `canvas` | dark | text | 10.33 | 4.5 | pass |
+| `plum` | `canvas` | lightHC | text | 11.87 | 7.0 | pass |
+| `plum` | `canvas` | darkHC | text | 14.7 | 7.0 | pass |
+| `textPrimary` | `plumSubtle` | light | text | 12.19 | 4.5 | pass |
+| `textPrimary` | `plumSubtle` | dark | text | 10.08 | 4.5 | pass |
+| `textPrimary` | `plumSubtle` | lightHC | text | 14.3 | 7.0 | pass |
+| `textPrimary` | `plumSubtle` | darkHC | text | 13.45 | 7.0 | pass |
+| `textPrimary` | `plumWash` | light | text | 14.45 | 4.5 | pass |
+| `textPrimary` | `plumWash` | dark | text | 12.46 | 4.5 | pass |
+| `textPrimary` | `plumWash` | lightHC | text | 18.78 | 7.0 | pass |
+| `textPrimary` | `plumWash` | darkHC | text | 16.91 | 7.0 | pass |
+| `textSecondary` | `plumWash` | light | text | 6.66 | 4.5 | pass |
+| `textSecondary` | `plumWash` | dark | text | 7.41 | 4.5 | pass |
+| `textSecondary` | `plumWash` | lightHC | text | 11.65 | 7.0 | pass |
+| `textSecondary` | `plumWash` | darkHC | text | 12.31 | 7.0 | pass |
+| `accent` | `plumWash` | light | text | 5.78 | 4.5 | pass |
+| `accent` | `plumWash` | dark | text | 8.0 | 4.5 | pass |
+| `accent` | `plumWash` | lightHC | text | 10.12 | 7.0 | pass |
+| `accent` | `plumWash` | darkHC | text | 12.26 | 7.0 | pass |
+| `borderStrong` | `plumWash` | light | ui | 3.92 | 3.0 | pass |
+| `borderStrong` | `plumWash` | dark | ui | 3.52 | 3.0 | pass |
 | `borderStrong` | `plumWash` | lightHC | ui | 8.79 | 4.5 | pass |
-| `borderStrong` | `plumWash` | darkHC | ui | 9.11 | 4.5 | pass |
+| `borderStrong` | `plumWash` | darkHC | ui | 9.14 | 4.5 | pass |
+| `onTint` | `plum` | light | largeText | 7.92 | 3.0 | pass |
+| `onTint` | `plum` | dark | largeText | 10.68 | 3.0 | pass |
+| `onTint` | `plum` | lightHC | largeText | 12.39 | 4.5 | pass |
+| `onTint` | `plum` | darkHC | largeText | 15.17 | 4.5 | pass |
+| `plum` | `sunken` | light | ui | 6.41 | 3.0 | pass |
+| `plum` | `sunken` | dark | ui | 10.93 | 3.0 | pass |
+| `plum` | `sunken` | lightHC | ui | 10.24 | 4.5 | pass |
+| `plum` | `sunken` | darkHC | ui | 15.17 | 4.5 | pass |

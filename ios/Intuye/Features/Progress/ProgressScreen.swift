@@ -12,6 +12,18 @@ struct ProgressScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.m) {
                 if let error { ErrorBanner(message: error) { Task { await load() } } }
+                CharacterCard()
+                if app.skills.mode("minimal_pairs") || app.skills.mode("twisters") {
+                    NavigationLink { SoundGymView() } label: {
+                        HStack(spacing: Space.m) {
+                            Image(systemName: "ear").foregroundStyle(Tint.rose.fg).frame(width: 32, height: 32).background(Tint.rose.bg, in: RoundedRectangle(cornerRadius: 9))
+                            Text("Sound gym").font(.headline)
+                            Spacer(); Image(systemName: "chevron.right").foregroundStyle(LC.Color.textTertiary)
+                        }
+                        .lcCard()
+                    }
+                    .buttonStyle(.plain)
+                }
                 if let d = data {
                     if let r = d.reflection { ReflectionCard(reflection: r) }
                     spanglish(d.spanglishRatio)
@@ -26,10 +38,10 @@ struct ProgressScreen: View {
             .padding(.horizontal, Space.margin)
             .padding(.bottom, Space.xxl)
         }
-        .background(AmbientBackground(.plum, .sea))
+        .background(LC.Color.canvas)
         .navigationTitle("Progress")
         .refreshable { await load() }
-        .task(id: app.refreshToken) { await load() }
+        .task(id: app.refreshToken) { await load(); await app.skills.load(app.api) }
         .navigationDestination(for: LessonRef.self) { LessonView(ref: $0) }
     }
 
@@ -49,12 +61,12 @@ struct ProgressScreen: View {
             if est.level == est.currentSetting {
                 Text("Matches your setting.").font(.lcCaption).foregroundStyle(LC.Color.textSecondary).padding(.top, Space.xs)
             } else {
-                Button("Use this level (you're set to \(Levels.name(est.currentSetting)))") { Task { await useLevel(est.level) } }
+                Button("Use this level") { Task { await useLevel(est.level) } }
                     .buttonStyle(.lcSubtle).padding(.top, Space.s)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .lcCard(wash: .sand)
+        .lcCard()
     }
 
     @ViewBuilder private var lessonList: some View {
@@ -107,22 +119,22 @@ struct ProgressScreen: View {
                         .foregroundStyle(LC.Color.plum)
                 }
                 .chartYScale(domain: 0...1)
-                .chartYAxis { AxisMarks(values: [0, 0.5, 1]) { v in AxisGridLine(); AxisValueLabel(format: .percent) } }
+                .chartYAxis { AxisMarks(values: [0, 0.5, 1]) { v in AxisGridLine(); AxisValueLabel(format: FloatingPointFormatStyle<Double>.Percent()) } }
                 .frame(height: 120)
                 .accessibilityLabel("Weekly share of English in your \(app.lang.name) sentences")
             } else {
-                Text("Try saying things in \(app.lang.name), even mixed with English. This shows how much English is left in them, week by week.")
+                Text("Speak \(app.lang.name), even mixed, to see this.")
                     .font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
             }
         }
-        .lcCard(wash: .plum)
+        .lcCard()
     }
 
     private func confidence(_ rows: [ConfidenceRow]) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
             Text("Confidence by scene").font(.lcHeadline)
             if rows.isEmpty {
-                Text("Rate how ready you feel before and after rehearsing a scene.").font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
+                Text("Rate a scene before and after rehearsing.").font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
             }
             ForEach(rows, id: \.scenarioId) { r in
                 HStack {
@@ -209,7 +221,7 @@ struct ReflectionCard: View {
             .padding(.top, Space.xs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .lcCard(wash: .sage)
+        .lcCard()
     }
 
     private func fact(_ n: String, _ label: String) -> some View {

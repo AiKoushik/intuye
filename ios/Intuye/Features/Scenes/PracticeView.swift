@@ -26,7 +26,7 @@ struct PracticeView: View {
                         Text("Done").font(.lcHeadline)
                         Text("\(correct) of \(items.count) sounded right.").font(.lcCaption).foregroundStyle(LC.Color.textSecondary)
                     }
-                    .frame(maxWidth: .infinity).lcCard(wash: .sage)
+                    .frame(maxWidth: .infinity).lcCard()
                     Button("Go again") { index = 0; correct = 0; result = nil }.buttonStyle(.lcPrimary)
                     Button("Back to the scene") { dismiss() }.buttonStyle(.lcSubtle)
                 } else {
@@ -42,14 +42,17 @@ struct PracticeView: View {
                     if result != nil {
                         HStack {
                             Button("Try again") { result = nil }.buttonStyle(.lcSubtle)
-                            Button(index == items.count - 1 ? "Finish" : "Next") { index += 1; result = nil; heard = "" }.buttonStyle(.lcPrimary)
+                            Button(index == items.count - 1 ? "Finish" : "Next") {
+                                index += 1; result = nil; heard = ""
+                                if index == items.count { app.analytics.track("practice_done", mode == .drill ? "drill" : "shadow") }
+                            }.buttonStyle(.lcPrimary)
                         }
                     }
                 }
             }
             .padding(.horizontal, Space.margin).padding(.bottom, Space.xxl)
         }
-        .background(AmbientBackground(mode == .drill ? .rose : .sea, mode == .drill ? .sand : .plum))
+        .background(LC.Color.canvas)
         .navigationTitle(mode == .drill ? "Rescue drill" : "Shadowing")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -71,7 +74,7 @@ struct PracticeView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .lcCard(wash: mode == .drill ? .rose : .sea)
+        .lcCard()
     }
 
     private func feedback(_ r: PracticeResult, _ p: PhraseDTO) -> some View {

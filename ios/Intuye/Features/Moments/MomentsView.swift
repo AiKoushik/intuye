@@ -21,7 +21,7 @@ struct MomentsView: View {
                 Section { ProgressView().frame(maxWidth: .infinity) }
             } else if items.isEmpty {
                 Section {
-                    Text(isToday ? "Nothing yet today. Say something on the Say tab, or turn on capture." : "Nothing was captured on this day.")
+                    Text(isToday ? "Nothing yet today." : "Nothing this day.")
                         .font(.lcBody).foregroundStyle(LC.Color.textSecondary)
                 }
             }

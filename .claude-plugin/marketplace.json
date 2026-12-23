@@ -1,0 +1,11 @@
+{
+  "name": "intuye",
+  "owner": { "name": "Ahsan Iqbal", "url": "https://github.com/AiKoushik" },
+  "plugins": [
+    {
+      "name": "intuye",
+      "source": "./integrations/plugin",
+      "description": "Say things in the language you're learning, close to your own words, and get ready for real situations."
+    }
+  ]
+}

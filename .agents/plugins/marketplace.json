@@ -1,0 +1,10 @@
+{
+  "name": "intuye",
+  "plugins": [
+    {
+      "name": "intuye",
+      "source": { "path": "./integrations/plugin" },
+      "description": "Say things in the language you're learning, close to your own words, and get ready for real situations."
+    }
+  ]
+}

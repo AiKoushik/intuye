@@ -12,6 +12,7 @@ export class API {
     this.base = base;
     this.refreshing = null;
     this.onSignedOut = () => {};
+    this.onXp = () => {};  // every response that earned XP passes it here (app/skills on the server)
   }
 
   get session() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
@@ -49,7 +50,9 @@ export class API {
     if (raw) return res.blob();
     if (res.status === 204) return null;
     const text = await res.text();
-    return text ? JSON.parse(text) : null;
+    const out = text ? JSON.parse(text) : null;
+    if (out?.xp?.gained) { try { this.onXp(out.xp); } catch {} }
+    return out;
   }
 
   async #refreshed(force) {
@@ -87,6 +90,43 @@ export class API {
 
   // Features
   coach(text, direction = "auto") { return this.send("POST", "/v1/coach", { text, direction }); }
+  /** The coach as it writes: onPartial({field, text}) for the translation or answer so far, then the full reply. */
+  async coachStream(text, onPartial, direction = "auto") {
+    const s = await this.#refreshed(false);
+    let res;
+    try {
+      res = await fetch(`${this.base}/v1/coach/stream`, { method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "text/event-stream", Authorization: `Bearer ${s.access_token}` },
+        body: JSON.stringify({ text, direction }) });
+    } catch { throw new APIError(0, "offline", "Couldn't reach your coach. Is the backend running?"); }
+    if (!res.ok || !res.body) return this.coach(text, direction);  // fall back to the plain route (and its error handling)
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "", done = null;
+    for (;;) {
+      const { value, done: end } = await reader.read();
+      if (end) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const block = buf.slice(0, i); buf = buf.slice(i + 2);
+        const ev = /^event: (.+)$/m.exec(block)?.[1], data = /^data: (.+)$/m.exec(block)?.[1];
+        if (!ev || !data) continue;
+        const body = JSON.parse(data);
+        if (ev === "partial") onPartial?.(body);
+        else if (ev === "done") done = body;
+        else if (ev === "error") throw new APIError(500, "stream_error", body.message);
+      }
+    }
+    if (!done) throw new APIError(500, "stream_error", "The reply was cut off. Try again.");
+    if (done.xp?.gained) { try { this.onXp(done.xp); } catch {} }
+    return done;
+  }
+  skills() { return this.send("GET", "/v1/skills"); }
+  unlockPerk(id) { return this.send("POST", `/v1/skills/perks/${id}`); }
+  setPerk(id, enabled) { return this.send("PATCH", `/v1/skills/perks/${id}`, { enabled }); }
+  lessonCheck(id, correct) { return this.send("POST", `/v1/lessons/${id}/check`, { correct }); }
+  pairs() { return this.send("GET", "/v1/practice/pairs"); }
+  twisters() { return this.send("GET", "/v1/practice/twisters"); }
   upload(items) { return this.send("POST", "/v1/utterances", { items }); }
   forget(minutes) { return this.send("POST", "/v1/utterances/forget", { minutes }); }
   moments(day) { return this.send("GET", `/v1/utterances?day=${encodeURIComponent(day)}`); }
@@ -150,6 +190,7 @@ export class API {
   endRehearsal(id) { return this.send("POST", `/v1/rehearsals/${id}/end`); }
   progress() { return this.send("GET", "/v1/progress"); }
   languages() { return this.send("GET", "/v1/languages", undefined, { auth: false }); }
+  sendEvents(batch) { return this.send("POST", "/v1/events", batch); }
   async lessons() { return (await this.send("GET", "/v1/lessons")).lessons; }
   lesson(id) { return this.send("GET", `/v1/lessons/${id}`); }
   today() { return this.send("GET", "/v1/today"); }

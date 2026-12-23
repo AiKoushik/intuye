@@ -13,11 +13,10 @@ export class Practice extends Screen {
     this.items = (mode === "drill" ? scene.phrases.rescue : scene.phrases.key).slice(0, 8);
     this.i = 0; this.result = null; this.heard = ""; this.busy = false; this.correct = 0;
   }
-  ambient() { return this.mode === "drill" ? ["rose", "sand"] : ["sea", "plum"]; }
   get item() { return this.items[this.i]; }
 
   content() {
-    if (!this.items.length) return [h("p", { class: "empty" }, "This scene has no phrases to practise yet.")];
+    if (!this.items.length) return [h("p", { class: "empty" }, "No phrases yet.")];
     if (this.i >= this.items.length) {
       return [h("div", { class: "card wash t-sage", style: "text-align:center" }, h("h3", {}, "Done"),
         h("p", { class: "meta" }, `${this.correct} of ${this.items.length} sounded right.`)),
@@ -38,7 +37,7 @@ export class Practice extends Screen {
     this.typed ??= h("input", { class: "text-input", placeholder: "Or type what you'd say", enterkeyhint: "done",
       onkeydown: (e) => { if (e.key === "Enter" && e.target.value.trim()) this.check(e.target.value.trim()); } });
     out.push(h("div", { class: "practice-mic" },
-      holdToTalk({ label: `Hold and say it in ${this.app.lang.name}`, onBegin: () => this.app.holdBegin(this.app.stt(true)).catch(() => {}),
+      holdToTalk({ label: "Hold to say it", onBegin: () => this.app.holdBegin(this.app.stt(true)).catch(() => {}),
         onEnd: async () => { const t = await this.app.holdEnd(); if (t) this.check(t); } }),
       this.typed));
     if (this.result) {
@@ -72,5 +71,9 @@ export class Practice extends Screen {
     this.busy = false; this.update();
   }
 
-  next() { this.i += 1; this.result = null; this.heard = ""; this.update(); }
+  next() {
+    this.i += 1; this.result = null; this.heard = "";
+    if (this.i === this.items.length) this.app.track("practice_done", this.mode);
+    this.update();
+  }
 }

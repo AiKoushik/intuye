@@ -1,0 +1,5 @@
+# CI only: publish the API on localhost:8080 so the web end to end test can reach it.
+services:
+  api:
+    ports:
+      - "8080:8080"

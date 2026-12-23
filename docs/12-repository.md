@@ -30,6 +30,8 @@ let you approve your own pull request. Raise `required_approving_review_count` t
 | Design tokens | `design/tokens/generate.py --check`, then fails if the generated files differ from what's committed |
 | Web end to end | `scripts/e2e.sh` with Playwright against a fresh backend. Screenshots are uploaded when it fails. |
 
+[`.github/workflows/ios.yml`](../.github/workflows/ios.yml) builds the iPhone app on a macOS runner for pull requests and pushes that touch `ios/`. Its `iPhone build` check isn't required by the rulesets, because it doesn't run on pull requests that leave `ios/` alone and a required check that never runs would block them. Look at it before merging iPhone changes. The same workflow uploads to TestFlight, see [`15-testflight.md`](15-testflight.md).
+
 Dependabot ([`.github/dependabot.yml`](../.github/dependabot.yml)) opens update pull requests against `develop`.
 
 ## Applying the settings

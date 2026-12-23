@@ -138,7 +138,7 @@ struct LibrarySceneView: View {
             .padding(.horizontal, Space.margin)
             .padding(.bottom, Space.xxl)
         }
-        .background(AmbientBackground(.sage, .plum))
+        .background(LC.Color.canvas)
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("What's wrong with this scene?", isPresented: $reporting, titleVisibility: .visible) {
             ForEach(LibraryReportReason.allCases, id: \.self) { reason in
@@ -156,6 +156,7 @@ struct LibrarySceneView: View {
         busy = true; defer { busy = false }
         do {
             let s = try await app.api.useLibraryScene(templateId)
+            app.analytics.track("scene_created", "library")
             app.refreshToken += 1
             dismiss()
             onUsed(s)

@@ -19,22 +19,61 @@ struct CalendarService {
     }
 }
 
+/// Voice settings the learner picks on Say: replies read aloud, hands-free, and speed.
+enum VoiceSettings {
+    static let rates: [Double] = [0.75, 1, 1.25]
+    static var autoSpeak: Bool { UserDefaults.standard.object(forKey: "voice.autoSpeak") as? Bool ?? true }
+    static var handsFree: Bool { UserDefaults.standard.bool(forKey: "voice.handsFree") }
+    static var rate: Double { let r = UserDefaults.standard.double(forKey: "voice.rate"); return r == 0 ? 1 : r }
+}
+
 /// Speaks target-language lines with the variety's voice (from the server's language pack).
 @MainActor
 final class Speaker {
     private let synth = AVSpeechSynthesizer()
 
-    /// `voice` is a BCP-47 language like "es-MX"; falls back to any installed voice of that language.
+    /// Speaks now, cutting off anything already playing. `voice` is a BCP-47 language like "es-MX".
     func say(_ text: String, voice: String, slow: Bool = false) {
-        guard !voice.isEmpty else { return }
         synth.stopSpeaking(at: .immediate)
-        let u = AVSpeechUtterance(string: text)
+        queue(text, voice: voice, slow: slow)
+    }
+
+    /// Speaks after whatever is playing, for a reply that arrives sentence by sentence.
+    func queue(_ text: String, voice: String, slow: Bool = false) {
+        let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !voice.isEmpty, !line.isEmpty else { return }
+        let u = AVSpeechUtterance(string: line)
         let base = voice.split(separator: "-").first.map(String.init) ?? voice
         u.voice = AVSpeechSynthesisVoice(language: voice)
             ?? AVSpeechSynthesisVoice.speechVoices().first { $0.language.hasPrefix(base) }
-        u.rate = slow ? 0.38 : 0.47
+        u.rate = Float((slow ? 0.38 : 0.47) * VoiceSettings.rate)
         synth.speak(u)
     }
+
+    func stop() { synth.stopSpeaking(at: .immediate) }
+    var isSpeaking: Bool { synth.isSpeaking }
+
+    /// Returns once nothing is being spoken, or after `limit`.
+    func waitUntilIdle(limit: Duration = .seconds(20)) async {
+        let clock = ContinuousClock(), start = clock.now
+        try? await Task.sleep(for: .milliseconds(150))
+        while synth.isSpeaking && clock.now - start < limit { try? await Task.sleep(for: .milliseconds(120)) }
+    }
+}
+
+/// Splits streamed text into finished sentences and the part still being written.
+func finishedSentences(_ text: String) -> (done: [String], rest: String) {
+    var done: [String] = [], current = ""
+    let enders: Set<Character> = [".", "!", "?", "…"]
+    var pending = false
+    for ch in text {
+        if pending && ch.isWhitespace {
+            done.append(current.trimmingCharacters(in: .whitespaces)); current = ""; pending = false; continue
+        }
+        current.append(ch)
+        if enders.contains(ch) { pending = true } else if !"\"»”)".contains(ch) { pending = false }
+    }
+    return (done, current)
 }
 
 /// Local notifications. The server plans them (budget, quiet hours, one an hour, a reason on each);

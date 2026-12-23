@@ -12,7 +12,7 @@ Thanks for helping. Here's how the repository works.
 | `fix/<short-name>` | A bug fix | Branch from `develop`, open a pull request into `develop` |
 | `docs/<short-name>`, `chore/<short-name>` | Docs, tooling, dependencies | Branch from `develop`, open a pull request into `develop` |
 | `release/<version>` | Getting a version ready, for example `release/0.2.0` | Branch from `develop`, open a pull request into `main`, then tag |
-| `hotfix/<short-name>` | An urgent fix to released code | Branch from `main`, open a pull request into `main`, then merge `main` back into `develop` |
+| `hotfix/<short-name>` | An urgent fix to released code | Branch from `main`, open a pull request into `main`, then a pull request from `main` into `develop` |
 
 Nobody pushes to `main` or `develop` directly, including the maintainer. Both are protected.
 
@@ -28,7 +28,7 @@ Nobody pushes to `main` or `develop` directly, including the maintainer. Both ar
 | Force pushes and deleting the branch | Blocked | Blocked |
 | Approvals | None for now, one when a second maintainer joins | Same |
 
-Release tags (`v*`) can't be moved or deleted. The rules live in [`.github/rulesets/`](.github/rulesets/) and the checks in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+Release tags (`v*`) can't be moved or deleted. The rules live in [`.github/rulesets/`](.github/rulesets/) and the checks in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Changes under `ios/` also get an `iPhone build` check from [`.github/workflows/ios.yml`](.github/workflows/ios.yml), which builds the app on a Mac runner. It isn't required, but don't merge iPhone changes while it fails.
 
 ## Making a change
 
@@ -49,7 +49,9 @@ Commit messages and pull request titles follow [Conventional Commits](https://ww
 
 1. `git switch -c release/0.2.0 develop`, bump `MARKETING_VERSION` in `ios/project.yml` and `version` in `backend/pyproject.toml`.
 2. Open a pull request into `main`. When it's merged, tag the merge commit `v0.2.0` and push the tag.
-3. Merge `main` back into `develop` through a pull request so the two stay in step.
+3. Delete the release branch. `develop` already has everything `main` has, so nothing goes back.
+
+After a hotfix, open a pull request from `main` into `develop` so the fix isn't lost in the next release.
 
 ## How the code is meant to stay
 
@@ -61,6 +63,8 @@ Commit messages and pull request titles follow [Conventional Commits](https://ww
 
 ## Licence of contributions
 
-Intuye is licensed under the GNU AGPL v3 or later. By sending a pull request you agree that your contribution is licensed under the same terms, and that you have the right to contribute it.
+Intuye is licensed under the GNU AGPL v3 or later. Every contribution also needs the [Intuye Contributor License Agreement](CLA.md). You keep the copyright in your work, and the agreement lets the maintainer (Ahsan Iqbal) offer Intuye under other terms as well, such as builds in the App Store or a paid edition.
 
-The iPhone app is distributed through the App Store, whose terms sit awkwardly with copyleft licences, so contributions also give the maintainer (Ahsan Iqbal) permission to distribute builds that include them through app stores. Please say so in your first pull request if you can't agree to that.
+To agree, tick the agreement box in the pull request template. A check called **CLA** reads that box, and a pull request can't be merged until it passes. Please tell us in your pull request if you can't agree.
+
+The Intuye name and logo are covered separately in [TRADEMARKS.md](TRADEMARKS.md). If you publish a fork, give it a new name and icon.
