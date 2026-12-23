@@ -63,11 +63,12 @@ The agents are a translator, an explainer, an ingest analyst for captured senten
 | Part | State |
 |---|---|
 | Backend | Built. The tests pass (`pytest`) and run in CI on every pull request. |
-| Web test build | Complete for testing. An end to end browser test (`scripts/e2e.sh`) covers every screen and runs in CI. |
-| iPhone app | All screens written. Builds in CI on a Mac runner for every pull request that touches `ios/`. Not yet run on a device. |
-| Connector | Built and tested, and checked with the official MCP client. Not hosted yet, so not yet in Claude's or ChatGPT's directory. |
+| Web test build | Complete for testing. An end to end browser test (`scripts/e2e.sh`) covers every screen, checks accessibility with axe-core and runs in CI, also against the container with Postgres. |
+| iPhone app | All screens written, with widgets, the own-voice filter, the lifeline, offline translation and pendant support. Builds in CI on a Mac runner for every pull request that touches `ios/`. Not yet run on a device. |
+| Connector | Built and tested, and checked with the official MCP client. Ready to host with `deploy/`, not yet in Claude's or ChatGPT's directory. |
+| Self-hosting | A container image and compose file with Postgres, tested in CI ([`docs/20-self-hosting.md`](docs/20-self-hosting.md)). |
 
-The feature by feature status is in [`docs/02-feature-list.md`](docs/02-feature-list.md).
+The feature by feature status is in [`docs/02-feature-list.md`](docs/02-feature-list.md), and what changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Try it
 
@@ -134,8 +135,8 @@ cd ios && xcodegen generate && open Intuye.xcodeproj
 | [`deploy/`](deploy/) | Container image and compose file for running your own server ([`docs/20-self-hosting.md`](docs/20-self-hosting.md)) |
 | [`ios/`](ios/) | XcodeGen project, `IntuyeKit` package, the SwiftUI app and its widget extension (`Widgets`, with `Shared` code used by both) |
 | [`design/`](design/) | Colour source, token generator and the clickable prototype |
-| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, TestFlight, connector, skills and perks, sideloading |
-| [`docs/research/`](docs/research/) | Studies behind the product, one folder each: [demand](docs/research/demand/README.md) and [UI and UX](docs/research/ux/README.md) |
+| [`docs/`](docs/) | Vision, features, UX, design system, architecture, security, data model, API, curation, roadmap, languages, repository, analytics and privacy, TestFlight, connector, skills and perks, sideloading, lifeline, self-hosting, pendant |
+| [`docs/research/`](docs/research/) | Studies behind the product, one folder each: [demand](docs/research/demand/README.md), [UI and UX](docs/research/ux/README.md), [own voice](docs/research/own-voice/README.md) and [accessibility](docs/research/accessibility/README.md) |
 | [`scripts/`](scripts/) | Run scripts for Windows, macOS and Linux, the end to end test runner and the GitHub setup script |
 | [`integrations/`](integrations/) | The plugin for Claude and ChatGPT, with the connector's address and its skill |
 | [`.github/`](.github/) | CI, Dependabot, branch rulesets, code owners, and pull request and issue templates |

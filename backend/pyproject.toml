@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "intuye-backend"
 license = {text = "AGPL-3.0-or-later"}
-version = "0.1.0"
+version = "0.2.0"
 description = "Intuye API: auth, App Attest, LangChain Deep Agents, shared scene library, curation and FSRS"
 requires-python = ">=3.11"
 dependencies = [
