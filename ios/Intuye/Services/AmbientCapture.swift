@@ -33,11 +33,15 @@ final class AmbientCapture {
     private var ticker: Task<Void, Never>?
     private let activity = CaptureActivityController()
     let ownVoice: OwnVoice
+    let pendant: PendantMic
+    /// Whether the current listening session uses a pendant's microphone (H10).
+    private(set) var isUsingPendant = false
 
-    init(transcriber: LiveTranscriber, api: APIClient, ownVoice: OwnVoice) {
+    init(transcriber: LiveTranscriber, api: APIClient, ownVoice: OwnVoice, pendant: PendantMic) {
         self.transcriber = transcriber
         self.api = api
         self.ownVoice = ownVoice
+        self.pendant = pendant
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         self.queue = OfflineQueue(fileURL: dir.appendingPathComponent("capture-queue.json"))
@@ -70,21 +74,24 @@ final class AmbientCapture {
 
     func reconcile() async {
         if shouldListen && !isListening {
-            let sink = ownVoice.isActive ? VoiceFrameSink() : nil
+            // A connected pendant takes over from the iPhone's microphone. The voiceprint was learned through the
+            // phone, so the own-voice filter only checks phone audio for now.
+            let external = pendant.isStreaming ? pendant.audio : nil
+            let sink = ownVoice.isActive && external == nil ? VoiceFrameSink() : nil
             transcriber.onFinal = { [weak self] sentence, start, end in
                 self?.heard(sentence, frames: sink?.frames(from: start, to: end))
             }
             do {
                 // Ambient capture hears the learner's own language.
-                try await transcriber.start(locale: Locale(identifier: "en-US"), continuous: true, voice: sink)
-                isListening = true; isFilteringVoices = sink != nil; lastError = nil
+                try await transcriber.start(locale: Locale(identifier: "en-US"), continuous: true, voice: sink, external: external)
+                isListening = true; isFilteringVoices = sink != nil; isUsingPendant = external != nil; lastError = nil
             } catch {
                 lastError = error.localizedDescription
             }
         } else if !shouldListen && isListening {
             await transcriber.stop()
             transcriber.onFinal = nil
-            isListening = false
+            isListening = false; isUsingPendant = false
         }
         publish()
     }
@@ -94,7 +101,7 @@ final class AmbientCapture {
         if isListening {
             await transcriber.stop()
             transcriber.onFinal = nil
-            isListening = false
+            isListening = false; isUsingPendant = false
         }
         await reconcile()
     }

@@ -30,6 +30,8 @@ final class AppModel {
     let transcriber = LiveTranscriber()
     /// The own-voice filter's voiceprint and settings (H6). Stays on this iPhone.
     let ownVoice = OwnVoice()
+    /// A pendant microphone over Bluetooth, when one is connected (H10).
+    let pendant = PendantMic()
     let capture: AmbientCapture
     let neverRecord = NeverRecordPlaces()
     let speaker = Speaker()
@@ -58,7 +60,7 @@ final class AppModel {
         let baseURL = ServerConfig.current  // the built-in server, or the one chosen in Server (ServerSheet)
         attest = AttestService(baseURL: baseURL)
         api = APIClient(baseURL: baseURL, tokens: KeychainStore(), signer: attest)
-        capture = AmbientCapture(transcriber: transcriber, api: api, ownVoice: ownVoice)
+        capture = AmbientCapture(transcriber: transcriber, api: api, ownVoice: ownVoice, pendant: pendant)
         analytics = Analytics(api: api)
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
@@ -67,6 +69,8 @@ final class AppModel {
         let places = self.neverRecord, capture = self.capture
         capture.placeCheck = { [weak places] in places?.current }
         places.onChange = { [weak capture] in Task { await capture?.reconcile() } }
+        // Switch microphones when a pendant starts or stops streaming.
+        pendant.onChange = { [weak capture] in Task { await capture?.restart() } }
     }
 
     /// On launch and whenever the app comes back: replay offline reviews, then refresh the notification plan.
@@ -93,6 +97,7 @@ final class AppModel {
         await loadMe()
         await skills.load(api)
         await neverRecord.start()
+        pendant.resume()
         capture.startTicker()
         await syncOffline()
         if let url = pendingLink { pendingLink = nil; open(url) }
